@@ -1,0 +1,34 @@
+{
+  "product": {
+    "name": "InkBase Pro",
+    "mark": "IB"
+  },
+  "nav": {
+    "label": "Primary",
+    "kiosk": "Kiosk",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "header": {
+    "openMenu": "Open menu",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "organization": "Organization",
+    "branch": "Branch",
+    "switchWorkspace": "Switch workspace",
+    "signOut": "Sign out",
+    "signOutPending": "Sign out will be available after the Auth phase."
+  },
+  "states": {
+    "loading": "Loading",
+    "emptyTitle": "Nothing to show",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again",
+    "deniedTitle": "You do not have access",
+    "deniedBody": "Your role cannot open this page.",
+    "comingSoon": "Coming soon in {module}.",
+    "plannedScreen": "Planned screen: {screenId}",
+    "noScreen": "No screen defined in the docs yet"
+  }
+}

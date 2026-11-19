@@ -1,0 +1,136 @@
+import {
+  Activity,
+  BarChart3,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  CreditCard,
+  FileText,
+  Flag,
+  FolderKanban,
+  HeartPulse,
+  Inbox,
+  LayoutDashboard,
+  LifeBuoy,
+  Megaphone,
+  Package,
+  Palette,
+  PenLine,
+  Receipt,
+  ScrollText,
+  Search,
+  Settings,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+
+import type { RoleId } from "@/lib/constants/roles";
+import { can, type Permission } from "@/lib/permissions";
+
+export const SURFACES = ["studio", "admin", "client", "kiosk"] as const;
+
+export type Surface = (typeof SURFACES)[number];
+
+export const SURFACE_LABELS: Record<Surface, string> = {
+  studio: "Studio",
+  admin: "Super admin",
+  client: "Client portal",
+  kiosk: "Kiosk",
+};
+
+export const NO_SCREEN = "none";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  permission: Permission;
+  screenId: string;
+  surface: Surface;
+  plan?: string;
+  hideForSolo?: boolean;
+};
+
+export const NAV: Record<Surface, readonly NavItem[]> = {
+  studio: [
+    item("/dashboard", "Dashboard", LayoutDashboard, "studio.dashboard", "STU-01", "studio"),
+    item("/calendar", "Calendar", Calendar, "studio.calendar", "STU-02", "studio"),
+    item("/inquiries", "Inquiries", Inbox, "studio.inquiries", "STU-06", "studio"),
+    item("/clients", "Clients", Users, "studio.clients", "STU-04", "studio"),
+    item("/projects", "Projects", FolderKanban, "studio.projects", "STU-07", "studio"),
+    item("/artists", "Artists", Palette, "studio.artists", "SET-03", "studio", true),
+    item("/forms", "Forms", FileText, "studio.forms", "STU-10", "studio"),
+    item("/invoices", "Invoices", Receipt, "studio.invoices", "FIN-01", "studio"),
+    item("/payments", "Payments", Wallet, "studio.payments", "FIN-03", "studio"),
+    item("/inventory", "Inventory", Package, "studio.inventory", "FIN-08", "studio", true),
+    item("/reports", "Reports", BarChart3, "studio.reports", "RPT-01", "studio", true),
+    item("/marketing", "Marketing", Megaphone, "studio.marketing", NO_SCREEN, "studio"),
+    item("/settings", "Settings", Settings, "studio.settings", "SET-01", "studio"),
+  ],
+  admin: [
+    item("/admin", "Overview", LayoutDashboard, "admin.overview", "ADM-01", "admin"),
+    item("/admin/tenants", "Tenants", Building2, "admin.tenants", "ADM-01", "admin"),
+    item("/admin/plans", "Plans", CreditCard, "admin.plans", "ADM-01", "admin"),
+    item("/admin/subscriptions", "Subscriptions", Receipt, "admin.subscriptions", "ADM-01", "admin"),
+    item("/admin/connect", "Connect requests", Wallet, "admin.connect", "ADM-02", "admin"),
+    item("/admin/support", "Support", LifeBuoy, "admin.support", "ADM-01", "admin"),
+    item("/admin/flags", "Feature flags", Flag, "admin.flags", "ADM-03", "admin"),
+    item("/admin/audit", "Audit", ScrollText, "admin.audit", "ADM-01", "admin"),
+    item("/admin/monitoring", "Monitoring", Activity, "admin.monitoring", "ADM-04", "admin"),
+  ],
+  client: [
+    item("/portal/appointments", "My appointments", Calendar, "client.appointments", "CLI-01", "client"),
+    item("/portal/projects", "Projects", FolderKanban, "client.projects", "CLI-01", "client"),
+    item("/portal/forms", "Forms", FileText, "client.forms", "CLI-01", "client"),
+    item("/portal/payments", "Payments", Wallet, "client.payments", "CLI-01", "client"),
+    item("/portal/aftercare", "Aftercare", HeartPulse, "client.aftercare", "CLI-03", "client"),
+    item("/portal/profile", "Profile", UserRound, "client.profile", "CLI-01", "client"),
+  ],
+  kiosk: [
+    item("/kiosk", "Check-in", ClipboardCheck, "kiosk.use", "KIO-01", "kiosk"),
+    item("/kiosk/search", "Search visit", Search, "kiosk.use", "KIO-01", "kiosk"),
+    item("/kiosk/forms", "Forms", FileText, "kiosk.use", "KIO-01", "kiosk"),
+    item("/kiosk/signature", "Signature", PenLine, "kiosk.use", "KIO-01", "kiosk"),
+    item("/kiosk/done", "Done", CheckCircle2, "kiosk.use", "KIO-01", "kiosk"),
+  ],
+};
+
+const ALL_ITEMS = SURFACES.flatMap((surface) => NAV[surface]);
+
+export function findNavItem(pathname: string): NavItem | undefined {
+  return ALL_ITEMS.find((entry) => entry.href === pathname);
+}
+
+export function visibleNav(
+  surface: Surface,
+  role: RoleId,
+  ownerType: "individual" | "business",
+): NavItem[] {
+  return NAV[surface].filter((entry) => canOpen(role, entry, ownerType));
+}
+
+export function canOpen(
+  role: RoleId,
+  entry: NavItem,
+  ownerType: "individual" | "business",
+): boolean {
+  if (entry.hideForSolo && ownerType === "individual") {
+    return false;
+  }
+  return can(role, entry.permission);
+}
+
+function item(
+  href: string,
+  label: string,
+  icon: LucideIcon,
+  permission: Permission,
+  screenId: string,
+  surface: Surface,
+  hideForSolo?: boolean,
+): NavItem {
+  return { href, label, icon, permission, screenId, surface, hideForSolo };
+}

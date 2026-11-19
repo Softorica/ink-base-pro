@@ -1,0 +1,92 @@
+import { z } from "zod";
+
+import { moneySchema, pricingModeSchema, roleIdSchema, utcDateTimeSchema } from "@/schemas/common";
+
+export const userSchema = z.object({
+  id: z.string().min(1),
+  email: z.email(),
+  passwordHash: z.literal("redacted"),
+  verifiedAt: utcDateTimeSchema.nullable(),
+  mfaStatus: z.string().min(1),
+});
+
+export const organizationSchema = z.object({
+  id: z.string().min(1),
+  ownerType: z.enum(["individual", "business"]),
+  legalName: z.string().min(1),
+  displayName: z.string().min(1),
+  status: z.string().min(1),
+});
+
+export const branchSchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  name: z.string().min(1),
+  timezone: z.string().min(1),
+  address: z.object({
+    line1: z.string().min(1),
+    city: z.string().min(1),
+    region: z.string().min(1),
+    postalCode: z.string().min(1),
+    country: z.string().length(2),
+  }),
+});
+
+export const membershipSchema = z.object({
+  id: z.string().min(1),
+  userId: z.string().min(1),
+  organizationId: z.string().min(1),
+  role: roleIdSchema,
+  branchScope: z.string().min(1).nullable(),
+  status: z.string().min(1),
+});
+
+export const roleSchema = z.object({
+  id: z.string().min(1),
+  key: roleIdSchema,
+  name: z.string().min(1),
+});
+
+export const serviceSchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  name: z.string().min(1),
+  durationMinutes: z.number().int().positive(),
+  pricingMode: pricingModeSchema,
+  price: moneySchema,
+});
+
+export const clientSchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  displayName: z.string().min(1),
+  contact: z.object({
+    email: z.email(),
+    phone: z.string().min(1),
+  }),
+  consents: z.object({
+    marketing: z.boolean(),
+  }),
+});
+
+export const bookingSchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  branchId: z.string().min(1),
+  clientId: z.string().min(1),
+  serviceId: z.string().min(1),
+  artistId: z.string().min(1),
+  startsAt: utcDateTimeSchema,
+  durationMinutes: z.number().int().positive(),
+  status: z.string().min(1),
+  version: z.number().int().positive(),
+});
+
+export type User = z.infer<typeof userSchema>;
+export type Organization = z.infer<typeof organizationSchema>;
+export type Branch = z.infer<typeof branchSchema>;
+export type Membership = z.infer<typeof membershipSchema>;
+export type Role = z.infer<typeof roleSchema>;
+export type Service = z.infer<typeof serviceSchema>;
+export type Client = z.infer<typeof clientSchema>;
+export type Booking = z.infer<typeof bookingSchema>;

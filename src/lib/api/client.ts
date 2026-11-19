@@ -1,0 +1,84 @@
+import { readCollection, readRecord, type MockCollection } from "@/mocks/db";
+import { latencyFor, scenarioError } from "@/lib/api/scenario";
+import { getMockScenario } from "@/stores/mock-scenario-store";
+import type { ApiErrorBody, ApiSuccess } from "@/schemas/common";
+
+const COLLECTIONS = new Set<MockCollection>([
+  "users",
+  "organizations",
+  "branches",
+  "memberships",
+  "roles",
+  "services",
+  "clients",
+  "bookings",
+]);
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly fields: Record<string, string[]>;
+  readonly requestId: string;
+
+  constructor(error: ApiErrorBody, requestId: string) {
+    super(error.message);
+    this.name = "ApiError";
+    this.code = error.code;
+    this.fields = error.fields;
+    this.requestId = requestId;
+  }
+}
+
+function createRequestId() {
+  return `req_${crypto.randomUUID()}`;
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function isCollection(value: string): value is MockCollection {
+  return COLLECTIONS.has(value as MockCollection);
+}
+
+function lookup(path: string): { data: unknown } | { error: ApiErrorBody } {
+  const [name, id] = path.replace(/^\//, "").split("/");
+  if (!name || !isCollection(name)) {
+    return {
+      error: {
+        code: "NOT_FOUND",
+        message: "No mock resource matches this path.",
+        fields: { path: ["Unknown resource"] },
+      },
+    };
+  }
+  if (!id) {
+    return { data: readCollection(name) };
+  }
+  const record = readRecord(name, id);
+  if (!record) {
+    return {
+      error: {
+        code: "NOT_FOUND",
+        message: "That record is not in the mock data.",
+        fields: { id: ["Unknown id"] },
+      },
+    };
+  }
+  return { data: record };
+}
+
+export async function apiRequest<T>(path: string): Promise<ApiSuccess<T>> {
+  const scenario = getMockScenario();
+  const requestId = createRequestId();
+  await wait(latencyFor(scenario));
+  if (scenario === "error") {
+    throw new ApiError(scenarioError(), requestId);
+  }
+  const result = lookup(path);
+  if ("error" in result) {
+    throw new ApiError(result.error, requestId);
+  }
+  return { data: result.data as T, requestId };
+}
