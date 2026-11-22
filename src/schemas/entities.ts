@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { appointmentPolicySchema, hoursSchema } from "@/schemas/branch";
 import { moneySchema, pricingModeSchema, roleIdSchema, utcDateTimeSchema } from "@/schemas/common";
 
 export const userSchema = z.object({
@@ -30,6 +31,8 @@ export const branchSchema = z.object({
     postalCode: z.string().min(1),
     country: z.string().length(2),
   }),
+  hours: hoursSchema,
+  appointmentPolicy: appointmentPolicySchema,
 });
 
 export const membershipSchema = z.object({
@@ -54,6 +57,7 @@ export const serviceSchema = z.object({
   durationMinutes: z.number().int().positive(),
   pricingMode: pricingModeSchema,
   price: moneySchema,
+  deposit: moneySchema.optional(),
 });
 
 export const clientSchema = z.object({

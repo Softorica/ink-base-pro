@@ -1,0 +1,101 @@
+import { z } from "zod";
+
+import { DRAFT_STORAGE_KEY } from "@/mocks/onboarding/draft-store";
+import { SCENARIO_STORAGE_KEY } from "@/stores/mock-scenario-store";
+
+export const MOCK_STORAGE_KEY = "inkbase-mock-db-v1";
+const VERSION = 1;
+const SESSION_KEY = "inkbase-session";
+
+const accountSchema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  name: z.string(),
+  password: z.string(),
+  verifiedAt: z.string().nullable(),
+  mfaEnabled: z.boolean(),
+  recoveryCodes: z.array(z.string()),
+  failedLogins: z.number().int(),
+  locked: z.boolean(),
+  forbidden: z.boolean(),
+  resendCount: z.number().int(),
+  resendAvailableAt: z.number(),
+});
+
+const tokenSchema = z.object({
+  token: z.string().min(1),
+  email: z.string().min(1),
+  purpose: z.enum(["verify", "reset"]),
+  status: z.enum(["valid", "expired", "used"]),
+  expiresAt: z.number(),
+});
+
+const envelopeSchema = z.object({
+  version: z.literal(VERSION),
+  users: z.array(z.unknown()),
+  organizations: z.array(z.unknown()),
+  branches: z.array(z.unknown()),
+  memberships: z.array(z.unknown()),
+  services: z.array(z.unknown()),
+  accounts: z.array(accountSchema),
+  tokens: z.array(tokenSchema),
+});
+
+export type MockAccount = z.infer<typeof accountSchema>;
+export type MockToken = z.infer<typeof tokenSchema>;
+export type MockEnvelope = z.infer<typeof envelopeSchema>;
+
+export function readMockEnvelope(): MockEnvelope | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const raw = window.localStorage.getItem(MOCK_STORAGE_KEY);
+  if (!raw) {
+    return null;
+  }
+  try {
+    const parsed = envelopeSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeMockEnvelope(envelope: Omit<MockEnvelope, "version">) {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify({ version: VERSION, ...envelope }));
+}
+
+export function changedById<T extends { id: string }>(live: T[], seed: readonly T[]) {
+  const seedById = new Map(seed.map((item) => [item.id, JSON.stringify(item)]));
+  return live.filter((item) => seedById.get(item.id) !== JSON.stringify(item));
+}
+
+export function applyRecords<T extends { id: string }>(schema: z.ZodType<T>, target: T[], incoming: unknown[]) {
+  for (const raw of incoming) {
+    const parsed = schema.safeParse(raw);
+    if (!parsed.success) {
+      continue;
+    }
+    const record = parsed.data;
+    const index = target.findIndex((item) => item.id === record.id);
+    if (index >= 0) {
+      target[index] = record;
+    } else {
+      target.push(record);
+    }
+  }
+}
+
+export function resetMockData() {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.removeItem(MOCK_STORAGE_KEY);
+  window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  window.sessionStorage.removeItem(SESSION_KEY);
+  window.sessionStorage.removeItem(SCENARIO_STORAGE_KEY);
+  window.location.reload();
+}

@@ -18,6 +18,8 @@
 | `src/i18n/` | Locale messages and the next-intl request config. |
 | `src/types/` | Re-exports of shared types. Do not define a second copy of a schema type. |
 | `_reference/jampack/` | Nothing. It is read-only design reference and is excluded from `tsconfig`, ESLint, and the Next build. |
+| `e2e/helpers/` | Shared Playwright helpers. Specs must not copy them. |
+| `e2e/specs/` | End-to-end specs. A test title starts with its case id. |
 
 ## Naming
 

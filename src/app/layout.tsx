@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { Suspense } from "react";
 
 import { DevToolbar } from "@/components/dev/dev-toolbar";
 import { AppProviders } from "@/components/layout/app-providers";
@@ -37,7 +38,11 @@ export default async function RootLayout({
           <AppProviders>
             <TooltipProvider>
               {children}
-              {process.env.NODE_ENV === "development" ? <DevToolbar /> : null}
+              {process.env.NODE_ENV === "development" ? (
+                <Suspense fallback={null}>
+                  <DevToolbar />
+                </Suspense>
+              ) : null}
               <Toaster />
             </TooltipProvider>
           </AppProviders>

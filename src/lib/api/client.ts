@@ -1,3 +1,5 @@
+import { handleAuth, warmMockAuth } from "@/mocks/auth/dispatch";
+import { handleOnboarding } from "@/mocks/onboarding/dispatch";
 import { readCollection, readRecord, type MockCollection } from "@/mocks/db";
 import { latencyFor, scenarioError } from "@/lib/api/scenario";
 import { getMockScenario } from "@/stores/mock-scenario-store";
@@ -12,6 +14,7 @@ const COLLECTIONS = new Set<MockCollection>([
   "services",
   "clients",
   "bookings",
+  "plans",
 ]);
 
 export class ApiError extends Error {
@@ -36,6 +39,10 @@ function wait(ms: number) {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
+}
+
+function isCheckoutPath(path: string) {
+  return path.startsWith("/onboarding/checkout") || path.startsWith("/onboarding/webhook");
 }
 
 function isCollection(value: string): value is MockCollection {
@@ -69,14 +76,27 @@ function lookup(path: string): { data: unknown } | { error: ApiErrorBody } {
   return { data: record };
 }
 
-export async function apiRequest<T>(path: string): Promise<ApiSuccess<T>> {
+type RequestOptions = {
+  method?: "GET" | "POST";
+  body?: unknown;
+};
+
+export function prepareMockAuth() {
+  warmMockAuth();
+}
+
+export async function apiRequest<T>(path: string, options?: RequestOptions): Promise<ApiSuccess<T>> {
   const scenario = getMockScenario();
   const requestId = createRequestId();
   await wait(latencyFor(scenario));
-  if (scenario === "error") {
+  if (scenario === "error" && !isCheckoutPath(path)) {
     throw new ApiError(scenarioError(), requestId);
   }
-  const result = lookup(path);
+  const result = path.startsWith("/auth")
+    ? handleAuth(path, options?.method ?? "GET", options?.body)
+    : path.startsWith("/onboarding")
+      ? handleOnboarding(path, options?.method ?? "GET", options?.body)
+      : lookup(path);
   if ("error" in result) {
     throw new ApiError(result.error, requestId);
   }

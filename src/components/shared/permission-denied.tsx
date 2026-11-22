@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function PermissionDenied() {
   const t = useTranslations("states");
@@ -10,7 +10,7 @@ export function PermissionDenied() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("deniedTitle")}</CardTitle>
+        <h1 className="text-lg font-semibold">{t("deniedTitle")}</h1>
       </CardHeader>
       <CardContent>
         <p className="text-muted-foreground">{t("deniedBody")}</p>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { RouteGuard } from "@/components/layout/route-guard";
+import { SessionGuard } from "@/components/layout/session-guard";
 import { ErrorState } from "@/components/shared/error-state";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { visibleNav, type Surface } from "@/lib/navigation";
@@ -19,11 +20,22 @@ export function PanelShell({
   surface: Surface;
   children: React.ReactNode;
 }) {
+  return (
+    <SessionGuard mode="app">
+      <PanelFrame surface={surface}>{children}</PanelFrame>
+    </SessionGuard>
+  );
+}
+
+function PanelFrame({ surface, children }: { surface: Surface; children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const role = useSessionStore((state) => state.role);
   const organizationId = useSessionStore((state) => state.organizationId);
+  if (!organizationId) {
+    return children;
+  }
   const organization = organizationById(organizationId);
   const items = visibleNav(surface, role, organization.ownerType);
 

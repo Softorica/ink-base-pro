@@ -16,10 +16,12 @@ export function useWorkspace() {
   const organization = useQuery({
     queryKey: ["organization", organizationId, scenario],
     queryFn: () => apiRequest<Organization>(`/organizations/${organizationId}`),
+    enabled: Boolean(organizationId),
   });
   const branch = useQuery({
     queryKey: ["branch", branchId, scenario],
     queryFn: () => apiRequest<Branch>(`/branches/${branchId}`),
+    enabled: Boolean(branchId),
   });
 
   return { role, organization, branch };

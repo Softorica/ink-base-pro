@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { prepareMockAuth } from "@/lib/api/client";
 import { useSessionStore } from "@/stores/session-store";
 import { useThemeStore } from "@/stores/theme-store";
 
@@ -22,6 +23,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
+    prepareMockAuth();
     void useSessionStore.persist.rehydrate();
   }, []);
 

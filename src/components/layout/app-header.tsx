@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown, Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
+import { ThemeMenu } from "@/components/layout/theme-menu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,10 +14,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { isUsableMembership, selectionOf } from "@/features/auth/membership-rules";
+import { useMemberships } from "@/features/auth/use-memberships";
+import { useSignOut } from "@/features/auth/use-sign-out";
 import { ROLE_LABELS, type RoleId } from "@/lib/constants/roles";
-import { branchesFor, organizationById, organizations, userById } from "@/lib/session";
+import { homeFor } from "@/lib/home";
+import { canOpen, findNavItem } from "@/lib/navigation";
+import { organizationById, userById } from "@/lib/session";
+import type { WorkspaceMembership } from "@/schemas/workspace";
 import { useSessionStore } from "@/stores/session-store";
-import { useThemeStore, type ThemeName } from "@/stores/theme-store";
 
 type AppHeaderProps = {
   onMenu?: () => void;
@@ -25,51 +31,78 @@ type AppHeaderProps = {
 
 export function AppHeader({ onMenu, showMenu = true }: AppHeaderProps) {
   const t = useTranslations("header");
+  const pathname = usePathname();
+  const router = useRouter();
   const organizationId = useSessionStore((state) => state.organizationId);
   const branchId = useSessionStore((state) => state.branchId);
   const userId = useSessionStore((state) => state.userId);
   const role = useSessionStore((state) => state.role);
-  const setOrganization = useSessionStore((state) => state.setOrganization);
-  const setBranch = useSessionStore((state) => state.setBranch);
+  const selectWorkspace = useSessionStore((state) => state.selectWorkspace);
+  const memberships = useMemberships(userId);
   const organization = organizationById(organizationId);
-  const branches = branchesFor(organizationId, userId, role);
-  const branch = branches.find((item) => item.id === branchId) ?? branches[0];
   const user = userById(userId);
+  const usable = (memberships.data ?? []).filter(isUsableMembership);
+  const current = usable.find((item) => item.organizationId === organizationId && item.role === role) ?? usable[0];
+  const branches = current?.organizationId === organizationId ? current.branches : [];
+  const branch = branches.find((item) => item.id === branchId) ?? branches[0];
+
+  function apply(membership: WorkspaceMembership, nextBranchId = membership.branchId) {
+    selectWorkspace(selectionOf(membership, nextBranchId));
+    const item = findNavItem(pathname);
+    if (item && !canOpen(membership.role, item, membership.ownerType)) {
+      router.push(homeFor(membership.role));
+    }
+  }
 
   return (
-    <header className="sticky top-0 z-20 flex h-header items-center gap-2 border-b border-border bg-card px-4">
+    <header className="sticky top-0 z-20 flex h-header min-w-0 items-center gap-1 border-b border-border bg-card px-2 sm:gap-2 sm:px-4">
       {showMenu ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={t("openMenu")}
-          onClick={onMenu}
-        >
+        <Button type="button" variant="ghost" size="icon" className="md:hidden" aria-label={t("openMenu")} onClick={onMenu}>
           <Menu />
         </Button>
       ) : null}
       <Switcher
         label={t("organization")}
         value={organization.displayName}
-        options={organizations().map((item) => ({ id: item.id, label: item.displayName }))}
-        onSelect={setOrganization}
+        options={usable.map((item) => ({
+          id: item.id,
+          label: optionLabel(item, usable),
+        }))}
+        onSelect={(id) => {
+          const membership = usable.find((item) => item.id === id);
+          if (membership) {
+            apply(membership);
+          }
+        }}
       />
-      {organization.ownerType === "business" && branches.length > 1 ? (
+      {branches.length > 1 ? (
         <Switcher
           label={t("branch")}
           value={branch?.name ?? t("branch")}
           options={branches.map((item) => ({ id: item.id, label: item.name }))}
-          onSelect={setBranch}
+          onSelect={(id) => {
+            if (current) {
+              apply(current, id);
+            }
+          }}
         />
+      ) : branch ? (
+        <p className="min-w-0 max-w-16 shrink truncate text-sm sm:max-w-36">
+          <span className="sr-only">{t("branch")}</span>
+          {branch.name}
+        </p>
       ) : null}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeMenu />
-        <UserMenu email={user?.email ?? ""} role={role} onOrganization={setOrganization} />
+        <UserMenu email={user?.email ?? ""} role={role} pathname={pathname} />
       </div>
     </header>
   );
+}
+
+function optionLabel(membership: WorkspaceMembership, all: WorkspaceMembership[]) {
+  const shared = all.filter((item) => item.organizationId === membership.organizationId).length > 1;
+  return shared ? `${membership.organizationName} · ${ROLE_LABELS[membership.role]}` : membership.organizationName;
 }
 
 function Switcher({
@@ -86,7 +119,7 @@ function Switcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="max-w-44">
+        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-24 shrink px-2 sm:max-w-44 sm:px-3">
           <span className="sr-only">{label}</span>
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden="true" />
@@ -104,74 +137,28 @@ function Switcher({
   );
 }
 
-function ThemeMenu() {
+function UserMenu({ email, role, pathname }: { email: string; role: RoleId; pathname: string }) {
   const t = useTranslations("header");
-  const theme = useThemeStore((state) => state.theme);
-  const setTheme = useThemeStore((state) => state.setTheme);
+  const router = useRouter();
+  const signOut = useSignOut();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          {t(theme)}
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("theme")}</DropdownMenuLabel>
-        <ThemeChoice label={t("light")} value="light" onSelect={setTheme} />
-        <ThemeChoice label={t("dark")} value="dark" onSelect={setTheme} />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function ThemeChoice({
-  label,
-  value,
-  onSelect,
-}: {
-  label: string;
-  value: ThemeName;
-  onSelect: (theme: ThemeName) => void;
-}) {
-  return <DropdownMenuItem onSelect={() => onSelect(value)}>{label}</DropdownMenuItem>;
-}
-
-function UserMenu({
-  email,
-  role,
-  onOrganization,
-}: {
-  email: string;
-  role: RoleId;
-  onOrganization: (organizationId: string) => void;
-}) {
-  const t = useTranslations("header");
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="max-w-56">
-          <span className="truncate">{email}</span>
+        <Button type="button" variant="outline" size="sm" className="px-2 sm:max-w-56 sm:px-3" aria-label={email}>
+          <span className="hidden truncate sm:inline">{email}</span>
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{ROLE_LABELS[role]}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("switchWorkspace")}</DropdownMenuLabel>
-        {organizations().map((item) => (
-          <DropdownMenuItem key={item.id} onSelect={() => onOrganization(item.id)}>
-            {item.displayName}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={() => toast(t("signOutPending"))}
+          onSelect={() => router.push(`/workspaces?next=${encodeURIComponent(pathname)}`)}
         >
-          {t("signOut")}
+          {t("switchWorkspace")}
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={signOut}>{t("signOut")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

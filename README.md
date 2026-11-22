@@ -1,6 +1,6 @@
 # InkBase Pro
 
-US-first tattoo studio software. This phase is the frontend only. Screens are not built yet. Data comes from the mock API in `src/mocks`.
+US-first tattoo studio software. This phase is the frontend only. Public marketing and authentication screens are in place. Studio data still comes from the mock API in `src/mocks`.
 
 The Jampack template is a visual reference in `_reference/jampack`. Only the Classic variant and its documentation remain. Do not import it. The app uses the Classic layout's tokens: DM Sans, teal `#007D88`, a 270px sidebar, and a 65px header. See `docs/DESIGN_TOKENS.md`.
 
@@ -11,15 +11,45 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The root path redirects to `/dashboard`.
+Open http://localhost:3000 for the public marketing site. Sign in at `/login`.
 
-In development, the toolbar at the bottom of the screen switches the seeded organization, role, and mock scenario (`normal`, `slow`, `error`). The organization and role stay in session storage for that browser tab.
+## Test accounts
+
+Passwords and codes live only in `src/mocks/auth/credentials.ts`. Every account below uses the password `Studio1234`. The mock authenticator code is `123456`. In development, the Dev toolbar has a Mock emails tab with the verification and reset links.
+
+| Email | State | MFA |
+|---|---|---|
+| maya@northline.example | Verified owner | — |
+| jordan@harborandco.example | Verified owner | `123456`, recovery `RECOVER-JORDAN-1`, `RECOVER-JORDAN-2` |
+| sam@harborandco.example | Verified manager | — |
+| riley@harborandco.example | Verified receptionist | — |
+| avery@harborandco.example | Verified artist | — |
+| quinn@harborandco.example | Verified finance | `123456`, recovery `RECOVER-QUINN-1`, `RECOVER-QUINN-2` |
+| casey@northline.example | Owner of Northline Ink and artist at Harbor & Co. (Capitol Hill) | — |
+| nova@pending.example | Unverified, no studio yet | — |
+| locked@inkbase.example | Locked | — |
+| blocked@inkbase.example | Blocked | — |
+
+Seed links in the mock mailbox: `ver_nova_valid`, `ver_nova_expired`, `ver_nova_used`, `rst_maya_valid`, `rst_maya_expired`, `rst_maya_used`. A reset link works once. Forgot-password shows the same confirmation for an unknown email.
+
+An individual artist and a registered business use the same tenant. Both start with one default branch and can add more. Checkout still rejects a plan that includes fewer branches than the studio created. The branch picker appears when the signed-in user can access more than one branch. Solo navigation still hides Artists, Inventory, and Reports.
+
+In development, the toolbar at the bottom of the screen lists Quick sign-in accounts, switches the organization and role for the signed-in user, expires the session, switches the mock scenario (`normal`, `slow`, `error`), lists mock emails, and can reset mock data. Organizations, branches, services, memberships, and accounts created in the browser are stored in `localStorage` under `inkbase-mock-db-v1` and merged over the seed after a reload. Reset mock data clears that store and reloads. The session stays in session storage for that browser tab. One membership opens that studio directly. Two memberships stop on `/workspaces`.
 
 ```bash
 npm run lint
 npm run typecheck
 npm run build
 ```
+
+## How to run e2e tests
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts `npm run dev` on port 3000 when that server is not already running. The suite has a desktop project at 1280×800 and a mobile project at 360×740. Each test clears the mock `localStorage` and session before it runs. The JSON report is written to `e2e/.results/results.json`.
 
 `npm run build` uses webpack so Serwist can emit the service worker. `npm run dev` uses Turbopack, and the service worker stays off outside production.
 

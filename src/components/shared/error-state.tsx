@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
 type ErrorStateProps = {
   message?: string;
@@ -16,7 +16,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("errorTitle")}</CardTitle>
+        <h1 className="text-lg font-semibold">{t("errorTitle")}</h1>
       </CardHeader>
       {message ? (
         <CardContent>

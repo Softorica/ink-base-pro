@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "_reference/**",
+    "e2e/**",
+    "playwright.config.ts",
     "public/sw.js",
     "public/sw.js.map",
   ]),

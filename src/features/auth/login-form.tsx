@@ -1,0 +1,159 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+
+import { ErrorState } from "@/components/shared/error-state";
+import { LoadingState } from "@/components/shared/loading-state";
+import { PermissionDenied } from "@/components/shared/permission-denied";
+import { Button } from "@/components/ui/button";
+import { AuthCard } from "@/features/auth/auth-card";
+import { readAuthFailure } from "@/features/auth/auth-failure";
+import { postLogin } from "@/features/auth/api";
+import { PasswordField } from "@/features/auth/password-field";
+import { REMEMBER_DEVICE_KEY, safeNext } from "@/features/auth/safe-next";
+import { TextField } from "@/features/auth/text-field";
+import { useEnterWorkspace } from "@/features/auth/use-enter-workspace";
+import { useZodForm } from "@/hooks/use-zod-form";
+import { loginSchema, type LoginInput, type LoginResult } from "@/schemas/auth";
+
+export function LoginForm() {
+  const t = useTranslations("auth");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const enter = useEnterWorkspace();
+  const next = searchParams.get("next");
+  const reason = searchParams.get("reason");
+  const [banner, setBanner] = useState<string | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [retry, setRetry] = useState<string | null>(null);
+  const [pendingValues, setPendingValues] = useState<LoginInput | null>(null);
+  const submitLock = useRef(false);
+  const form = useZodForm(loginSchema, {
+    defaultValues: { email: "", password: "", rememberDevice: false },
+  });
+  const mutation = useMutation({
+    mutationFn: postLogin,
+    onSuccess: (result, values) => finish(result, values.rememberDevice, values.email),
+    onError: (error) => {
+      const failure = readAuthFailure(error);
+      if (failure.kind === "denied") {
+        setDenied(true);
+        return;
+      }
+      if (failure.kind === "fields") {
+        for (const [field, messages] of Object.entries(failure.fields)) {
+          form.setError(field as keyof LoginInput, { message: messages[0] });
+        }
+        return;
+      }
+      if (failure.kind === "retry") {
+        setRetry(failure.message || t("errors.retry"));
+        return;
+      }
+      setBanner(failure.code);
+    },
+  });
+
+  useEffect(() => {
+    const remembered = window.sessionStorage.getItem(REMEMBER_DEVICE_KEY);
+    if (remembered) {
+      form.setValue("email", remembered);
+      form.setValue("rememberDevice", true);
+    }
+  }, [form]);
+
+  function finish(result: LoginResult, rememberDevice: boolean, email: string) {
+    if (rememberDevice) {
+      window.sessionStorage.setItem(REMEMBER_DEVICE_KEY, email);
+    } else {
+      window.sessionStorage.removeItem(REMEMBER_DEVICE_KEY);
+    }
+    const destination = encodeURIComponent(safeNext(next));
+    if (result.status === "mfa") {
+      router.push(`/two-factor?challenge=${result.challengeId}&next=${destination}`);
+      return;
+    }
+    if (result.status === "unverified") {
+      router.push(`/verify-email?email=${encodeURIComponent(result.email)}&next=${destination}`);
+      return;
+    }
+    if (result.status === "authenticated") {
+      toast(t("signedIn"));
+    }
+    enter(result, next);
+  }
+
+  function send(values: LoginInput) {
+    setBanner(null);
+    setRetry(null);
+    setPendingValues(values);
+    mutation.mutate(values, {
+      onSettled: () => {
+        submitLock.current = false;
+      },
+    });
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (submitLock.current || mutation.isPending) {
+      event.preventDefault();
+      return;
+    }
+    submitLock.current = true;
+    void form.handleSubmit(send, () => {
+      submitLock.current = false;
+    })(event);
+  }
+
+  if (denied) {
+    return <PermissionDenied />;
+  }
+
+  return (
+    <AuthCard title={t("loginTitle")} description={t("loginSummary")}>
+      {retry ? (
+        <ErrorState
+          message={retry}
+          onRetry={() => {
+            if (pendingValues && !submitLock.current && !mutation.isPending) {
+              submitLock.current = true;
+              send(pendingValues);
+            }
+          }}
+        />
+      ) : null}
+      {reason === "expired" ? <p role="status">{t("sessionExpired")}</p> : null}
+      {reason === "signed-out" ? <p role="status">{t("signedOut")}</p> : null}
+      {banner ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t(`errors.${banner}`)}
+        </p>
+      ) : null}
+      {mutation.isPending ? <LoadingState /> : null}
+      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+        <TextField id="email" label={t("email")} type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
+        <PasswordField id="password" label={t("password")} autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-primary" {...form.register("rememberDevice")} />
+          {t("rememberDevice")}
+        </label>
+        <Button type="submit" className="w-full" disabled={mutation.isPending}>
+          {t("signIn")}
+        </Button>
+      </form>
+      <div className="flex flex-col gap-2 text-sm sm:flex-row sm:justify-between">
+        <Link href="/forgot-password" className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+          {t("forgot")}
+        </Link>
+        <Link href="/signup" className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+          {t("createStudio")}
+        </Link>
+      </div>
+    </AuthCard>
+  );
+}

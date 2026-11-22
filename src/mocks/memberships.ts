@@ -49,4 +49,20 @@ export const memberships = [
     branchScope: null,
     status: "active",
   },
+  {
+    id: "mem_casey_northline",
+    userId: "usr_casey",
+    organizationId: "org_northline",
+    role: "owner",
+    branchScope: "br_northline",
+    status: "active",
+  },
+  {
+    id: "mem_casey_harbor",
+    userId: "usr_casey",
+    organizationId: "org_harbor",
+    role: "artist",
+    branchScope: "br_capitol",
+    status: "active",
+  },
 ] as const satisfies readonly Membership[];

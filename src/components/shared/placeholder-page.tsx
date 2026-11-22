@@ -9,9 +9,10 @@ type PlaceholderPageProps = {
   title: string;
   moduleName: string;
   screenId: string;
+  detail?: string;
 };
 
-export function PlaceholderPage({ title, moduleName, screenId }: PlaceholderPageProps) {
+export function PlaceholderPage({ title, moduleName, screenId, detail }: PlaceholderPageProps) {
   const t = useTranslations("states");
   const screen =
     screenId === NO_SCREEN ? t("noScreen") : t("plannedScreen", { screenId });
@@ -24,11 +25,13 @@ export function PlaceholderPage({ title, moduleName, screenId }: PlaceholderPage
       </header>
       <Card>
         <CardHeader>
-          <CardTitle>{t("comingSoon", { module: moduleName })}</CardTitle>
+          <CardTitle>{detail ?? t("comingSoon", { module: moduleName })}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">{screen}</p>
-        </CardContent>
+        {detail ? null : (
+          <CardContent>
+            <p className="text-muted-foreground">{screen}</p>
+          </CardContent>
+        )}
       </Card>
     </div>
   );

@@ -6,15 +6,27 @@ import { useTranslations } from "next-intl";
 
 import { AppHeader } from "@/components/layout/app-header";
 import { RouteGuard } from "@/components/layout/route-guard";
+import { SessionGuard } from "@/components/layout/session-guard";
 import { visibleNav } from "@/lib/navigation";
 import { organizationById } from "@/lib/session";
 import { useSessionStore } from "@/stores/session-store";
 
 export function KioskShell({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionGuard mode="app">
+      <KioskFrame>{children}</KioskFrame>
+    </SessionGuard>
+  );
+}
+
+function KioskFrame({ children }: { children: React.ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const role = useSessionStore((state) => state.role);
   const organizationId = useSessionStore((state) => state.organizationId);
+  if (!organizationId) {
+    return children;
+  }
   const organization = organizationById(organizationId);
   const steps = visibleNav("kiosk", role, organization.ownerType);
 

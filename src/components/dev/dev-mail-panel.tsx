@@ -1,0 +1,30 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { useMockOutboxStore } from "@/stores/mock-outbox-store";
+
+export function DevMailPanel() {
+  const t = useTranslations("dev");
+  const emails = useMockOutboxStore((state) => state.emails);
+
+  if (emails.length === 0) {
+    return <p className="text-sm text-muted-foreground">{t("mailEmpty")}</p>;
+  }
+
+  return (
+    <ul className="max-h-80 space-y-2 overflow-y-auto">
+      {emails.map((email) => (
+        <li key={email.id} className="rounded-md border border-border p-2">
+          <p className="text-xs text-muted-foreground">{email.to}</p>
+          <p className="text-sm">{t(email.kind === "verify" ? "verify" : "reset")}</p>
+          <p className="text-xs text-muted-foreground">{t(email.state)}</p>
+          <Link href={email.href} className="text-sm underline-offset-4 hover:underline">
+            {t(email.state)}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

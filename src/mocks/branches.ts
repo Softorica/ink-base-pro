@@ -1,3 +1,4 @@
+import { defaultHours } from "@/schemas/branch";
 import type { Branch } from "@/schemas/entities";
 
 export const branches = [
@@ -13,6 +14,8 @@ export const branches = [
       postalCode: "78702",
       country: "US",
     },
+    hours: defaultHours(),
+    appointmentPolicy: "Deposits are due 48 hours before the session.",
   },
   {
     id: "br_capitol",
@@ -26,6 +29,8 @@ export const branches = [
       postalCode: "98122",
       country: "US",
     },
+    hours: defaultHours(),
+    appointmentPolicy: "Booked appointments only. Consultations start on the hour.",
   },
   {
     id: "br_ballard",
@@ -39,5 +44,7 @@ export const branches = [
       postalCode: "98107",
       country: "US",
     },
+    hours: defaultHours(),
+    appointmentPolicy: "Saturday morning consultations can be walk-in until noon.",
   },
 ] as const satisfies readonly Branch[];
