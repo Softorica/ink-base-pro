@@ -1,28 +1,145 @@
+import type { BookingStatus } from "@/lib/constants/booking";
+import { anchorDay, atLocalTime, historyDays, openDays } from "@/lib/studio-dates";
+import { branches } from "@/mocks/branches";
 import type { Booking } from "@/schemas/entities";
+import type { BranchHours } from "@/schemas/branch";
 
-export const bookings = [
-  {
-    id: "bkg_northline_1",
-    organizationId: "org_northline",
-    branchId: "br_northline",
-    clientId: "cli_alex",
-    serviceId: "svc_flash",
-    artistId: "usr_maya",
-    startsAt: "2026-11-20T15:00:00Z",
-    durationMinutes: 60,
-    status: "pending",
+type Slot = {
+  clientId: string;
+  artistId: string;
+  branchId: string;
+  durationMinutes: number;
+  status: BookingStatus;
+  time: string;
+};
+
+function booking(
+  id: string,
+  organizationId: string,
+  serviceId: string,
+  slot: Slot,
+  day: string,
+  timeZone: string,
+): Booking {
+  return {
+    id,
+    organizationId,
+    branchId: slot.branchId,
+    clientId: slot.clientId,
+    serviceId,
+    artistId: slot.artistId,
+    startsAt: atLocalTime(day, slot.time, branches.find((branch) => branch.id === slot.branchId)?.timezone ?? timeZone),
+    durationMinutes: slot.durationMinutes,
+    status: slot.status,
+    notes: "",
+    station: "Chair 1",
+    depositStatus: "pending",
+    holdExpiresAt: null,
+    history: [],
     version: 1,
-  },
-  {
-    id: "bkg_harbor_1",
-    organizationId: "org_harbor",
-    branchId: "br_capitol",
-    clientId: "cli_noah",
-    serviceId: "svc_custom",
-    artistId: "usr_avery",
-    startsAt: "2026-11-21T19:00:00Z",
-    durationMinutes: 180,
-    status: "pending",
-    version: 1,
-  },
-] as const satisfies readonly Booking[];
+  };
+}
+
+function place(
+  prefix: string,
+  organizationId: string,
+  serviceId: string,
+  timeZone: string,
+  hours: BranchHours,
+  anchorSlots: Slot[],
+  otherSlots: Slot[],
+  now: Date,
+): Booking[] {
+  const days = openDays(hours, timeZone, now);
+  const anchor = anchorDay(hours, timeZone, now);
+  const others = days.filter((day) => day !== anchor);
+  const anchored = anchorSlots.map((slot, index) =>
+    booking(`${prefix}_${index + 1}`, organizationId, serviceId, slot, anchor, timeZone),
+  );
+  const rest =
+    others.length === 0
+      ? []
+      : otherSlots.map((slot, index) =>
+          booking(
+            `${prefix}_${anchorSlots.length + index + 1}`,
+            organizationId,
+            serviceId,
+            slot,
+            others[index % others.length] ?? anchor,
+            timeZone,
+          ),
+        );
+  return [...anchored, ...rest];
+}
+
+function history(
+  prefix: string,
+  organizationId: string,
+  serviceId: string,
+  timeZone: string,
+  hours: BranchHours,
+  slots: Slot[],
+  now: Date,
+): Booking[] {
+  return historyDays(hours, timeZone, now).map((day, index) => {
+    const slot = slots[index % slots.length];
+    if (!slot) {
+      return null;
+    }
+    return booking(
+      `${prefix}_h${index + 1}`,
+      organizationId,
+      serviceId,
+      { ...slot, status: index % 4 === 0 ? "cancelled" : "confirmed" },
+      day,
+      timeZone,
+    );
+  }).filter((item): item is Booking => item !== null);
+}
+
+const maya = "usr_maya";
+const northlineAnchor: Slot[] = [
+  { clientId: "cli_alex", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "pending", time: "10:00" },
+  { clientId: "cli_juniper", artistId: maya, branchId: "br_northline", durationMinutes: 90, status: "confirmed", time: "12:00" },
+  { clientId: "cli_miles", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "cancelled", time: "15:00" },
+];
+const northlineOther: Slot[] = [
+  { clientId: "cli_sloane", artistId: maya, branchId: "br_northline", durationMinutes: 120, status: "confirmed", time: "11:00" },
+  { clientId: "cli_alex", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "pending", time: "13:00" },
+  { clientId: "cli_juniper", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "confirmed", time: "11:00" },
+  { clientId: "cli_miles", artistId: maya, branchId: "br_northline", durationMinutes: 90, status: "confirmed", time: "14:00" },
+  { clientId: "cli_sloane", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "pending", time: "11:00" },
+  { clientId: "cli_alex", artistId: maya, branchId: "br_northline", durationMinutes: 120, status: "confirmed", time: "13:00" },
+  { clientId: "cli_juniper", artistId: maya, branchId: "br_northline", durationMinutes: 60, status: "cancelled", time: "11:00" },
+];
+
+const harborAnchor: Slot[] = [
+  { clientId: "cli_noah", artistId: "usr_avery", branchId: "br_ballard", durationMinutes: 120, status: "confirmed", time: "10:00" },
+  { clientId: "cli_harper", artistId: "usr_rowan", branchId: "br_ballard", durationMinutes: 90, status: "pending", time: "12:30" },
+  { clientId: "cli_eden", artistId: "usr_casey", branchId: "br_capitol", durationMinutes: 180, status: "confirmed", time: "11:00" },
+];
+const harborOther: Slot[] = [
+  { clientId: "cli_kai", artistId: "usr_avery", branchId: "br_ballard", durationMinutes: 60, status: "pending", time: "11:00" },
+  { clientId: "cli_noah", artistId: "usr_casey", branchId: "br_capitol", durationMinutes: 60, status: "cancelled", time: "14:00" },
+  { clientId: "cli_harper", artistId: "usr_casey", branchId: "br_capitol", durationMinutes: 120, status: "confirmed", time: "11:00" },
+  { clientId: "cli_eden", artistId: "usr_rowan", branchId: "br_ballard", durationMinutes: 90, status: "confirmed", time: "13:00" },
+  { clientId: "cli_kai", artistId: "usr_rowan", branchId: "br_ballard", durationMinutes: 60, status: "pending", time: "11:00" },
+  { clientId: "cli_noah", artistId: "usr_avery", branchId: "br_ballard", durationMinutes: 180, status: "confirmed", time: "13:00" },
+  { clientId: "cli_eden", artistId: "usr_avery", branchId: "br_ballard", durationMinutes: 60, status: "confirmed", time: "11:00" },
+];
+
+export function createBookings(now = new Date()): Booking[] {
+  const northline = branches.find((branch) => branch.id === "br_northline");
+  const harbor = branches.find((branch) => branch.id === "br_capitol");
+  if (!northline || !harbor) {
+    return [];
+  }
+  return [
+    ...place("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineAnchor, northlineOther, now),
+    ...history("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineOther, now),
+    ...place("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborAnchor, harborOther, now),
+    ...history("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborOther, now),
+  ];
+}
+
+export const bookings = createBookings();

@@ -1,4 +1,10 @@
 import { handleAuth, warmMockAuth } from "@/mocks/auth/dispatch";
+import { handleBookings } from "@/mocks/booking-api";
+import { handleDashboard } from "@/mocks/dashboard";
+import { handleProfile } from "@/mocks/profile-api";
+import { handleEmbed, routePublic } from "@/mocks/public-api";
+import { handleServices } from "@/mocks/service-api";
+import { handleWaitlist } from "@/mocks/waitlist-api";
 import { handleOnboarding } from "@/mocks/onboarding/dispatch";
 import { readCollection, readRecord, type MockCollection } from "@/mocks/db";
 import { latencyFor, scenarioError } from "@/lib/api/scenario";
@@ -42,7 +48,12 @@ function wait(ms: number) {
 }
 
 function isCheckoutPath(path: string) {
-  return path.startsWith("/onboarding/checkout") || path.startsWith("/onboarding/webhook");
+  return (
+    path.startsWith("/onboarding/checkout") ||
+    path.startsWith("/onboarding/webhook") ||
+    path.includes("/checkout") ||
+    path.includes("/payments/verify")
+  );
 }
 
 function isCollection(value: string): value is MockCollection {
@@ -96,7 +107,21 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
     ? handleAuth(path, options?.method ?? "GET", options?.body)
     : path.startsWith("/onboarding")
       ? handleOnboarding(path, options?.method ?? "GET", options?.body)
-      : lookup(path);
+      : path.startsWith("/dashboard")
+        ? handleDashboard(path)
+        : path.startsWith("/calendar") || path.startsWith("/bookings")
+          ? handleBookings(path, options?.method ?? "GET", options?.body)
+          : path.startsWith("/waitlist")
+            ? handleWaitlist(path, options?.method ?? "GET", options?.body)
+            : path.startsWith("/services")
+              ? handleServices(path, options?.method ?? "GET", options?.body)
+              : path.startsWith("/profile")
+                ? handleProfile(path, options?.method ?? "GET", options?.body)
+                : path.startsWith("/public")
+                  ? routePublic(path, options?.method ?? "GET", options?.body)
+                  : path.startsWith("/embed")
+                    ? handleEmbed(path, options?.method ?? "GET", options?.body)
+                    : lookup(path);
   if ("error" in result) {
     throw new ApiError(result.error, requestId);
   }

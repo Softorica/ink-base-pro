@@ -89,7 +89,7 @@ export const serviceInputSchema = z
     if (value.pricingMode === "free" && (price !== 0 || deposit !== 0)) {
       context.addIssue({ code: "custom", message: "free", path: ["depositText"] });
     }
-    if (value.pricingMode === "fixed" && deposit > price) {
+    if (deposit > price) {
       context.addIssue({ code: "custom", message: "deposit", path: ["depositText"] });
     }
   });
@@ -109,10 +109,40 @@ export const planChoiceSchema = z.object({
   action: z.enum(["trial", "checkout"]),
 });
 
+export const imageMetaSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  previewUrl: z.string().min(1),
+  alt: z.string().default(""),
+});
+
+export const portfolioItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(2, "required").max(120, "required"),
+  category: z.string().trim().min(1, "required").max(80, "required"),
+  gallery: z.string().trim().min(1).max(80).default("Main"),
+  coverName: z.string().default(""),
+  coverUrl: z.string().default(""),
+  consent: z.boolean(),
+});
+
+function publicLink(value: string) {
+  if (!value || !value.includes("://")) {
+    return !/\s/.test(value);
+  }
+  return value.startsWith("https://");
+}
+
 export const profileInputSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug"),
   bio: z.string().trim().max(500),
   published: z.boolean(),
+  title: z.string().trim().max(120).default(""),
+  logo: imageMetaSchema.nullable().default(null),
+  photos: z.array(imageMetaSchema).default([]),
+  portfolio: z.array(portfolioItemSchema).default([]),
+  instagram: z.string().trim().default("").refine(publicLink, "website"),
+  website: z.string().trim().default("").refine((value) => value === "" || value.startsWith("https://"), "website"),
 });
 
 export const checkoutStateSchema = z.enum(["idle", "success", "failed", "pending"]);
@@ -142,6 +172,20 @@ export type BranchInput = z.infer<typeof branchInputSchema>;
 export type ServiceInput = z.infer<typeof serviceInputSchema>;
 export type InviteInput = z.infer<typeof inviteInputSchema>;
 export type ProfileInput = z.infer<typeof profileInputSchema>;
+
+export function emptyProfile(slug = ""): ProfileInput {
+  return {
+    slug,
+    bio: "",
+    published: false,
+    title: "",
+    logo: null,
+    photos: [],
+    portfolio: [],
+    instagram: "",
+    website: "",
+  };
+}
 export type OnboardingDraft = z.infer<typeof onboardingDraftSchema>;
 
 export function isOnboardingStep(value: string): value is OnboardingStep {

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 import {
   appAlert,
-  fit,
   NEW_PASSWORD,
   expectBusy,
   openDev,
@@ -26,14 +25,12 @@ test("TC-IAM-002/020: empty login shows only required errors", async ({ page }) 
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("This field is required.")).toHaveCount(2);
   await expect(appAlert(page)).toHaveCount(0);
-  await fit(page);
 });
 
 test("TC-IAM-014: a wrong password shows one generic error", async ({ page }) => {
   await signIn(page, "maya@northline.example", "wrong-pass");
   await expect(appAlert(page)).toHaveCount(1);
   await expect(appAlert(page)).toHaveText("Email or password is incorrect.");
-  await fit(page);
 });
 
 test("TC-IAM-001/021: maya signs in to the solo dashboard", async ({ page }) => {
@@ -45,7 +42,6 @@ test("TC-IAM-001/021: maya signs in to the solo dashboard", async ({ page }) => 
   await expect(nav.getByRole("link", { name: "Inventory" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Reports" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
-  await fit(page);
 });
 
 test("TC-IAM-035/036/037: jordan completes the authenticator", async ({ page }) => {
@@ -58,7 +54,6 @@ test("TC-IAM-035/036/037: jordan completes the authenticator", async ({ page }) 
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("button", { name: /Organization Harbor & Co\./ })).toBeVisible();
-  await fit(page);
 });
 
 test("TC-IAM-018: a recovery code works once", async ({ page }) => {
@@ -75,7 +70,6 @@ test("TC-IAM-018: a recovery code works once", async ({ page }) => {
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByText("That code is not valid.")).toBeVisible();
   await expect(page).toHaveURL(/\/two-factor/);
-  await fit(page);
 });
 
 test("TC-IAM-036: five wrong authenticator codes are throttled", async ({ page }) => {
@@ -85,7 +79,6 @@ test("TC-IAM-036: five wrong authenticator codes are throttled", async ({ page }
     await page.getByRole("button", { name: "Verify" }).click();
   }
   await expect(appAlert(page)).toHaveText("Too many attempts. Sign in again.");
-  await fit(page);
 });
 
 test("TC-IAM-003: locked and blocked accounts get distinct safe messages", async ({ page }) => {
@@ -94,7 +87,6 @@ test("TC-IAM-003: locked and blocked accounts get distinct safe messages", async
   await signIn(page, "blocked@inkbase.example");
   await expect(page.getByRole("heading", { name: "You do not have access" })).toBeVisible();
   await expect(page.getByText("Email or password is incorrect.")).toHaveCount(0);
-  await fit(page);
 });
 
 test("TC-IAM-024: signup validation stays on the field and hides duplicate emails", async ({ page }) => {
@@ -136,13 +128,11 @@ test("TC-IAM-024: signup validation stays on the field and hides duplicate email
   await expect(page).toHaveURL(/\/verify-email\?email=maya%40northline\.example/);
   const card = page.locator("[data-slot=card]").locator("visible=true");
   await expect(card.getByText(/email taken|already registered|already exists|already in use/i)).toHaveCount(0);
-  await fit(page);
 });
 
 test("TC-IAM-025: tester1 signup opens verify email", async ({ page }) => {
   await signUp(page, "tester1@laneink.example");
   await expect(page.getByRole("heading", { name: "Verify email" })).toBeVisible();
-  await fit(page);
 });
 
 test("TC-IAM-028: resend waits 60 seconds and stops after three messages", async ({ page }) => {
@@ -169,28 +159,22 @@ test("TC-IAM-028: resend waits 60 seconds and stops after three messages", async
   await page.getByRole("button", { name: "Resend", exact: true }).click();
   await page.clock.fastForward(1000);
   await expect(page.getByText("Too many messages were requested.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-IAM-027/029: the mailbox verification link succeeds", async ({ page }) => {
   await signUp(page, "tester1@laneink.example");
   await verifyMailbox(page, "tester1@laneink.example");
-  await fit(page);
 });
 
 test("TC-IAM-015/034: expired and used verify and reset tokens stay distinct", async ({ page }) => {
   await page.goto("/verify-email?token=ver_nova_expired");
   await expect(page.getByText("This link has expired. Request a new one.")).toBeVisible();
-  await fit(page);
   await page.goto("/verify-email?token=ver_nova_used");
   await expect(page.getByText("This link was already used.")).toBeVisible();
-  await fit(page);
   await page.goto("/reset-password?token=rst_maya_expired");
   await expect(page.getByText("This link has expired. Request a new one.")).toBeVisible();
-  await fit(page);
   await page.goto("/reset-password?token=rst_maya_used");
   await expect(page.getByText("This link was already used.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-IAM-031/032/033: forgot password confirms either address and a valid reset can sign in", async ({ page }) => {
@@ -203,7 +187,6 @@ test("TC-IAM-031/032/033: forgot password confirms either address and a valid re
   await page.getByLabel("Email").fill("nobody@nowhere.example");
   await page.getByRole("button", { name: "Send reset" }).click();
   await expect(confirmation).toBeVisible();
-  await fit(page);
 
   await page.goto("/reset-password?token=rst_maya_valid");
   await page.getByLabel("New password").fill(NEW_PASSWORD);
@@ -212,7 +195,6 @@ test("TC-IAM-031/032/033: forgot password confirms either address and a valid re
   await expect(page.getByText("Password updated. Sign in again.")).toBeVisible();
   await signIn(page, "maya@northline.example", NEW_PASSWORD);
   await expect(page).toHaveURL(/\/dashboard$/);
-  await fit(page);
 });
 
 test("TC-IAM-013: double submit on login and signup sends one request", async ({ page }) => {
@@ -246,14 +228,12 @@ test("TC-IAM-013: double submit on login and signup sends one request", async ({
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await fit(page);
 });
 
 test("TC-IAM-012: every auth page has a way back", async ({ page }) => {
   for (const path of ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/two-factor"]) {
     await page.goto(path);
     await expect(page.getByRole("link", { name: "InkBase Pro" })).toHaveAttribute("href", "/");
-    await fit(page);
   }
 });
 
@@ -272,7 +252,6 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 
   await page.goto("/signup");
   await setScenario(page, "slow");
@@ -292,7 +271,6 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await page.getByRole("checkbox", { name: /I agree to the/ }).check();
   await page.getByRole("button", { name: "Create studio" }).click();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 
   await page.goto("/forgot-password");
   await setScenario(page, "slow");
@@ -304,7 +282,6 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await page.getByLabel("Email").fill("maya@northline.example");
   await page.getByRole("button", { name: "Send reset" }).click();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 
   await setScenario(page, "slow");
   await page.goto("/verify-email?token=ver_nova_valid");
@@ -312,7 +289,6 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await setScenario(page, "error");
   await page.goto("/verify-email?token=ver_nova_valid");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 
   await setScenario(page, "slow");
   await page.goto("/reset-password?token=rst_maya_valid");
@@ -320,7 +296,6 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await setScenario(page, "error");
   await page.goto("/reset-password?token=rst_maya_valid");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 
   await setScenario(page, "normal");
   await signIn(page, "jordan@harborandco.example");
@@ -333,5 +308,4 @@ test("TC-IAM-006..009, 022, 026, 030, 034, 038: slow shows loading and error sho
   await page.getByLabel("Authenticator code").fill("000000");
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await fit(page);
 });

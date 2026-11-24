@@ -30,6 +30,13 @@ export const users = [
     mfaStatus: "disabled",
   },
   {
+    id: "usr_rowan",
+    email: "rowan@harborandco.example",
+    passwordHash: "redacted",
+    verifiedAt: "2026-02-08T18:30:00Z",
+    mfaStatus: "disabled",
+  },
+  {
     id: "usr_avery",
     email: "avery@harborandco.example",
     passwordHash: "redacted",

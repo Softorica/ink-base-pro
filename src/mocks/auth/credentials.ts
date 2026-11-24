@@ -24,6 +24,7 @@ export const secrets = [
   { email: "sam@harborandco.example", password: MOCK_PASSWORD, ...plain },
   { email: "riley@harborandco.example", password: MOCK_PASSWORD, ...plain },
   { email: "avery@harborandco.example", password: MOCK_PASSWORD, ...plain },
+  { email: "rowan@harborandco.example", password: MOCK_PASSWORD, ...plain },
   { email: "quinn@harborandco.example", password: MOCK_PASSWORD, ...plain, recoveryCodes: ["RECOVER-QUINN-1", "RECOVER-QUINN-2"] },
   { email: "casey@northline.example", password: MOCK_PASSWORD, ...plain },
   { email: "nova@pending.example", password: MOCK_PASSWORD, ...plain },

@@ -1,2 +1,5 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿import { CalendarScreen } from "@/features/calendar/calendar-screen";
 
+export default function CalendarPage() {
+  return <CalendarScreen />;
+}

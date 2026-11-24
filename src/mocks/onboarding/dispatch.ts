@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getMockScenario } from "@/stores/mock-scenario-store";
 import { db } from "@/mocks/db";
 import { commitStudio } from "@/mocks/onboarding/commit";
-import { readDraft, takenSlugs, writeDraft } from "@/mocks/onboarding/draft-store";
+import { readDraft, writeDraft } from "@/mocks/onboarding/draft-store";
+import { presentDraft, slugTaken, upsertProfile } from "@/mocks/profile-api";
 import { serviceTemplates } from "@/mocks/service-templates";
 import { failure, invalid, type MockResult } from "@/mocks/auth/result";
 import {
@@ -24,7 +25,7 @@ export function handleOnboarding(path: string, method: string, body: unknown): M
   const url = new URL(path, "http://mock.local");
   if (method === "GET" && url.pathname === "/onboarding/draft") {
     const userId = url.searchParams.get("userId") ?? "";
-    return userId ? { data: readDraft(userId) } : failure("VALIDATION", "Missing user.", { userId: ["required"] });
+    return userId ? { data: presentDraft(userId) } : failure("VALIDATION", "Missing user.", { userId: ["required"] });
   }
   if (method === "GET" && url.pathname === "/onboarding/templates") {
     return { data: serviceTemplates };
@@ -126,8 +127,11 @@ function applySection(
   if (!profile.success) {
     return { error: invalid(profile.error) };
   }
-  if (takenSlugs(draft.userId).has(profile.data.slug)) {
+  if (slugTaken(profile.data.slug, draft.userId, draft.organizationId)) {
     return { error: failure("VALIDATION", "That public address is already used.", { slug: ["slug"] }) };
+  }
+  if (draft.organizationId) {
+    upsertProfile(draft.organizationId, profile.data);
   }
   return { draft: { ...draft, profile: profile.data } };
 }

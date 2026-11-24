@@ -49,7 +49,13 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright starts `npm run dev` on port 3000 when that server is not already running. The suite has a desktop project at 1280×800 and a mobile project at 360×740. Each test clears the mock `localStorage` and session before it runs. The JSON report is written to `e2e/.results/results.json`.
+`npm run test:e2e` runs the full suite: the desktop project (1280×800, every spec except the responsive one) and the 360px project (`e2e/specs/responsive.spec.ts` only), with 4 workers. When port 3000 is free, Playwright builds the app and serves it with `next start`. When a server is already on port 3000, Playwright reuses it. One spec on desktop:
+
+```bash
+npm run test:e2e:quick -- e2e/specs/dashboard.spec.ts
+```
+
+Each test clears the mock `localStorage` and session before it runs. The JSON report is written to `e2e/.results/results.json`.
 
 `npm run build` uses webpack so Serwist can emit the service worker. `npm run dev` uses Turbopack, and the service worker stays off outside production.
 

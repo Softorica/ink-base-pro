@@ -6,6 +6,7 @@ import { clients } from "@/mocks/clients";
 import { memberships } from "@/mocks/memberships";
 import { organizations } from "@/mocks/organizations";
 import { plans } from "@/mocks/plans";
+import { profiles } from "@/mocks/profiles";
 import { roles } from "@/mocks/roles";
 import { services } from "@/mocks/services";
 import { users } from "@/mocks/users";
@@ -26,8 +27,12 @@ import {
   roleSchema,
   serviceSchema,
   userSchema,
+  waitlistEntrySchema,
 } from "@/schemas/entities";
+import { embedSettingsSchema } from "@/schemas/embed";
+import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
+import { studioProfileSchema } from "@/schemas/studio-profile";
 
 export const db = {
   users: z.array(userSchema).parse(users),
@@ -38,7 +43,11 @@ export const db = {
   services: z.array(serviceSchema).parse(services),
   clients: z.array(clientSchema).parse(clients),
   bookings: z.array(bookingSchema).parse(bookings),
+  waitlist: [] as z.infer<typeof waitlistEntrySchema>[],
   plans: z.array(planSchema).parse(plans),
+  profiles: z.array(studioProfileSchema).parse(profiles),
+  eligibility: [] as z.infer<typeof eligibilityCellSchema>[],
+  embeds: [] as z.infer<typeof embedSettingsSchema>[],
 };
 
 const seedRecords = {
@@ -47,6 +56,12 @@ const seedRecords = {
   branches: structuredClone(db.branches),
   memberships: structuredClone(db.memberships),
   services: structuredClone(db.services),
+  clients: structuredClone(db.clients),
+  bookings: structuredClone(db.bookings),
+  waitlist: structuredClone(db.waitlist),
+  profiles: structuredClone(db.profiles),
+  eligibility: structuredClone(db.eligibility),
+  embeds: structuredClone(db.embeds),
 };
 
 const stored = readMockEnvelope();
@@ -56,6 +71,12 @@ if (stored) {
   applyRecords(branchSchema, db.branches, stored.branches);
   applyRecords(membershipSchema, db.memberships, stored.memberships);
   applyRecords(serviceSchema, db.services, stored.services);
+  applyRecords(clientSchema, db.clients, stored.clients);
+  applyRecords(bookingSchema, db.bookings, stored.bookings);
+  applyRecords(waitlistEntrySchema, db.waitlist, stored.waitlist);
+  applyRecords(studioProfileSchema, db.profiles, stored.profiles);
+  applyRecords(eligibilityCellSchema, db.eligibility, stored.eligibility);
+  applyRecords(embedSettingsSchema, db.embeds, stored.embeds);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -66,6 +87,12 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     branches: changedById(db.branches, seedRecords.branches),
     memberships: changedById(db.memberships, seedRecords.memberships),
     services: changedById(db.services, seedRecords.services),
+    clients: changedById(db.clients, seedRecords.clients),
+    bookings: changedById(db.bookings, seedRecords.bookings),
+    waitlist: changedById(db.waitlist, seedRecords.waitlist),
+    profiles: changedById(db.profiles, seedRecords.profiles),
+    eligibility: changedById(db.eligibility, seedRecords.eligibility),
+    embeds: changedById(db.embeds, seedRecords.embeds),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

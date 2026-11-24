@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fit, openDev, resetMock, setScenario, signIn, visibleField } from "../helpers/app";
+import { openDev, resetMock, setScenario, signIn, visibleField } from "../helpers/app";
 import { continueNext, fillBranchPolicy, fillIdentity, reachPlan, reachService, startSetup } from "../helpers/onboarding";
 
 test.beforeEach(async ({ page }) => {
@@ -13,7 +13,6 @@ test("TC-ORG-016/017: a blank studio name is blocked", async ({ page }) => {
   await continueNext(page);
   await expect(page.getByText("This field is required.")).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding\/ownership$/);
-  await fit(page);
 });
 
 test("TC-ORG-018: an individual owner continues without LLC proof", async ({ page }) => {
@@ -25,7 +24,6 @@ test("TC-ORG-018: an individual owner continues without LLC proof", async ({ pag
   await page.getByLabel("Studio name").fill("Lane Ink");
   await continueNext(page);
   await expect(page).toHaveURL(/\/onboarding\/identity$/);
-  await fit(page);
 });
 
 test("TC-ORG-021: identity rejects a bad email, website, state, and ZIP", async ({ page }) => {
@@ -40,7 +38,6 @@ test("TC-ORG-021: identity rejects a bad email, website, state, and ZIP", async 
   await expect(page.getByText("Choose a US state.")).toBeVisible();
   await expect(page.getByText("Enter a 5-digit ZIP code.")).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding\/identity$/);
-  await fit(page);
 });
 
 test("TC-ORG-020/022: valid business details continue", async ({ page }) => {
@@ -51,7 +48,6 @@ test("TC-ORG-020/022: valid business details continue", async ({ page }) => {
   await continueNext(page);
   await expect(page).toHaveURL(/\/onboarding\/branch$/);
   await expect(visibleField(page, "Branch name")).toHaveValue("Lane Ink");
-  await fit(page);
 });
 
 test("TC-ORG-025 and TC-ORG-012: hours and duplicate branch names are rejected", async ({ page }) => {
@@ -70,7 +66,6 @@ test("TC-ORG-025 and TC-ORG-012: hours and duplicate branch names are rejected",
   await fillBranchPolicy(page, "Walk-ins welcome.");
   await page.getByRole("button", { name: "Add another branch" }).click();
   await expect(page.getByText("That value is already used.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-ORG-026: an individual owner can add East Side", async ({ page }) => {
@@ -87,7 +82,6 @@ test("TC-ORG-026: an individual owner can add East Side", async ({ page }) => {
   await fillBranchPolicy(page, "Booked appointments only.");
   await continueNext(page);
   await expect(page).toHaveURL(/\/onboarding\/service$/);
-  await fit(page);
 });
 
 test("SETUP-04: a priced service is accepted and bad deposits are rejected", async ({ page }) => {
@@ -111,7 +105,6 @@ test("SETUP-04: a priced service is accepted and bad deposits are rejected", asy
   await visibleField(page, "Deposit").fill("50");
   await continueNext(page);
   await expect(page).toHaveURL(/\/onboarding\/team$/);
-  await fit(page);
 });
 
 test("SETUP-05: a duplicate invite is rejected and skip continues", async ({ page }) => {
@@ -129,7 +122,6 @@ test("SETUP-05: a duplicate invite is rejected and skip continues", async ({ pag
   await page.getByRole("button", { name: "Remove" }).click();
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page).toHaveURL(/\/onboarding\/plan$/);
-  await fit(page);
 });
 
 test("TC-SUB-016: Solo rejects two branches", async ({ page }) => {
@@ -137,7 +129,6 @@ test("TC-SUB-016: Solo rejects two branches", async ({ page }) => {
   await page.getByRole("button", { name: /^Solo/ }).click();
   await page.getByRole("button", { name: "Start trial" }).click();
   await expect(page.getByText("That exceeds the branch limit.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-SUB-015: a normal Multi-branch trial stays inactive until the webhook", async ({ page }) => {
@@ -149,7 +140,6 @@ test("TC-SUB-015: a normal Multi-branch trial stays inactive until the webhook",
   await expect(page.getByText("The subscription is not active until the verified billing event.")).toBeVisible();
   await page.getByRole("button", { name: "Apply verified billing event" }).click();
   await expect(page.getByText("This plan is active.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-SUB-018: slow checkout is pending and error checkout fails", async ({ page }) => {
@@ -161,7 +151,6 @@ test("TC-SUB-018: slow checkout is pending and error checkout fails", async ({ p
   await setScenario(page, "error");
   await page.getByRole("button", { name: "Start trial" }).click();
   await expect(page.getByText("Checkout failed. The plan was not activated.")).toBeVisible();
-  await fit(page);
 });
 
 test("SETUP-07: the profile preview names the studio and says booking is not live", async ({ page }) => {
@@ -174,7 +163,6 @@ test("SETUP-07: the profile preview names the studio and says booking is not liv
   await expect(page.getByRole("heading", { name: "Lane Ink" })).toBeVisible();
   await expect(page.getByText(/Small tattoo/)).toBeVisible();
   await expect(page.getByText("Request a booking — not live yet. Public booking is a later phase.")).toBeVisible();
-  await fit(page);
 });
 
 test("TC-ORG-001/006: finish opens Lane Ink, reload keeps it, and a finished user leaves onboarding", async ({ page }) => {
@@ -197,7 +185,6 @@ test("TC-ORG-001/006: finish opens Lane Ink, reload keeps it, and a finished use
   await expect(page.getByRole("button", { name: /Organization Lane Ink/ })).toBeVisible();
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/dashboard$/);
-  await fit(page);
 });
 
 test("TC-ORG-001: reload mid-wizard keeps the draft", async ({ page }) => {
@@ -209,7 +196,6 @@ test("TC-ORG-001: reload mid-wizard keeps the draft", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Business details" })).toBeVisible();
   await page.getByRole("link", { name: "Ownership" }).click();
   await expect(visibleField(page, "Studio name")).toHaveValue("Draft Ink");
-  await fit(page);
 });
 
 test("TC-ORG-003/015: a finished user who opens onboarding returns to the dashboard", async ({ page }) => {
@@ -226,7 +212,6 @@ test("TC-ORG-003/015: a finished user who opens onboarding returns to the dashbo
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  await fit(page);
 });
 
 test("TC-ORG-006: an error scenario makes save fail with a retry", async ({ page }) => {
@@ -237,7 +222,6 @@ test("TC-ORG-006: an error scenario makes save fail with a retry", async ({ page
   await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding\/ownership$/);
-  await fit(page);
 });
 
 test("TC-ORG-001: reset mock data signs out and removes Lane Ink", async ({ page }) => {
@@ -258,5 +242,4 @@ test("TC-ORG-001: reset mock data signs out and removes Lane Ink", async ({ page
   await openDev(page);
   await expect(page.getByRole("option", { name: "Lane Ink" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Organization Northline Ink/ })).toBeVisible();
-  await fit(page);
 });

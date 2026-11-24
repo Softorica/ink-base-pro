@@ -5,10 +5,12 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
+  Code,
   CreditCard,
   FileText,
   Flag,
   FolderKanban,
+  Globe,
   HeartPulse,
   Inbox,
   LayoutDashboard,
@@ -21,6 +23,7 @@ import {
   ScrollText,
   Search,
   Settings,
+  Tags,
   UserRound,
   Users,
   Wallet,
@@ -58,6 +61,9 @@ export const NAV: Record<Surface, readonly NavItem[]> = {
   studio: [
     item("/dashboard", "Dashboard", LayoutDashboard, "studio.dashboard", "STU-01", "studio"),
     item("/calendar", "Calendar", Calendar, "studio.calendar", "STU-02", "studio"),
+    item("/services", "Services", Tags, "studio.services", "CAT-01", "studio"),
+    item("/profile", "Profile", Globe, "studio.services", "WEB-01", "studio"),
+    item("/embed", "Embed", Code, "studio.services", "WEB-02", "studio"),
     item("/inquiries", "Inquiries", Inbox, "studio.inquiries", "STU-06", "studio"),
     item("/clients", "Clients", Users, "studio.clients", "STU-04", "studio"),
     item("/projects", "Projects", FolderKanban, "studio.projects", "STU-07", "studio"),
@@ -101,7 +107,9 @@ export const NAV: Record<Surface, readonly NavItem[]> = {
 const ALL_ITEMS = SURFACES.flatMap((surface) => NAV[surface]);
 
 export function findNavItem(pathname: string): NavItem | undefined {
-  return ALL_ITEMS.find((entry) => entry.href === pathname);
+  return ALL_ITEMS.filter((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`)).sort(
+    (left, right) => right.href.length - left.href.length,
+  )[0];
 }
 
 export function visibleNav(

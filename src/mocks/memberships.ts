@@ -42,6 +42,14 @@ export const memberships = [
     status: "active",
   },
   {
+    id: "mem_rowan",
+    userId: "usr_rowan",
+    organizationId: "org_harbor",
+    role: "artist",
+    branchScope: "br_ballard",
+    status: "active",
+  },
+  {
     id: "mem_quinn",
     userId: "usr_quinn",
     organizationId: "org_harbor",

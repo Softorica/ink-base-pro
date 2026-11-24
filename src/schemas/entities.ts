@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BOOKING_STATUSES } from "@/lib/constants/booking";
+import { PAYMENT_STATUSES } from "@/lib/constants/payment";
 import { appointmentPolicySchema, hoursSchema } from "@/schemas/branch";
 import { moneySchema, pricingModeSchema, roleIdSchema, utcDateTimeSchema } from "@/schemas/common";
 
@@ -50,6 +52,21 @@ export const roleSchema = z.object({
   name: z.string().min(1),
 });
 
+export const serviceAddonSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  priceDeltaMinor: z.number().int(),
+  minutesDelta: z.number().int(),
+  eligible: z.boolean(),
+});
+
+export const serviceAuditSchema = z.object({
+  at: utcDateTimeSchema,
+  actorId: z.string().min(1),
+  action: z.enum(["created", "updated", "published", "archived"]),
+  summary: z.string(),
+});
+
 export const serviceSchema = z.object({
   id: z.string().min(1),
   organizationId: z.string().min(1),
@@ -58,6 +75,15 @@ export const serviceSchema = z.object({
   pricingMode: pricingModeSchema,
   price: moneySchema,
   deposit: moneySchema.optional(),
+  category: z.string().min(1).default("Tattoo"),
+  description: z.string().default(""),
+  visibility: z.enum(["draft", "published", "hidden", "archived"]).default("published"),
+  taxBehavior: z.enum(["taxable", "exempt", "included"]).default("taxable"),
+  depositPolicy: z.enum(["none", "fixed", "percentage"]).default("none"),
+  depositPercent: z.number().int().min(0).max(100).default(0),
+  bufferMinutes: z.number().int().nonnegative().default(0),
+  addons: z.array(serviceAddonSchema).default([]),
+  history: z.array(serviceAuditSchema).default([]),
 });
 
 export const clientSchema = z.object({
@@ -73,6 +99,13 @@ export const clientSchema = z.object({
   }),
 });
 
+export const bookingHistorySchema = z.object({
+  at: utcDateTimeSchema,
+  actorId: z.string().min(1),
+  action: z.enum(["created", "confirmed", "cancelled", "rescheduled", "no_show", "held"]),
+  reason: z.string(),
+});
+
 export const bookingSchema = z.object({
   id: z.string().min(1),
   organizationId: z.string().min(1),
@@ -82,7 +115,12 @@ export const bookingSchema = z.object({
   artistId: z.string().min(1),
   startsAt: utcDateTimeSchema,
   durationMinutes: z.number().int().positive(),
-  status: z.string().min(1),
+  status: z.enum(BOOKING_STATUSES),
+  notes: z.string().default(""),
+  station: z.string().default("Chair 1"),
+  depositStatus: z.enum(PAYMENT_STATUSES).default("pending"),
+  holdExpiresAt: utcDateTimeSchema.nullable().default(null),
+  history: z.array(bookingHistorySchema).default([]),
   version: z.number().int().positive(),
 });
 
@@ -94,3 +132,17 @@ export type Role = z.infer<typeof roleSchema>;
 export type Service = z.infer<typeof serviceSchema>;
 export type Client = z.infer<typeof clientSchema>;
 export type Booking = z.infer<typeof bookingSchema>;
+
+export const waitlistEntrySchema = z.object({
+  id: z.string().min(1),
+  organizationId: z.string().min(1),
+  branchId: z.string().min(1),
+  clientId: z.string().min(1),
+  serviceId: z.string().min(1),
+  artistId: z.string().nullable().default(null),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  version: z.number().int().positive(),
+});
+
+export type WaitlistEntry = z.infer<typeof waitlistEntrySchema>;

@@ -52,7 +52,7 @@ export function writeDraft(draft: OnboardingDraft) {
 }
 
 export function takenSlugs(userId: string) {
-  const taken = new Set(["northline-ink", "harbor-and-co"]);
+  const taken = new Set<string>();
   for (const draft of Object.values(memory().drafts)) {
     if (draft.userId !== userId && draft.profile?.slug) {
       taken.add(draft.profile.slug);

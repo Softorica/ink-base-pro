@@ -24,6 +24,9 @@ const FORM_ERRORS = [
   "seats",
   "branchLimit",
   "slug",
+  "consent",
+  "origin",
+  "policy",
 ] as const;
 
 function isFormError(value: string): value is (typeof FORM_ERRORS)[number] {

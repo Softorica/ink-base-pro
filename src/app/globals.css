@@ -90,6 +90,18 @@
   --chart-3: var(--jampack-cyan);
   --chart-4: var(--jampack-yellow);
   --chart-5: var(--jampack-red);
+  --status-pending-bg: #f6edd9;
+  --status-pending-fg: #3d2e12;
+  --status-confirmed-bg: #d9f2e6;
+  --status-confirmed-fg: #0d3b2e;
+  --status-hold-bg: #d9e8f6;
+  --status-hold-fg: #16324f;
+  --status-no-show-bg: #eadff5;
+  --status-no-show-fg: #3b2154;
+  --status-cancelled-bg: #f8dcd8;
+  --status-cancelled-fg: #6b1d18;
+  --status-completed-bg: #e6e8ea;
+  --status-completed-fg: #1f2930;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--jampack-black);
   --sidebar-primary: var(--jampack-teal);
@@ -124,6 +136,18 @@
   --chart-3: #18ddef;
   --chart-4: #ffc400;
   --chart-5: #e60000;
+  --status-pending-bg: #6b5830;
+  --status-pending-fg: #f8efd4;
+  --status-confirmed-bg: #1f5c49;
+  --status-confirmed-fg: #dff7ec;
+  --status-hold-bg: #2a4d73;
+  --status-hold-fg: #e4f0fb;
+  --status-no-show-bg: #543868;
+  --status-no-show-fg: #f3e9fa;
+  --status-cancelled-bg: #6e3330;
+  --status-cancelled-fg: #fde8e6;
+  --status-completed-bg: #4a545c;
+  --status-completed-fg: #f4f6f7;
   --sidebar: #212529;
   --sidebar-foreground: #b5b5b5;
   --sidebar-primary: #00646d;
@@ -143,5 +167,6 @@
     @apply bg-background text-base text-foreground;
     font-weight: 400;
     line-height: 1.5;
+    padding-bottom: calc(2rem + 0.75rem);
   }
 }

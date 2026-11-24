@@ -14,6 +14,7 @@ import { organizations } from "@/lib/session";
 import { resetMockData } from "@/mocks/persist";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
 import { useSessionStore } from "@/stores/session-store";
+import { useUiStore } from "@/stores/ui-store";
 
 export function DevToolbar() {
   const [open, setOpen] = useState(false);
@@ -29,10 +30,14 @@ export function DevToolbar() {
   const expire = useSessionStore((state) => state.expire);
   const scenario = useMockScenarioStore((state) => state.scenario);
   const setScenario = useMockScenarioStore((state) => state.setScenario);
+  const sidebarCollapsed = useUiStore((state) => state.sidebarCollapsed);
+  const offset = sidebarCollapsed
+    ? "md:left-[calc(4rem+0.75rem)]"
+    : "md:left-[calc(var(--spacing-sidebar)+0.75rem)]";
 
   return (
     <div
-      className="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2"
+      className={`fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2 ${offset}`}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setOpen(false);
@@ -132,7 +137,7 @@ export function DevToolbar() {
       ) : null}
       <button
         type="button"
-        className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium shadow-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="h-8 rounded-full border border-border bg-card px-3 text-xs font-medium shadow-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         aria-expanded={open}
         aria-controls="dev-toolbar-panel"
         onClick={() => setOpen((current) => !current)}

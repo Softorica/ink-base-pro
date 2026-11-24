@@ -1,0 +1,14 @@
+---
+description: How each prompt adds and runs end-to-end tests
+alwaysApply: true
+---
+
+# Testing
+
+- Each prompt adds 4–8 smoke tests only for its new screens: the main success path and the 1–2 most important validation or permission cases from the FRD.
+- A test title starts with the screen ID, for example `STU-01: ...`. Do not invent TC numbers.
+- Run only the new spec plus `e2e/specs/responsive.spec.ts`. Run the full suite only when the prompt says so.
+- Maximum 2 fix rounds. Never weaken an assertion to make a test pass. No visual or pixel tests.
+- Append every new route to `e2e/routes.ts`. The 360px project runs only `responsive.spec.ts` and checks that the page does not scroll sideways.
+- The default Playwright project is desktop. `npm run test:e2e:quick -- <spec>` runs one spec on desktop. A new spec must finish in under 2 minutes. If it is slower, remove or merge tests. Do not add fixed waits.
+- End-to-end tests run against a production build (`next build` and `next start`) with 4 workers.

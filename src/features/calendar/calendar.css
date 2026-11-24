@@ -1,0 +1,165 @@
+.studio-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --fc-event-text-color: var(--foreground);
+  color: var(--card-foreground);
+}
+
+.studio-calendar .fc {
+  font-size: 0.875rem;
+}
+
+.studio-calendar .fc-header-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.studio-calendar .fc-toolbar-chunk {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.studio-calendar .fc-button-group {
+  display: inline-flex;
+}
+
+.studio-calendar .fc-button {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.studio-calendar .fc-button-group .fc-button {
+  border-radius: 0;
+}
+
+.studio-calendar .fc-button-group .fc-button:first-child {
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.studio-calendar .fc-button-group .fc-button:last-child {
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.studio-calendar .fc-button-primary:not(:disabled).fc-button-active,
+.studio-calendar .fc-button-primary:not(:disabled):active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.studio-calendar .fc-toolbar-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.studio-calendar .fc-scrollgrid,
+.studio-calendar .fc-theme-standard td,
+.studio-calendar .fc-theme-standard th {
+  border: 1px solid var(--border);
+}
+
+.studio-calendar table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.studio-calendar .fc-col-header-cell-cushion,
+.studio-calendar .fc-timegrid-slot-label-cushion,
+.studio-calendar .fc-list-day-text,
+.studio-calendar .fc-list-day-side-text {
+  color: var(--card-foreground);
+  text-decoration: none;
+  padding: 0.35rem;
+}
+
+.studio-calendar .fc-timegrid-slot {
+  height: 1.6em;
+}
+
+.studio-calendar .fc-scrollgrid-section-header .fc-scroller {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.studio-calendar .fc-col-header-cell {
+  min-width: 4.5rem;
+  height: auto;
+}
+
+.studio-calendar .fc-col-header-cell-cushion {
+  display: block;
+  min-height: 2.5rem;
+  padding: 0.35rem;
+}
+
+.studio-calendar .fc-timegrid-body,
+.studio-calendar .fc-timegrid-col-frame {
+  min-height: 28rem;
+}
+
+.studio-calendar .fc-timegrid-slot-label {
+  vertical-align: middle;
+  font-size: 0.75rem;
+}
+
+.studio-calendar .fc-timegrid-col-frame,
+.studio-calendar .fc-timegrid-col-bg,
+.studio-calendar .fc-timegrid-col-events,
+.studio-calendar .fc-daygrid-day-frame {
+  position: relative;
+}
+
+.studio-calendar .fc-timegrid-event-harness,
+.studio-calendar .fc-daygrid-event-harness {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.studio-calendar .fc-event {
+  display: block;
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.75rem;
+}
+
+.studio-calendar .fc-event a,
+.studio-calendar .fc-event .fc-event-main {
+  color: inherit;
+}
+
+.studio-calendar .fc-non-business {
+  background: color-mix(in srgb, var(--muted-foreground) 16%, transparent);
+}
+
+.studio-calendar .artist-lanes .lane:not(:first-child) .fc-timegrid-axis,
+.studio-calendar .artist-lanes .lane:not(:first-child) .fc-timegrid-slot-label {
+  display: none;
+}
+
+.studio-calendar .fc-day-today {
+  background: var(--fc-today-bg-color);
+}
+
+.studio-calendar .fc-list-event td {
+  padding: 0.45rem 0.6rem;
+}
+
+.studio-calendar .fc-list-event-title a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

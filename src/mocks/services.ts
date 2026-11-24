@@ -1,5 +1,3 @@
-import type { Service } from "@/schemas/entities";
-
 export const services = [
   {
     id: "svc_flash",
@@ -8,6 +6,7 @@ export const services = [
     durationMinutes: 60,
     pricingMode: "fixed",
     price: { amountMinor: 15000, currency: "USD" },
+    category: "Flash",
   },
   {
     id: "svc_custom",
@@ -16,5 +15,6 @@ export const services = [
     durationMinutes: 180,
     pricingMode: "estimate",
     price: { amountMinor: 40000, currency: "USD" },
+    category: "Custom",
   },
-] as const satisfies readonly Service[];
+] as const;

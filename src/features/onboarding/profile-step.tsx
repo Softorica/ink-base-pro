@@ -17,7 +17,7 @@ import { useRememberDraft } from "@/features/onboarding/use-draft";
 import { formatMinor } from "@/lib/money";
 import { parseMoneyInput } from "@/lib/money-input";
 import { firstIssues } from "@/lib/zod-issues";
-import { profileInputSchema, type OnboardingDraft, type ProfileInput } from "@/schemas/onboarding";
+import { profileInputSchema, emptyProfile, type OnboardingDraft, type ProfileInput } from "@/schemas/onboarding";
 import { useSessionStore } from "@/stores/session-store";
 
 function slugify(value: string) {
@@ -35,7 +35,7 @@ function ProfileForm({ draft }: { draft: OnboardingDraft }) {
   const userId = useSessionStore((state) => state.userId);
   const remember = useRememberDraft();
   const studioName = draft.identity?.displayName ?? draft.ownership?.studioName ?? "";
-  const [value, setValue] = useState<ProfileInput>(draft.profile ?? { slug: slugify(studioName), bio: "", published: false });
+  const [value, setValue] = useState<ProfileInput>(draft.profile ?? { ...emptyProfile(slugify(studioName)) });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const mutation = useMutation({

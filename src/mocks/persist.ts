@@ -37,6 +37,12 @@ const envelopeSchema = z.object({
   branches: z.array(z.unknown()),
   memberships: z.array(z.unknown()),
   services: z.array(z.unknown()),
+  clients: z.array(z.unknown()).default([]),
+  bookings: z.array(z.unknown()).default([]),
+  waitlist: z.array(z.unknown()).default([]),
+  profiles: z.array(z.unknown()).default([]),
+  eligibility: z.array(z.unknown()).default([]),
+  embeds: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

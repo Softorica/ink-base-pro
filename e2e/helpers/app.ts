@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export const PASSWORD = "Studio1234";
 export const NEW_PASSWORD = "Studio5678x";
@@ -19,10 +19,7 @@ export function visibleField(page: Page, name: string, exact = false) {
   return page.getByLabel(name, { exact }).locator("visible=true");
 }
 
-export async function fit(page: Page) {
-  if (test.info().project.name !== "mobile") {
-    return;
-  }
+export async function assertNoHorizontalOverflow(page: Page) {
   const size = await page.evaluate(() => {
     const root = document.scrollingElement ?? document.documentElement;
     return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth };
@@ -51,7 +48,6 @@ export async function resetMock(page: Page) {
     },
   );
   await page.reload();
-  await fit(page);
 }
 
 export async function openDev(page: Page) {
@@ -101,12 +97,10 @@ export async function openMailLink(page: Page, email: string, purpose: "Verify e
     .first();
   await item.getByRole("link", { name: "Valid link" }).click();
   await closeDev(page);
-  await fit(page);
 }
 
 export async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
-  await fit(page);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -114,7 +108,6 @@ export async function signIn(page: Page, email: string, password = PASSWORD) {
 
 export async function signUp(page: Page, email: string, name = "Test Owner", password = PASSWORD) {
   await page.goto("/signup");
-  await fit(page);
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -122,14 +115,12 @@ export async function signUp(page: Page, email: string, name = "Test Owner", pas
   await page.getByRole("checkbox", { name: /I agree to the/ }).check();
   await page.getByRole("button", { name: "Create studio" }).click();
   await expect(page).toHaveURL(/\/verify-email/);
-  await fit(page);
 }
 
 export async function verifyMailbox(page: Page, email: string) {
   await openMailLink(page, email, "Verify email");
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(page.getByText("Email verified. Sign in to continue.")).toBeVisible();
-  await fit(page);
 }
 
 export async function signOut(page: Page, email: string) {
@@ -137,7 +128,6 @@ export async function signOut(page: Page, email: string) {
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login\?reason=signed-out/);
   await expect(page.getByText("You have signed out.")).toBeVisible();
-  await fit(page);
 }
 
 export async function expectBusy(page: Page, action: () => Promise<void>) {

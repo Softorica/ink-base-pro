@@ -1,24 +1,27 @@
 import { defineConfig } from "@playwright/test";
 
+const desktop = { name: "desktop", testIgnore: /responsive\.spec\.ts/, use: { viewport: { width: 1280, height: 800 } } };
+const mobile = { name: "mobile", testMatch: /responsive\.spec\.ts/, use: { viewport: { width: 360, height: 740 } } };
+
 export default defineConfig({
   testDir: "e2e/specs",
-  fullyParallel: false,
-  workers: 2,
-  timeout: 90_000,
-  expect: { timeout: 15_000 },
+  fullyParallel: true,
+  workers: 4,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: [["list"], ["json", { outputFile: "e2e/.results/results.json" }]],
   use: {
     baseURL: "http://localhost:3000",
     trace: "off",
   },
-  projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-    { name: "mobile", use: { viewport: { width: 360, height: 740 } } },
-  ],
+  projects: [desktop, mobile],
   webServer: {
-    command: "npm run dev",
+    command: "npm run build && npm run start",
     url: "http://localhost:3000",
     reuseExistingServer: true,
-    timeout: 120_000,
+    timeout: 240_000,
+    env: {
+      NEXT_PUBLIC_MOCK_TOOLS: "1",
+    },
   },
 });

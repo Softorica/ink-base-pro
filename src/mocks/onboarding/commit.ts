@@ -2,6 +2,7 @@ import { parseMoneyInput } from "@/lib/money-input";
 import { findAccountById } from "@/mocks/auth/state";
 import { db, saveMockRecords } from "@/mocks/db";
 import { readDraft, writeDraft } from "@/mocks/onboarding/draft-store";
+import { upsertProfile } from "@/mocks/profile-api";
 import { failure, type MockResult } from "@/mocks/auth/result";
 import { branchSchema, membershipSchema, organizationSchema, serviceSchema, userSchema } from "@/schemas/entities";
 import type { OnboardingDraft } from "@/schemas/onboarding";
@@ -79,6 +80,9 @@ export function commitStudio(userId: string): MockResult {
     }),
   );
   const saved = writeDraft({ ...draft, organizationId, step: "finish" });
+  if (draft.profile) {
+    upsertProfile(organizationId, draft.profile);
+  }
   saveMockRecords();
   return { data: workspace(saved) };
 }

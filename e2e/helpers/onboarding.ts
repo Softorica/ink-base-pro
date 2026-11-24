@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { fit, signIn, signUp, verifyMailbox, visibleField } from "./app";
+import { signIn, signUp, verifyMailbox, visibleField } from "./app";
 
 export async function startSetup(page: Page, email: string, name = "Test Owner") {
   await signUp(page, email, name);
@@ -9,7 +9,6 @@ export async function startSetup(page: Page, email: string, name = "Test Owner")
   await signIn(page, email);
   await expect(page).toHaveURL(/\/onboarding/);
   await expect(page.getByRole("heading", { name: "How is this studio owned?" })).toBeVisible();
-  await fit(page);
 }
 
 export async function continueNext(page: Page) {
@@ -46,7 +45,6 @@ export async function reachService(page: Page, email: string) {
   await fillBranchPolicy(page, "Booked appointments only.");
   await continueNext(page);
   await expect(page.getByRole("heading", { name: "First service" })).toBeVisible();
-  await fit(page);
 }
 
 export async function reachPlan(page: Page, email: string) {
@@ -59,5 +57,4 @@ export async function reachPlan(page: Page, email: string) {
   await expect(page.getByRole("heading", { name: "Invite the team" })).toBeVisible();
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("heading", { name: "Choose a plan" })).toBeVisible();
-  await fit(page);
 }
