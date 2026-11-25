@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("STU-02: create a booking on an open slot", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar");
   await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
   await page.getByRole("button", { name: "New booking" }).click();
@@ -20,6 +21,7 @@ test("STU-02: create a booking on an open slot", async ({ page }) => {
 
 test("STU-02: a double booking is rejected", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar");
   await page.getByRole("button", { name: "New booking" }).click();
   await page.getByLabel("Start time").fill("10:00");
@@ -30,6 +32,7 @@ test("STU-02: a double booking is rejected", async ({ page }) => {
 
 test("STU-02: a conflicting reschedule rolls back", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar/bkg_nl_1");
   const stamp = page.getByTestId("booking-time");
   await expect(stamp).toBeVisible();
@@ -43,6 +46,7 @@ test("STU-02: a conflicting reschedule rolls back", async ({ page }) => {
 
 test("STU-03: confirm and cancel a booking", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar/bkg_nl_1");
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(page.getByText("Confirmed", { exact: true })).toBeVisible();
@@ -84,6 +88,7 @@ test("STU-02: a closed day cannot be booked from the grid", async ({ page }) => 
 
 test("STU-02: status and station filters narrow the events", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar");
   const events = page.locator(".fc-timegrid-event");
   await expect.poll(async () => events.count()).toBeGreaterThan(1);
@@ -98,14 +103,63 @@ test("STU-02: status and station filters narrow the events", async ({ page }) =>
 
 test("STU-03: a no-show is recorded in history", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar/bkg_nl_h2");
   await page.getByLabel("Reason").fill("Did not arrive");
   await page.getByRole("button", { name: "No-show" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Did not arrive" })).toContainText("No-show");
 });
 
+test("STU-02: filters persist after leaving the calendar", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/calendar");
+  await page.getByLabel("Status").selectOption({ label: "Cancelled" });
+  await page.getByRole("button", { name: "Agenda", exact: true }).click();
+  await expect(page).toHaveURL(/status=cancelled/);
+  await expect(page).toHaveURL(/view=agenda/);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.goBack();
+  await expect(page.getByLabel("Status")).toHaveValue("cancelled");
+  await expect(page.getByRole("button", { name: "Agenda", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".fc-list-event").first().click();
+  await expect(page).toHaveURL(/\/calendar\/bkg_/);
+  await page.getByRole("link", { name: "Back to calendar" }).click();
+  await expect(page.getByLabel("Status")).toHaveValue("cancelled");
+  await expect(page.getByRole("button", { name: "Agenda", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("STU-02: a waitlist offer prefills the booking form", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/calendar");
+  await page.getByRole("button", { name: "Add to waitlist" }).click();
+  const panel = page.getByRole("region", { name: "Waitlist" });
+  await panel.getByLabel("Client").selectOption({ label: "Sloane Park" });
+  await panel.getByLabel("Service").selectOption({ label: "Flash tattoo" });
+  await panel.getByRole("button", { name: "Add to waitlist" }).click();
+  await expect(panel.getByRole("listitem").filter({ hasText: "Sloane Park" })).toContainText("Flash tattoo");
+  await page.goto("/calendar/bkg_nl_1");
+  await page.getByLabel("Reason").fill("Free the slot");
+  await page.getByRole("button", { name: "Cancel booking" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Sloane Park")).toBeVisible();
+  await dialog.getByRole("button", { name: "Offer slot" }).click();
+  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: "New booking" }) });
+  await expect(form.getByLabel("Client")).toHaveValue("cli_sloane");
+  await expect(form.getByLabel("Service")).toHaveValue("svc_flash");
+  await expect(form.getByLabel("Artist")).toHaveValue("usr_maya");
+  await expect(form.getByLabel("Start time")).toHaveValue("10:00");
+  await form.getByRole("button", { name: "Create booking" }).click();
+  await expect(page.getByRole("heading", { name: "Sloane Park" })).toBeVisible();
+  await page.goto("/calendar");
+  await page.getByRole("button", { name: "Add to waitlist" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Sloane Park" })).toContainText("Booked");
+});
+
 test("STU-02: a waitlist entry can become a booking", async ({ page }) => {
   await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/calendar");
   await page.getByRole("button", { name: "Add to waitlist" }).click();
   const panel = page.getByRole("region", { name: "Waitlist" });

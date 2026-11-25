@@ -14,7 +14,7 @@ const addonSchema = z.object({
 const historySchema = z.object({
   at: z.string(),
   actor: z.string(),
-  action: z.enum(["created", "updated", "published", "archived"]),
+  action: z.enum(["created", "updated", "published", "archived", "restored"]),
   summary: z.string(),
 });
 
@@ -40,6 +40,7 @@ export const serviceDetailSchema = z.object({
   }),
   addons: z.array(addonSchema),
   history: z.array(historySchema),
+  publicPath: z.string().default(""),
 });
 
 export type ServiceDetail = z.infer<typeof serviceDetailSchema>;

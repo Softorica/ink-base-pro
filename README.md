@@ -23,7 +23,8 @@ Passwords and codes live only in `src/mocks/auth/credentials.ts`. Every account 
 | jordan@harborandco.example | Verified owner | `123456`, recovery `RECOVER-JORDAN-1`, `RECOVER-JORDAN-2` |
 | sam@harborandco.example | Verified manager | — |
 | riley@harborandco.example | Verified receptionist | — |
-| avery@harborandco.example | Verified artist | — |
+| avery@harborandco.example | Verified artist, Ballard | — |
+| rowan@harborandco.example | Verified artist, Ballard | — |
 | quinn@harborandco.example | Verified finance | `123456`, recovery `RECOVER-QUINN-1`, `RECOVER-QUINN-2` |
 | casey@northline.example | Owner of Northline Ink and artist at Harbor & Co. (Capitol Hill) | — |
 | nova@pending.example | Unverified, no studio yet | — |
@@ -49,7 +50,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run test:e2e` runs the full suite: the desktop project (1280×800, every spec except the responsive one) and the 360px project (`e2e/specs/responsive.spec.ts` only), with 4 workers. When port 3000 is free, Playwright builds the app and serves it with `next start`. When a server is already on port 3000, Playwright reuses it. One spec on desktop:
+`npm run test:e2e` runs the full suite: the desktop project (1280×800, every spec except the responsive one) and the 360px project (`e2e/specs/responsive.spec.ts` only), with 4 workers. Playwright builds the app and serves that build on port 3100. It does not reuse a server that is already running, including `npm run dev` on port 3000. One spec on desktop:
 
 ```bash
 npm run test:e2e:quick -- e2e/specs/dashboard.spec.ts

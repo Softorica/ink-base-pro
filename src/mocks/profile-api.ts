@@ -1,4 +1,5 @@
 import { artistsFor, denied, failure, personName } from "@/mocks/booking-access";
+import { publicPreview } from "@/mocks/profile-preview";
 import { db, saveMockRecords } from "@/mocks/db";
 import { readDraft, takenSlugs, writeDraft } from "@/mocks/onboarding/draft-store";
 import type { ApiErrorBody } from "@/schemas/common";
@@ -76,6 +77,7 @@ export function handleProfile(path: string, method: string, body: unknown): { da
           .filter((item) => item.organizationId === opened.organizationId)
           .flatMap((branch) => artistsFor(branch))
           .filter((item, index, list) => list.findIndex((other) => other.id === item.id) === index),
+        preview: publicPreview(opened.organizationId, profile),
       },
     };
   }

@@ -11,24 +11,37 @@ import {
 } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import type { ApiErrorBody } from "@/schemas/common";
-import { waitlistInputSchema } from "@/schemas/calendar";
+import { waitlistInputSchema, waitlistOfferSchema, type SlotOffer } from "@/schemas/calendar";
 import type { Booking } from "@/schemas/entities";
 import { useSessionStore } from "@/stores/session-store";
 
-export function offerFor(booking: Booking) {
+export function matchingOffers(booking: Booking): SlotOffer[] {
   const day = dayOf(booking);
-  const match = db.waitlist.find(
-    (entry) =>
-      entry.branchId === booking.branchId &&
-      entry.serviceId === booking.serviceId &&
-      (!entry.artistId || entry.artistId === booking.artistId) &&
-      entry.from <= day &&
-      entry.to >= day,
-  );
-  if (!match) {
-    return null;
-  }
-  return db.clients.find((client) => client.id === match.clientId)?.displayName ?? null;
+  const branch = db.branches.find((item) => item.id === booking.branchId);
+  const time = branch ? clock(booking.startsAt, branch.timezone) : booking.startsAt.slice(11, 16);
+  return db.waitlist
+    .filter(
+      (entry) =>
+        entry.status !== "booked" &&
+        entry.branchId === booking.branchId &&
+        entry.serviceId === booking.serviceId &&
+        (!entry.artistId || entry.artistId === booking.artistId) &&
+        entry.from <= day &&
+        entry.to >= day,
+    )
+    .map((entry) => ({
+      id: entry.id,
+      clientId: entry.clientId,
+      clientName: db.clients.find((client) => client.id === entry.clientId)?.displayName ?? entry.clientId,
+      serviceId: entry.serviceId,
+      artistId: booking.artistId,
+      date: day,
+      time,
+    }));
+}
+
+function clock(iso: string, timeZone: string) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 }
 
 export function handleWaitlist(path: string, method: string, body: unknown): { data: unknown } | { error: ApiErrorBody } {
@@ -36,11 +49,14 @@ export function handleWaitlist(path: string, method: string, body: unknown): { d
   if (method === "POST" && url.pathname === "/waitlist") {
     return addEntry(body);
   }
-  const match = url.pathname.match(/^\/waitlist\/([^/]+)\/(remove|book)$/);
+  const match = url.pathname.match(/^\/waitlist\/([^/]+)\/(remove|book|offer)$/);
   if (!match || method !== "POST") {
     return failure("NOT_FOUND", "That waitlist entry was not found.", { id: ["Unknown id"] });
   }
-  return match[2] === "remove" ? removeEntry(match[1] ?? "") : bookEntry(match[1] ?? "");
+  if (match[2] === "remove") {
+    return removeEntry(match[1] ?? "");
+  }
+  return match[2] === "offer" ? offerEntry(match[1] ?? "", body) : bookEntry(match[1] ?? "");
 }
 
 function addEntry(body: unknown) {
@@ -66,6 +82,7 @@ function addEntry(body: unknown) {
     artistId: parsed.data.artistId || null,
     from: parsed.data.from,
     to: parsed.data.to,
+    status: "waiting",
     version: 1,
   });
   saveMockRecords();
@@ -119,9 +136,26 @@ function bookEntry(id: string) {
   });
   booking.history[0] = { at: stamp(), actorId: opened.session.userId, action: "created", reason: "Created from the waitlist" };
   db.bookings.push(booking);
-  db.waitlist.splice(db.waitlist.indexOf(entry), 1);
+  entry.status = "booked";
+  entry.version += 1;
   saveMockRecords();
   return detail(booking.id);
+}
+
+function offerEntry(id: string, body: unknown) {
+  const parsed = waitlistOfferSchema.safeParse(body);
+  const entry = db.waitlist.find((item) => item.id === id);
+  if (!parsed.success || !entry) {
+    return failure("NOT_FOUND", "That waitlist entry was not found.", { id: ["Unknown id"] });
+  }
+  const opened = access(entry.branchId);
+  if ("error" in opened) {
+    return opened;
+  }
+  entry.status = "offered";
+  entry.version += 1;
+  saveMockRecords();
+  return { data: { id: entry.id, status: entry.status } };
 }
 
 function openTime(branch: (typeof db.branches)[number], date: string, minutes: number, artistId: string) {

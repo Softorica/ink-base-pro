@@ -11,14 +11,14 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [["list"], ["json", { outputFile: "e2e/.results/results.json" }]],
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3100",
     trace: "off",
   },
   projects: [desktop, mobile],
   webServer: {
-    command: "npm run build && npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
+    command: "npm run build && npx next start -p 3100",
+    url: "http://localhost:3100",
+    reuseExistingServer: false,
     timeout: 240_000,
     env: {
       NEXT_PUBLIC_MOCK_TOOLS: "1",

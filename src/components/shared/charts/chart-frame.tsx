@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const ChartCanvas = dynamic(
@@ -25,9 +24,6 @@ type ChartFrameProps = {
   height?: number;
   fill?: boolean;
   compact?: boolean;
-  loading?: boolean;
-  error?: boolean;
-  onRetry?: () => void;
   emptyLabel?: string;
   formatCell?: (key: string, value: string | number | null) => string;
 };
@@ -42,9 +38,6 @@ export function ChartFrame({
   height = 220,
   fill = false,
   compact = false,
-  loading = false,
-  error = false,
-  onRetry,
   emptyLabel,
   formatCell,
 }: ChartFrameProps) {
@@ -75,23 +68,12 @@ export function ChartFrame({
           ))}
         </tbody>
       </table>
-      {loading ? <Skeleton className="w-full" style={{ height }} /> : null}
-      {error ? (
-        <div className="flex items-center justify-between gap-3" role="alert">
-          <p className="text-sm text-muted-foreground">{t("errorTitle")}</p>
-          {onRetry ? (
-            <Button type="button" variant="outline" onClick={onRetry}>
-              {t("retry")}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-      {!loading && !error && empty ? (
+      {empty ? (
         <p className="text-sm text-muted-foreground" style={{ minHeight: height }}>
           {emptyLabel ?? t("emptyTitle")}
         </p>
       ) : null}
-      {!loading && !error && !empty ? (
+      {!empty ? (
         <div className={fill ? "h-full" : undefined} style={fill ? undefined : { height }}>
           <ChartCanvas
             compact={compact}

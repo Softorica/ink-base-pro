@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { imageFromFile } from "@/features/profile/image-file";
 import { PortfolioEditor } from "@/features/profile/portfolio-editor";
+import { ProfilePreview } from "@/features/profile/profile-preview";
 import { useProfile, useSaveProfile } from "@/features/profile/use-profile";
 import { ApiError } from "@/lib/api/client";
 import { validationErrors } from "@/features/onboarding/step-status";
@@ -89,28 +90,14 @@ function ProfileForm({ view }: { view: ProfileView }) {
           }
         }} />
       </FormField>
-      {value.logo ? <span role="img" aria-label={value.logo.alt} className="block h-16 w-16 rounded-md bg-cover" style={{ backgroundImage: `url("${value.logo.previewUrl}")` }} /> : null}
       <FormField id="profile-photos" label={t("photos")}>
         <input id="profile-photos" className="block w-full max-w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => {
           const files = [...(event.target.files ?? [])];
           setValue({ ...value, photos: [...value.photos, ...files.map(imageFromFile)] });
         }} />
       </FormField>
-      <ul className="flex flex-wrap gap-2">
-        {value.photos.map((photo) => (
-          <li key={photo.id}><span role="img" aria-label={photo.alt} className="block h-16 w-16 rounded-md bg-cover" style={{ backgroundImage: `url("${photo.previewUrl}")` }} /></li>
-        ))}
-      </ul>
       <p className="text-sm text-muted-foreground">{t("imageNote")}</p>
-      <section aria-label={t("services")} className="space-y-1">
-        <h2 className="text-sm font-semibold">{t("services")}</h2>
-        {view.services.length === 0 ? <p className="text-sm text-muted-foreground">{t("noServices")}</p> : null}
-        <ul>{view.services.map((item) => <li key={item.id} className="text-sm">{item.name}</li>)}</ul>
-      </section>
-      <section aria-label={t("artists")} className="space-y-1">
-        <h2 className="text-sm font-semibold">{t("artists")}</h2>
-        <ul>{view.artists.map((item) => <li key={item.id} className="text-sm">{item.name}</li>)}</ul>
-      </section>
+      <ProfilePreview value={value} preview={view.preview} />
       <PortfolioEditor value={value} onChange={persist} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={save.isPending} onClick={() => persist({ ...value, published: true })}>{t("publish")}</Button>

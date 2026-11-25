@@ -127,6 +127,7 @@ export function parseCatalog(value: CatalogDraft): { ok: true; data: CatalogSave
 
 export const addonInputSchema = z
   .object({
+    id: z.string().optional(),
     name: z.string().trim().min(2, "required").max(80, "required"),
     priceText: z.string().trim(),
     minutesText: z.string().trim(),
@@ -145,6 +146,7 @@ export const addonInputSchema = z
 export type AddonInput = z.infer<typeof addonInputSchema>;
 
 export const emptyAddon: AddonInput = {
+  id: undefined,
   name: "",
   priceText: "",
   minutesText: "0",

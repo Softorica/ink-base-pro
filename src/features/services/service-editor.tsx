@@ -96,7 +96,7 @@ function EditorForm({
           </Button>
         </div>
       </form>
-      {serviceId ? <ServicePreview serviceId={serviceId} value={value} /> : null}
+      {serviceId ? <ServicePreview serviceId={serviceId} value={value} publicPath={detail?.publicPath ?? ""} /> : null}
       {serviceId ? <EligibilityMatrix serviceId={serviceId} /> : null}
       {serviceId && detail ? <ServiceAddons serviceId={serviceId} addons={detail.addons} /> : null}
       {serviceId && detail ? (

@@ -1,9 +1,10 @@
-import { handleEligibility } from "@/mocks/profile-api";
-import { formatMoneyInput, parseMoneyInput } from "@/lib/money-input";
+import { formatMoneyInput } from "@/lib/money-input";
 import { can } from "@/lib/permissions";
 import { denied, failure, personName, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
-import { addonInputSchema, catalogSaveSchema, type CatalogSave } from "@/schemas/catalog";
+import { handleEligibility } from "@/mocks/profile-api";
+import { archiveServiceRecord, changeAddon, duplicateServiceRecord, removeAddon, restoreServiceRecord } from "@/mocks/service-actions";
+import { catalogSaveSchema, type CatalogSave } from "@/schemas/catalog";
 import type { ApiErrorBody } from "@/schemas/common";
 import { serviceSchema, type Service } from "@/schemas/entities";
 import { useSessionStore } from "@/stores/session-store";
@@ -73,7 +74,22 @@ function present(service: Service) {
       action: item.action,
       summary: item.summary,
     })),
+    publicPath: publicPath(service.organizationId),
   };
+}
+
+function publicPath(organizationId: string) {
+  const profile = db.profiles.find((item) => item.organizationId === organizationId);
+  return profile ? `/public/studios/${profile.slug}/book` : "";
+}
+
+function invalidSave(error: { issues: { path: PropertyKey[]; message: string }[] }) {
+  const fields: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    fields[key] = [issue.message];
+  }
+  return failure("VALIDATION", "Check the highlighted fields.", fields);
 }
 
 function write(service: Service, organizationId: string) {
@@ -137,12 +153,15 @@ export function handleServices(path: string, method: string, body: unknown): { d
   if (path === "/services" && method === "POST") {
     const parsed = catalogSaveSchema.safeParse(body);
     if (!parsed.success) {
-      return failure("VALIDATION", "Check the highlighted fields.", { depositMinor: ["Deposit cannot be greater than the price."] });
+      return invalidSave(parsed.error);
     }
     const id = `svc_${crypto.randomUUID()}`;
     return write(apply(null, gate.organizationId, gate.userId, parsed.data, id), gate.organizationId);
   }
-  const [, id, action] = path.split("/").filter(Boolean);
+  const parts = path.split("/").filter(Boolean);
+  const id = parts[1];
+  const action = parts[2];
+  const extra = parts[3];
   const service = id ? owned(id, gate.organizationId) : null;
   if (!service) {
     return denied();
@@ -153,7 +172,7 @@ export function handleServices(path: string, method: string, body: unknown): { d
   if (!action && method === "POST") {
     const parsed = catalogSaveSchema.safeParse(body);
     if (!parsed.success) {
-      return failure("VALIDATION", "Check the highlighted fields.", { depositMinor: ["Deposit cannot be greater than the price."] });
+      return invalidSave(parsed.error);
     }
     return write(apply(service, gate.organizationId, gate.userId, parsed.data, service.id), gate.organizationId);
   }
@@ -161,37 +180,21 @@ export function handleServices(path: string, method: string, body: unknown): { d
     return handleEligibility(service.id, method, body, gate.organizationId);
   }
   if (action === "archive" && method === "POST") {
-    const next = serviceSchema.parse({
-      ...service,
-      visibility: "archived",
-      history: [...service.history, { at: stamp(), actorId: gate.userId, action: "archived", summary: `${futureBookings(service.id)} future bookings` }],
-    });
-    return write(next, gate.organizationId);
+    return write(archiveServiceRecord(service, gate.userId, futureBookings(service.id)), gate.organizationId);
+  }
+  if (action === "restore" && method === "POST") {
+    return write(restoreServiceRecord(service, gate.userId), gate.organizationId);
+  }
+  if (action === "duplicate" && method === "POST") {
+    return write(duplicateServiceRecord(service, gate.userId), gate.organizationId);
+  }
+  if (action === "addons" && extra === "remove" && method === "POST") {
+    const changed = removeAddon(service, gate.userId, body);
+    return "error" in changed ? changed : write(changed.service, gate.organizationId);
   }
   if (action === "addons" && method === "POST") {
-    const parsed = addonInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return failure("VALIDATION", "Check the highlighted fields.", { name: ["This field is required."] });
-    }
-    const price = parseMoneyInput(parsed.data.priceText || "0");
-    if (price === null) {
-      return failure("VALIDATION", "Check the highlighted fields.", { priceText: ["Enter a price in dollars and cents."] });
-    }
-    const next = serviceSchema.parse({
-      ...service,
-      addons: [
-        ...service.addons,
-        {
-          id: `add_${crypto.randomUUID()}`,
-          name: parsed.data.name.trim(),
-          priceDeltaMinor: price,
-          minutesDelta: Number(parsed.data.minutesText),
-          eligible: parsed.data.eligible,
-        },
-      ],
-      history: [...service.history, { at: stamp(), actorId: gate.userId, action: "updated", summary: parsed.data.name.trim() }],
-    });
-    return write(next, gate.organizationId);
+    const changed = changeAddon(service, gate.userId, body);
+    return "error" in changed ? changed : write(changed.service, gate.organizationId);
   }
   return failure("NOT_FOUND", "That record is not in the mock data.", { id: ["Unknown id"] });
 }

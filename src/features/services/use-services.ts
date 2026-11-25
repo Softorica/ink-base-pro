@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { archiveService, fetchEligibility, fetchService, fetchServices, saveAddon, saveEligibility, saveService } from "@/features/services/api";
+import { archiveService, duplicateService, fetchEligibility, fetchService, fetchServices, removeAddon, restoreService, saveAddon, saveEligibility, saveService } from "@/features/services/api";
 import type { AddonInput, CatalogSave } from "@/schemas/catalog";
 import type { EligibilityView } from "@/schemas/eligibility";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
@@ -56,6 +56,25 @@ export function useArchiveService(id: string) {
   });
 }
 
+export function useRestoreService(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => restoreService(id),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["services"] });
+      void client.invalidateQueries({ queryKey: ["service"] });
+    },
+  });
+}
+
+export function useDuplicateService() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => duplicateService(id),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["services"] }),
+  });
+}
+
 export function useSaveAddon(id: string) {
   const client = useQueryClient();
   return useMutation({
@@ -63,6 +82,14 @@ export function useSaveAddon(id: string) {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["service"] });
     },
+  });
+}
+
+export function useRemoveAddon(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (addonId: string) => removeAddon(id, addonId),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["service"] }),
   });
 }
 

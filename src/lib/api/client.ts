@@ -1,6 +1,7 @@
 import { handleAuth, warmMockAuth } from "@/mocks/auth/dispatch";
 import { handleBookings } from "@/mocks/booking-api";
 import { handleDashboard } from "@/mocks/dashboard";
+import { handlePortfolio } from "@/mocks/portfolio-api";
 import { handleProfile } from "@/mocks/profile-api";
 import { handleEmbed, routePublic } from "@/mocks/public-api";
 import { handleServices } from "@/mocks/service-api";
@@ -115,6 +116,8 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
             ? handleWaitlist(path, options?.method ?? "GET", options?.body)
             : path.startsWith("/services")
               ? handleServices(path, options?.method ?? "GET", options?.body)
+              : path.startsWith("/portfolio")
+                ? handlePortfolio(path, options?.method ?? "GET", options?.body)
               : path.startsWith("/profile")
                 ? handleProfile(path, options?.method ?? "GET", options?.body)
                 : path.startsWith("/public")

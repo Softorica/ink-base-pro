@@ -2,7 +2,7 @@ import { can } from "@/lib/permissions";
 import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
 import { db } from "@/mocks/db";
 import type { ApiErrorBody } from "@/schemas/common";
-import { bookingDetailSchema } from "@/schemas/calendar";
+import { bookingDetailSchema, type SlotOffer } from "@/schemas/calendar";
 import type { Booking } from "@/schemas/entities";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -128,7 +128,7 @@ export function owned(id: string) {
   return { booking, actorId: gate.session.userId, branch: gate.branch };
 }
 
-export function detail(id: string, offerClient: string | null = null) {
+export function detail(id: string, offers: SlotOffer[] = []) {
   const result = owned(id);
   if ("error" in result) {
     return result;
@@ -142,7 +142,7 @@ export function detail(id: string, offerClient: string | null = null) {
       notes: result.booking.notes,
       depositStatus: result.booking.depositStatus,
       past: Date.parse(result.booking.startsAt) < Date.now(),
-      offerClient,
+      offers,
       artists: artistsFor(branch),
       history: result.booking.history.map((entry) => ({ ...entry, actorName: personName(entry.actorId) })),
     }),

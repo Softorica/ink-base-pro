@@ -9,8 +9,9 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useServices } from "@/features/services/use-services";
+import { useDuplicateService, useServices } from "@/features/services/use-services";
 import { ApiError } from "@/lib/api/client";
 import { formatMinor } from "@/lib/money";
 import { SERVICE_VISIBILITY } from "@/schemas/catalog";
@@ -21,11 +22,19 @@ const control =
 export function ServiceList() {
   const t = useTranslations("catalog");
   const query = useServices();
+  const duplicate = useDuplicateService();
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
   const visible = useMemo(
-    () => (query.data?.services ?? []).filter((item) => (!category || item.category === category) && (!status || item.visibility === status)),
-    [query.data?.services, category, status],
+    () =>
+      (query.data?.services ?? []).filter(
+        (item) =>
+          (!category || item.category === category) &&
+          (!status || item.visibility === status) &&
+          item.name.toLowerCase().includes(search.trim().toLowerCase()),
+      ),
+    [query.data?.services, category, status, search],
   );
 
   if (query.isLoading) {
@@ -49,7 +58,11 @@ export function ServiceList() {
           <Link href="/services/new">{t("create")}</Link>
         </Button>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-1.5 sm:col-span-3">
+          <Label htmlFor="service-search">{t("search")}</Label>
+          <Input id="service-search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </div>
         <div className="space-y-1.5">
           <Label htmlFor="service-filter-category">{t("category")}</Label>
           <select id="service-filter-category" className={control} value={category} onChange={(event) => setCategory(event.target.value)}>
@@ -83,6 +96,9 @@ export function ServiceList() {
             <p className="text-sm text-muted-foreground">
               {item.category} · {formatMinor(item.price.amountMinor, item.price.currency)}
             </p>
+            <Button type="button" variant="outline" className="mt-2" disabled={duplicate.isPending} onClick={() => duplicate.mutate(item.id)}>
+              {t("duplicate", { name: item.name })}
+            </Button>
           </li>
         ))}
       </ul>

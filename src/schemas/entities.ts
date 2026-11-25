@@ -63,7 +63,7 @@ export const serviceAddonSchema = z.object({
 export const serviceAuditSchema = z.object({
   at: utcDateTimeSchema,
   actorId: z.string().min(1),
-  action: z.enum(["created", "updated", "published", "archived"]),
+  action: z.enum(["created", "updated", "published", "archived", "restored"]),
   summary: z.string(),
 });
 
@@ -142,6 +142,7 @@ export const waitlistEntrySchema = z.object({
   artistId: z.string().nullable().default(null),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  status: z.enum(["waiting", "offered", "booked"]).default("waiting"),
   version: z.number().int().positive(),
 });
 

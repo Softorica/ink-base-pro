@@ -22,8 +22,26 @@ export function archiveService(id: string) {
   );
 }
 
+export function restoreService(id: string) {
+  return apiRequest<ServiceDetail>(`/services/${id}/restore`, { method: "POST", body: {} }).then((result) =>
+    serviceDetailSchema.parse(result.data),
+  );
+}
+
+export function duplicateService(id: string) {
+  return apiRequest<ServiceDetail>(`/services/${id}/duplicate`, { method: "POST", body: {} }).then((result) =>
+    serviceDetailSchema.parse(result.data),
+  );
+}
+
 export function saveAddon(id: string, input: AddonInput) {
   return apiRequest<ServiceDetail>(`/services/${id}/addons`, { method: "POST", body: input }).then((result) =>
+    serviceDetailSchema.parse(result.data),
+  );
+}
+
+export function removeAddon(id: string, addonId: string) {
+  return apiRequest<ServiceDetail>(`/services/${id}/addons/remove`, { method: "POST", body: { id: addonId } }).then((result) =>
     serviceDetailSchema.parse(result.data),
   );
 }

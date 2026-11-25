@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { profileInputSchema, type ProfileInput } from "@/schemas/onboarding";
+import { publicStudioSchema } from "@/schemas/public-studio";
 
 export const studioProfileSchema = profileInputSchema.extend({
   id: z.string().min(1),
@@ -17,6 +18,7 @@ export const profileViewSchema = z.object({
   profile: profileInputSchema,
   services: z.array(z.object({ id: z.string(), name: z.string() })),
   artists: z.array(z.object({ id: z.string(), name: z.string() })),
+  preview: publicStudioSchema,
 });
 
 export type ProfileView = z.infer<typeof profileViewSchema>;

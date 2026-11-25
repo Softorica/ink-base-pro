@@ -10,23 +10,23 @@ import { Button } from "@/components/ui/button";
 import { BookingForm } from "@/features/calendar/booking-form";
 import { CalendarBoard } from "@/features/calendar/calendar-board";
 import { CalendarFilters } from "@/features/calendar/calendar-filters";
+import { useCalendarParams } from "@/features/calendar/calendar-params";
 import { useCalendar } from "@/features/calendar/use-calendar";
 import { WaitlistPanel } from "@/features/calendar/waitlist-panel";
 import { ApiError } from "@/lib/api/client";
 
 export function CalendarScreen() {
   const t = useTranslations("calendar");
-  const [artistId, setArtistId] = useState("");
-  const [station, setStation] = useState("");
-  const [status, setStatus] = useState("");
-  const [creating, setCreating] = useState(false);
+  const queryState = useCalendarParams();
+  const [creating, setCreating] = useState(queryState.prefill);
   const [waiting, setWaiting] = useState(false);
   const [notice, setNotice] = useState("");
-  const query = useCalendar(artistId);
-
+  const query = useCalendar(queryState.artistId);
   const bookings = useMemo(() => {
-    return (query.data?.bookings ?? []).filter((item) => (!station || item.station === station) && (!status || item.status === status));
-  }, [query.data, station, status]);
+    return (query.data?.bookings ?? []).filter(
+      (item) => (!queryState.station || item.station === queryState.station) && (!queryState.status || item.status === queryState.status),
+    );
+  }, [query.data, queryState.station, queryState.status]);
 
   if (query.isLoading) {
     return <LoadingState />;
@@ -39,6 +39,7 @@ export function CalendarScreen() {
   }
 
   const view = query.data;
+  const date = queryState.date || view.suggestedDate;
 
   return (
     <div className="space-y-4">
@@ -48,31 +49,51 @@ export function CalendarScreen() {
           <p className="text-sm text-muted-foreground">{t("summary")}</p>
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={() => setWaiting(true)}>
-            {t("addWaitlist")}
-          </Button>
-          <Button type="button" onClick={() => setCreating(true)}>
-            {t("newBooking")}
-          </Button>
+          <Button type="button" variant="outline" onClick={() => setWaiting(true)}>{t("addWaitlist")}</Button>
+          <Button type="button" onClick={() => setCreating(true)}>{t("newBooking")}</Button>
         </div>
       </header>
       <CalendarFilters
         view={view}
-        artistId={artistId}
-        station={station}
-        status={status}
-        onArtist={setArtistId}
-        onStation={setStation}
-        onStatus={setStatus}
+        artistId={queryState.artistId}
+        station={queryState.station}
+        status={queryState.status}
+        onArtist={(artist) => queryState.replace({ artist })}
+        onStation={(station) => queryState.replace({ station })}
+        onStatus={(status) => queryState.replace({ status })}
       />
-      {notice ? (
-        <p role="alert" className="text-sm text-destructive">
-          {notice}
-        </p>
+      {notice ? <p role="alert" className="text-sm text-destructive">{notice}</p> : null}
+      {creating ? (
+        <BookingForm
+          view={view}
+          initial={
+            queryState.prefill
+              ? {
+                  clientId: queryState.clientId,
+                  serviceId: queryState.serviceId,
+                  artistId: queryState.bookArtist,
+                  date,
+                  time: queryState.bookTime || "16:30",
+                  station: "Chair 1",
+                  notes: "",
+                  waitlistId: queryState.waitlistId,
+                }
+              : undefined
+          }
+          onClose={() => setCreating(false)}
+        />
       ) : null}
-      {creating ? <BookingForm view={view} onClose={() => setCreating(false)} /> : null}
       {waiting ? <WaitlistPanel view={view} onClose={() => setWaiting(false)} /> : null}
-      <CalendarBoard view={{ ...view, bookings }} bookings={bookings} onClosed={() => setNotice(t("closedSlot"))} />
+      <CalendarBoard
+        view={{ ...view, bookings }}
+        bookings={bookings}
+        mode={queryState.view}
+        date={date}
+        returnQuery={queryState.returnQuery}
+        onMode={(mode) => queryState.replace({ view: mode === "week" ? "" : mode })}
+        onDate={(next) => queryState.replace({ date: next })}
+        onClosed={() => setNotice(t("closedSlot"))}
+      />
     </div>
   );
 }

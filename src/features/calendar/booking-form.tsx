@@ -10,16 +10,24 @@ import { Label } from "@/components/ui/label";
 import { useCreateBooking } from "@/features/calendar/use-calendar";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { ApiError } from "@/lib/api/client";
-import { createBookingSchema, type CalendarView } from "@/schemas/calendar";
+import { createBookingSchema, type CalendarView, type CreateBookingInput } from "@/schemas/calendar";
 
 const fieldClass = "h-9 w-full rounded-md border border-input bg-card px-2 text-sm";
 
-export function BookingForm({ view, onClose }: { view: CalendarView; onClose: () => void }) {
+export function BookingForm({
+  view,
+  initial,
+  onClose,
+}: {
+  view: CalendarView;
+  initial?: CreateBookingInput;
+  onClose: () => void;
+}) {
   const t = useTranslations("calendar");
   const router = useRouter();
   const create = useCreateBooking();
   const form = useZodForm(createBookingSchema, {
-    defaultValues: {
+    defaultValues: initial ?? {
       clientId: view.clients[0]?.id ?? "",
       serviceId: view.services[0]?.id ?? "",
       artistId: view.artists[0]?.id ?? "",
@@ -27,6 +35,7 @@ export function BookingForm({ view, onClose }: { view: CalendarView; onClose: ()
       time: "16:30",
       station: "Chair 1",
       notes: "",
+      waitlistId: "",
     },
   });
 
@@ -40,7 +49,7 @@ export function BookingForm({ view, onClose }: { view: CalendarView; onClose: ()
     <form
       className="grid gap-3 rounded-md border border-border bg-muted/40 p-3 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) => {
-        create.mutate(values, {
+        create.mutate({ ...values, waitlistId: values.waitlistId ?? "" }, {
           onSuccess: (detail) => router.push(`/calendar/${detail.id}`),
         });
       })}

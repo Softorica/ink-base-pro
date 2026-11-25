@@ -7,6 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import { ChartFrame } from "@/components/shared/charts/chart-frame";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatChartValue } from "@/lib/chart-format";
 import { formatMinor } from "@/lib/money";
 import type { DashboardView } from "@/schemas/dashboard";
 
@@ -68,7 +69,7 @@ export function MetricCards({
                     series={[{ key: card.key, label: card.label }]}
                     kind={card.key === "revenueMinor" ? "area" : "bar"}
                     height={40}
-                    formatCell={(key, value) => formatTrend(key, value, t("closed"), (amount) => t("percent", { value: amount }))}
+                    formatCell={(key, value) => formatChartValue(key, value, t("closed"), (amount) => t("percent", { value: amount }))}
                   />
                   {card.key === "utilization" && nextOpen ? (
                     <Button type="button" variant="link" className="h-auto px-0 text-xs" onClick={() => onOpenDay(nextOpen)}>
@@ -85,15 +86,3 @@ export function MetricCards({
   );
 }
 
-function formatTrend(key: string, value: string | number | null, closed: string, percent: (value: number) => string) {
-  if (value == null) {
-    return closed;
-  }
-  if (key === "utilization") {
-    return percent(Number(value));
-  }
-  if (key === "revenueMinor") {
-    return formatMinor(Number(value), "USD");
-  }
-  return String(value);
-}

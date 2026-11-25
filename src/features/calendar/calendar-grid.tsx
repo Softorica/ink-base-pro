@@ -22,10 +22,11 @@ type GridProps = {
   bookings: CalendarBooking[];
   date: string;
   mode: "timeGridDay" | "timeGridWeek" | "listWeek";
+  returnQuery: string;
   onClosed: () => void;
 };
 
-export function CalendarGrid({ view, bookings, date, mode, onClosed }: GridProps) {
+export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed }: GridProps) {
   const router = useRouter();
   const move = useMoveBooking();
   const events = bookings.map((item) => toCalendarEvent(item, view.timezone));
@@ -97,9 +98,8 @@ export function CalendarGrid({ view, bookings, date, mode, onClosed }: GridProps
       }}
       eventClick={(info) => {
         info.jsEvent.preventDefault();
-        if (info.event.url) {
-          router.push(info.event.url);
-        }
+        const query = returnQuery ? `?${returnQuery}` : "";
+        router.push(`/calendar/${info.event.id}${query}`);
       }}
     />
   );

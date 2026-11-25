@@ -5,26 +5,13 @@ import { useTranslations } from "next-intl";
 
 import { ChartFrame, type ChartRow } from "@/components/shared/charts/chart-frame";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { formatMinor } from "@/lib/money";
+import { formatChartValue } from "@/lib/chart-format";
 import type { DashboardView } from "@/schemas/dashboard";
-
-function chartValue(key: string, value: string | number | null, closed: string, percent: (value: number) => string) {
-  if (value == null) {
-    return closed;
-  }
-  if (key === "utilization") {
-    return percent(Number(value));
-  }
-  if (key === "revenueMinor") {
-    return formatMinor(Number(value), "USD");
-  }
-  return String(value);
-}
 
 export function DashboardCharts({ view }: { view: DashboardView }) {
   const t = useTranslations("dashboard");
   const formatCell = (key: string, value: string | number | null) =>
-    chartValue(key, value, t("closed"), (amount) => t("percent", { value: amount }));
+    formatChartValue(key, value, t("closed"), (amount) => t("percent", { value: amount }));
   const trend = view.trend.map((point) => ({
     label: point.label,
     utilization: point.utilization,

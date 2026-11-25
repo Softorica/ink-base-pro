@@ -11,6 +11,7 @@ export const publicRoutes = [
   "/two-factor",
   "/public/studios/harbor-and-co",
   "/public/studios/harbor-and-co/book",
+  "/public/studios/harbor-and-co/book/bkg_pub_hold",
 ] as const;
 
 export const appRoutes = [
@@ -21,6 +22,7 @@ export const appRoutes = [
   "/services/new",
   "/services/svc_flash",
   "/profile",
+  "/portfolio",
   "/embed",
   "/inquiries",
   "/clients",

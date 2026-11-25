@@ -70,6 +70,47 @@ test("CAT-06: archive warns about future bookings", async ({ page }) => {
   await expect(appAlert(page)).toContainText(/affects [1-9]\d* future bookings/);
 });
 
+test("CAT-03: an add-on can be edited and removed", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/services/svc_flash");
+  await page.getByLabel("Add-on name").fill("Color boost");
+  await page.getByLabel("Price change").fill("25.00");
+  await page.getByLabel("Minutes change").fill("15");
+  await page.getByRole("button", { name: "Save add-on" }).click();
+  await page.getByRole("button", { name: "Edit Color boost" }).click();
+  await page.getByLabel("Add-on name").fill("Color wash");
+  await page.getByRole("button", { name: "Save add-on" }).click();
+  const saved = page.getByRole("region", { name: "Add-ons" }).getByRole("listitem");
+  await expect(saved).toContainText("Color wash");
+  await page.getByRole("button", { name: "Remove Color wash" }).click();
+  await page.getByRole("button", { name: "Confirm remove" }).click();
+  await expect(page.getByRole("region", { name: "Add-ons" }).getByRole("listitem")).toHaveCount(0);
+});
+
+test("CAT-06: a restored service returns as a draft", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/services/svc_flash");
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm archive" }).click();
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible();
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Restored" })).toBeVisible();
+  await expect(page.locator("p").getByText("Draft", { exact: true })).toBeVisible();
+});
+
+test("CAT-01: duplicate copies the service as a draft", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/services");
+  await page.getByRole("button", { name: "Duplicate Flash tattoo" }).click();
+  const copy = page.getByRole("listitem").filter({ hasText: "Flash tattoo (copy)" });
+  await expect(copy).toContainText("Draft");
+  await page.getByLabel("Search").fill("copy");
+  await expect(page.getByRole("listitem").filter({ hasText: "Flash tattoo" })).toHaveCount(1);
+});
+
 test("CAT-01: a role without catalog access is denied", async ({ page }) => {
   await signIn(page, "avery@harborandco.example");
   await expect(page).toHaveURL(/\/dashboard$/);

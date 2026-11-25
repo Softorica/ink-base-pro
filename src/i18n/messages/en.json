@@ -533,7 +533,11 @@
     "noShow": "No-show",
     "hold": "Hold slot",
     "holdUntil": "Held until",
-    "offer": "Offer this slot to {client}",
+    "offerTitle": "Offer this slot",
+    "offerSlot": "Offer slot",
+    "waiting": "Waiting",
+    "offered": "Offered",
+    "booked": "Booked",
     "payment": {
       "draft": "Draft",
       "initiated": "Initiated",
@@ -573,6 +577,14 @@
     "empty": "No services yet",
     "emptyBody": "Create a service to publish a price and duration.",
     "noMatch": "No services match this filter.",
+    "search": "Search",
+    "duplicate": "Duplicate {name}",
+    "editAddon": "Edit {name}",
+    "removeAddon": "Remove {name}",
+    "confirmRemove": "Confirm remove",
+    "restore": "Restore",
+    "copyLink": "Copy public link",
+    "copied": "Copied",
     "addons": "Add-ons",
     "addonName": "Add-on name",
     "priceDelta": "Price change",
@@ -607,7 +619,8 @@
       "created": "Created",
       "updated": "Updated",
       "published": "Published",
-      "archived": "Archived"
+      "archived": "Archived",
+      "restored": "Restored"
     }
   },
   "profile": {
@@ -621,6 +634,7 @@
     "noServices": "No published services yet.",
     "artists": "Artists",
     "portfolio": "Portfolio",
+    "portfolioSummary": "Add and reorder work clients can see.",
     "portfolioEmpty": "No portfolio pieces yet.",
     "pieceTitle": "Piece title",
     "pieceCategory": "Piece category",

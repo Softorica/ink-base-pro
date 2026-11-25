@@ -62,6 +62,10 @@ export function removeWaitlist(id: string) {
   return apiRequest<{ id: string }>(`/waitlist/${id}/remove`, { method: "POST", body: {} });
 }
 
+export function offerWaitlist(id: string, input: { date: string; time: string; artistId: string }) {
+  return apiRequest<{ id: string }>(`/waitlist/${id}/offer`, { method: "POST", body: input });
+}
+
 export function bookWaitlist(id: string) {
   return apiRequest<BookingDetail>(`/waitlist/${id}/book`, { method: "POST", body: {} }).then((result) =>
     bookingDetailSchema.parse(result.data),

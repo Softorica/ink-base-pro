@@ -32,6 +32,7 @@ export const waitlistItemSchema = z.object({
   artistName: z.string().nullable(),
   from: civilDate,
   to: civilDate,
+  status: z.enum(["waiting", "offered", "booked"]).default("waiting"),
 });
 
 export const calendarSchema = z.object({
@@ -52,7 +53,19 @@ export const bookingDetailSchema = calendarBookingSchema.extend({
   notes: z.string(),
   depositStatus: z.enum(PAYMENT_STATUSES),
   past: z.boolean(),
-  offerClient: z.string().nullable().default(null),
+  offers: z
+    .array(
+      z.object({
+        id: z.string(),
+        clientId: z.string(),
+        clientName: z.string(),
+        serviceId: z.string(),
+        artistId: z.string(),
+        date: civilDate,
+        time: z.string(),
+      }),
+    )
+    .default([]),
   artists: z.array(optionSchema).default([]),
   history: z.array(bookingHistorySchema.extend({ actorName: z.string().min(1) })),
 });
@@ -65,6 +78,7 @@ export const createBookingSchema = z.object({
   time: z.string().regex(/^\d{2}:\d{2}$/),
   station: z.string().min(1),
   notes: z.string(),
+  waitlistId: z.string().default(""),
 });
 
 export const rescheduleSchema = z.object({
@@ -76,6 +90,12 @@ export const rescheduleSchema = z.object({
 
 export const cancelSchema = z.object({
   reason: z.string().min(1),
+});
+
+export const waitlistOfferSchema = z.object({
+  date: civilDate,
+  time: z.string().regex(/^\d{2}:\d{2}$/),
+  artistId: z.string().min(1),
 });
 
 export const waitlistInputSchema = z.object({
@@ -92,3 +112,4 @@ export type BookingDetail = z.infer<typeof bookingDetailSchema>;
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type RescheduleInput = z.infer<typeof rescheduleSchema>;
 export type WaitlistInput = z.infer<typeof waitlistInputSchema>;
+export type SlotOffer = BookingDetail["offers"][number];

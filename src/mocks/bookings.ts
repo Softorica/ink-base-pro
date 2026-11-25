@@ -139,6 +139,30 @@ export function createBookings(now = new Date()): Booking[] {
     ...history("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineOther, now),
     ...place("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborAnchor, harborOther, now),
     ...history("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborOther, now),
+    ...guestConfirmation(harbor, now),
+  ];
+}
+
+function guestConfirmation(harbor: (typeof branches)[number], now: Date): Booking[] {
+  const day = anchorDay(harbor.hours, harbor.timezone, now);
+  return [
+    {
+      id: "bkg_pub_hold",
+      organizationId: harbor.organizationId,
+      branchId: harbor.id,
+      clientId: "cli_noah",
+      serviceId: "svc_custom",
+      artistId: "usr_jordan",
+      startsAt: atLocalTime(day, "17:00", harbor.timezone),
+      durationMinutes: 30,
+      status: "confirmed",
+      notes: "",
+      station: "Guest",
+      depositStatus: "verified",
+      holdExpiresAt: null,
+      history: [],
+      version: 1,
+    },
   ];
 }
 
