@@ -1,12 +1,13 @@
 import { create } from "zustand";
 
 export type MockMailKind = "verify" | "reset";
+export type MockEmailKind = MockMailKind | "form";
 export type MockMailState = "valid" | "expired" | "used";
 
 export type MockEmail = {
   id: string;
   to: string;
-  kind: MockMailKind;
+  kind: MockEmailKind;
   state: MockMailState;
   href: string;
 };

@@ -13,6 +13,7 @@ export const publicRoutes = [
   "/public/studios/harbor-and-co/inquire",
   "/public/studios/harbor-and-co/book",
   "/public/studios/harbor-and-co/book/bkg_pub_hold",
+  "/forms/sign/sign_hb_pending",
 ] as const;
 
 export const appRoutes = [
@@ -35,6 +36,9 @@ export const appRoutes = [
   "/projects/prj_hb_calf",
   "/artists",
   "/forms",
+  "/forms/new",
+  "/forms/tmpl_hb_consent",
+  "/forms/issued/frm_hb_signed",
   "/invoices",
   "/payments",
   "/inventory",

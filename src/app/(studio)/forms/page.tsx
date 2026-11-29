@@ -1,2 +1,5 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿import { FormList } from "@/features/forms/form-list";
 
+export default function FormsPage() {
+  return <FormList />;
+}

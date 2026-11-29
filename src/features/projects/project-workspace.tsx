@@ -13,7 +13,7 @@ import { BookingForm } from "@/features/calendar/booking-form";
 import { useCalendar } from "@/features/calendar/use-calendar";
 import { DesignRoom } from "@/features/designs/design-room";
 import { projectMoney } from "@/features/projects/project-list";
-import { useAddReference, useLinkSession, useProject, useSharedMaterials } from "@/features/projects/use-projects";
+import { useAddReference, useLinkSession, useProject, useReassignArtist, useSharedMaterials } from "@/features/projects/use-projects";
 import { ApiError } from "@/lib/api/client";
 import { MAX_REFERENCE_BYTES, type ProjectDetail } from "@/schemas/projects";
 
@@ -36,7 +36,9 @@ function Workspace({ project, sharedNotes }: { project: ProjectDetail; sharedNot
   const t = useTranslations("projects");
   const calendar = useCalendar(project.artistId);
   const link = useLinkSession(project.id);
+  const reassign = useReassignArtist(project.id);
   const [adding, setAdding] = useState(false);
+  const [artistId, setArtistId] = useState(project.artistId);
   return (
     <div className="space-y-4">
       <Link href="/projects" className="text-sm text-primary">{t("back")}</Link>
@@ -47,6 +49,17 @@ function Workspace({ project, sharedNotes }: { project: ProjectDetail; sharedNot
           {` · ${project.size} · ${project.placement} · ${project.artistName} · ${t(project.status)} · ${projectMoney(project.estimateMinor)}`}
         </p>
       </header>
+      {project.canReassign ? (
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); reassign.mutate(artistId); }}>
+          <div className="space-y-1.5">
+            <Label htmlFor="project-artist">{t("reassign")}</Label>
+            <select id="project-artist" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={artistId} onChange={(event) => setArtistId(event.target.value)}>
+              {project.artists.map((artist) => <option key={artist.id} value={artist.id}>{artist.name}</option>)}
+            </select>
+          </div>
+          <Button type="submit" variant="outline" disabled={reassign.isPending}>{t("saveArtist")}</Button>
+        </form>
+      ) : null}
       <section className="space-y-2" aria-label={t("milestones")}>
         <h2 className="text-sm font-semibold">{t("milestones")}</h2>
         <ul className="space-y-1 text-sm">{project.milestones.map((item) => <li key={item.id}>{item.done ? "✓ " : ""}{item.label}</li>)}</ul>

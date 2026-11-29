@@ -25,7 +25,7 @@ Deferred work that is outside the current frontend phase.
 - Archived clients stay in the organization and are hidden from the directory and the booking client list until the archived filter is on.
 - Artists with `studio.clients` see every client in the organization. The docs do not limit that list to the artist’s own bookings.
 - Similar-name detection is not implemented. The docs do not define how similar a name must be. An email already used in the organization is rejected.
-- Forms and Finance on the client record stay empty until those stores exist.
+- Finance on the client record stays empty until that store exists.
 - Export downloads the client JSON in the browser. It is not an expiring server file. Audit entries stay in the backend backlog.
 - Lead stages are New, Contacted, Consultation offered, Quoted, Booked, and Lost. The docs do not enumerate them.
 - An inquiry accepts at most 5 reference files, 10 MB each. The browser stores the file name and size only.
@@ -41,3 +41,9 @@ Deferred work that is outside the current frontend phase.
 - A reference image is at most 10 MB. The browser keeps a preview for the current visit and stores the file name and size.
 - Client approval is simulated by staff while the client portal is not built. The stored approver is the project client.
 - Budget overrun and moving a session to another branch are not checked. Reschedule stays on the same branch, and the docs do not define an overrun limit.
+- Owner and Manager can reassign a project artist. The history line stores the actor, the time, the previous artist, and the new artist. An artist sees a project only while it is assigned to them.
+- Form fields are short text, long text, yes/no, date, multiple choice, and signature. Publish stores an immutable numbered version.
+- A date-of-birth answer under 18 requires guardian name and relationship. That is the only conditional question in this phase.
+- An issued form is Outdated when a newer template version is published. The booking then shows Consent outdated, re-sign required.
+- Artist has no Forms permission in navigation, so those screens stay closed. Receptionist can issue and capture. Owner and Manager publish templates.
+- Consent revoked and form-expiry timers are not built. A signed copy is printed in the browser by authorized staff.

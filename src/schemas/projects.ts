@@ -142,6 +142,8 @@ const sessionViewSchema = sessionSchema.extend({
 
 const historyViewSchema = historySchema.extend({ actorName: z.string() });
 
+const artistOptionSchema = z.object({ id: z.string(), name: z.string() });
+
 export const projectDetailSchema = projectSchema.extend({
   clientName: z.string(),
   artistName: z.string(),
@@ -149,6 +151,8 @@ export const projectDetailSchema = projectSchema.extend({
   history: z.array(historyViewSchema),
   sharedDesigns: z.array(designSchema),
   sharedReferences: z.array(referenceSchema),
+  canReassign: z.boolean().default(false),
+  artists: z.array(artistOptionSchema).default([]),
 });
 
 export const sharedMaterialsSchema = z.object({

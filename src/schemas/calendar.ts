@@ -71,6 +71,7 @@ export const bookingDetailSchema = calendarBookingSchema.extend({
   history: z.array(bookingHistorySchema.extend({ actorName: z.string().min(1) })),
   projectId: z.string().default(""),
   projectTitle: z.string().default(""),
+  consentStatus: z.enum(["", "pending", "signed", "outdated"]).default(""),
 });
 
 export const createBookingSchema = z.object({

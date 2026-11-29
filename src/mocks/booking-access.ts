@@ -1,5 +1,6 @@
 import { can } from "@/lib/permissions";
 import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
+import { bookingConsent } from "@/mocks/form-status";
 import { db } from "@/mocks/db";
 import type { ApiErrorBody } from "@/schemas/common";
 import { bookingDetailSchema, type SlotOffer } from "@/schemas/calendar";
@@ -143,6 +144,7 @@ export function detail(id: string, offers: SlotOffer[] = []) {
       ...present(result.booking),
       projectId: linked?.id ?? "",
       projectTitle: linked ? `${linked.style} · ${linked.placement}` : "",
+      consentStatus: bookingConsent(result.booking.organizationId, result.booking.id),
       branchName: branch.name,
       timezone: branch.timezone,
       notes: result.booking.notes,

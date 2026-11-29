@@ -29,6 +29,9 @@ export function BookingFacts({ booking }: { booking: BookingDetail }) {
           <dd data-testid="booking-time">{stamp}</dd>
         </div>
         <Item label={t("notes")} value={booking.notes || "—"} />
+        {booking.consentStatus === "outdated" || booking.consentStatus === "pending" ? (
+          <Item label={t("consent")} value={booking.consentStatus === "outdated" ? t("consentOutdated") : t("consentPending")} />
+        ) : null}
         {booking.projectId ? (
           <div>
             <dt className="text-muted-foreground">{t("project")}</dt>

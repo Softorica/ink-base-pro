@@ -32,6 +32,7 @@
     "react-hook-form": "^7.92.0",
     "recharts": "^3.11.0",
     "serwist": "^9.5.15",
+    "signature_pad": "^5.1.8",
     "sonner": "^2.0.8",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"

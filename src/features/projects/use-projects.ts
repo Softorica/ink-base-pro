@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { addProjectReference, createProject, fetchProject, fetchProjects, fetchSharedMaterials, linkProjectSession } from "@/features/projects/api";
+import { addProjectReference, createProject, fetchProject, fetchProjects, fetchSharedMaterials, linkProjectSession, reassignProjectArtist } from "@/features/projects/api";
 import { addDesignVersion, approveDesign, commentOnDesign, requestDesignApproval } from "@/features/designs/api";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
 import { useSessionStore } from "@/stores/session-store";
@@ -59,6 +59,11 @@ export function useCreateProject() {
 export function useLinkSession(id: string) {
   const refresh = useRefresh(id);
   return useMutation({ mutationFn: (bookingId: string) => linkProjectSession(id, bookingId), onSuccess: refresh });
+}
+
+export function useReassignArtist(id: string) {
+  const refresh = useRefresh(id);
+  return useMutation({ mutationFn: (artistId: string) => reassignProjectArtist(id, artistId), onSuccess: refresh });
 }
 
 export function useAddReference(id: string) {

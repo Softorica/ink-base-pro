@@ -41,6 +41,10 @@ export function linkProjectSession(id: string, bookingId: string) {
   return apiRequest<ProjectDetail>(`/projects/${id}/sessions`, { method: "POST", body: { bookingId } }).then((result) => projectDetailSchema.parse(result.data));
 }
 
+export function reassignProjectArtist(id: string, artistId: string) {
+  return apiRequest<ProjectDetail>(`/projects/${id}/artist`, { method: "POST", body: { artistId } }).then((result) => projectDetailSchema.parse(result.data));
+}
+
 export function addProjectReference(id: string, input: { name: string; size: number; shared: boolean }) {
   return apiRequest<ProjectDetail>(`/projects/${id}/references`, { method: "POST", body: input }).then((result) => projectDetailSchema.parse(result.data));
 }

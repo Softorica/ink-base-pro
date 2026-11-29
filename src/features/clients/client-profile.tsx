@@ -10,6 +10,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
 import { ClientForm } from "@/features/clients/client-form";
+import { ClientForms } from "@/features/forms/client-forms";
 import { ClientProjects } from "@/features/projects/client-projects";
 import { useArchiveClient, useClient, useExportClient, useSaveClient } from "@/features/clients/use-clients";
 import { ApiError } from "@/lib/api/client";
@@ -92,7 +93,7 @@ function ClientRecord({ client }: { client: ClientProfile }) {
         />
       ) : null}
       {tab === "timeline" ? <Timeline client={client} /> : null}
-      {tab === "forms" ? <EmptyState title={t("forms")} description={t("formsEmpty")} /> : null}
+      {tab === "forms" ? <ClientForms clientId={client.id} /> : null}
       {tab === "projects" ? <ClientProjects clientId={client.id} /> : null}
       {tab === "finance" ? <EmptyState title={t("finance")} description={t("financeEmpty")} /> : null}
     </div>

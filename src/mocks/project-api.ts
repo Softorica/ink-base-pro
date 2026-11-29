@@ -1,7 +1,9 @@
 import { can } from "@/lib/permissions";
-import { artistsFor, denied, failure, personName, stamp } from "@/mocks/booking-access";
+import { denied, failure, personName, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { addComment, addVersion, approveVersion } from "@/mocks/project-designs";
+import { recordArtistChange } from "@/mocks/project-history";
+import { actorName, clientName, orgArtists, orgClients, summary } from "@/mocks/project-view";
 import { MAX_REFERENCE_BYTES, projectFieldErrors, projectInputSchema, projectSchema, type Project } from "@/schemas/projects";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -31,6 +33,9 @@ export function handleProjects(path: string, method: string, body: unknown) {
   }
   if (method === "POST" && action === "sessions") {
     return linkSession(project, body, session.userId);
+  }
+  if (method === "POST" && action === "artist") {
+    return reassign(project, body, session);
   }
   if (method === "POST" && action === "versions") {
     const result = addVersion(project, body, session.userId);
@@ -163,44 +168,25 @@ function present(project: Project) {
     history: project.history.map((entry) => ({ ...entry, actorName: actorName(entry.actorId) })),
     sharedDesigns: view.designs,
     sharedReferences: view.references,
+    canReassign: sessionRole() === "owner" || sessionRole() === "manager",
+    artists: orgArtists(project.organizationId),
   };
 }
 
-function summary(project: Project) {
-  const upcoming = project.sessions
-    .map((session) => db.bookings.find((item) => item.id === session.bookingId)?.startsAt ?? "")
-    .filter((item) => item && Date.parse(item) >= Date.now())
-    .sort()[0] ?? "";
-  return {
-    id: project.id,
-    clientId: project.clientId,
-    clientName: clientName(project.clientId),
-    style: project.style,
-    placement: project.placement,
-    size: project.size,
-    status: project.status,
-    artistId: project.artistId,
-    artistName: personName(project.artistId),
-    nextSession: upcoming,
-  };
+function sessionRole() {
+  return useSessionStore.getState().role;
 }
 
-function clientName(id: string) {
-  return db.clients.find((item) => item.id === id)?.displayName ?? id;
+function reassign(project: Project, body: unknown, session: { role: string; userId: string; organizationId: string }) {
+  if (session.role !== "owner" && session.role !== "manager") {
+    return denied();
+  }
+  const artistId = typeof body === "object" && body && "artistId" in body ? String(body.artistId) : "";
+  if (!orgArtists(project.organizationId).some((artist) => artist.id === artistId)) {
+    return failure("VALIDATION", "Choose an artist.", { artistId: ["artistRequired"] });
+  }
+  recordArtistChange(project, artistId, session.userId);
+  saveMockRecords();
+  return { data: present(project) };
 }
 
-function actorName(id: string) {
-  return db.clients.find((item) => item.id === id)?.displayName ?? personName(id);
-}
-
-function orgClients(organizationId: string) {
-  return db.clients
-    .filter((item) => item.organizationId === organizationId && !item.archived)
-    .map((item) => ({ id: item.id, name: item.displayName }));
-}
-
-function orgArtists(organizationId: string) {
-  const branches = db.branches.filter((item) => item.organizationId === organizationId);
-  const artists = branches.flatMap((branch) => artistsFor(branch));
-  return artists.filter((artist, index) => artists.findIndex((item) => item.id === artist.id) === index);
-}
