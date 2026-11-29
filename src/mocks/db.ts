@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { bookings } from "@/mocks/bookings";
 import { branches } from "@/mocks/branches";
-import { clients } from "@/mocks/clients";
+import { clientSegments, clients } from "@/mocks/clients";
 import { memberships } from "@/mocks/memberships";
 import { organizations } from "@/mocks/organizations";
 import { plans } from "@/mocks/plans";
@@ -30,6 +30,7 @@ import {
   waitlistEntrySchema,
 } from "@/schemas/entities";
 import { embedSettingsSchema } from "@/schemas/embed";
+import { clientSegmentSchema } from "@/schemas/clients";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
 import { studioProfileSchema } from "@/schemas/studio-profile";
@@ -42,6 +43,7 @@ export const db = {
   roles: z.array(roleSchema).parse(roles),
   services: z.array(serviceSchema).parse(services),
   clients: z.array(clientSchema).parse(clients),
+  segments: z.array(clientSegmentSchema).parse(clientSegments),
   bookings: z.array(bookingSchema).parse(bookings),
   waitlist: [] as z.infer<typeof waitlistEntrySchema>[],
   plans: z.array(planSchema).parse(plans),
@@ -57,6 +59,7 @@ const seedRecords = {
   memberships: structuredClone(db.memberships),
   services: structuredClone(db.services),
   clients: structuredClone(db.clients),
+  segments: structuredClone(db.segments),
   bookings: structuredClone(db.bookings),
   waitlist: structuredClone(db.waitlist),
   profiles: structuredClone(db.profiles),
@@ -72,6 +75,7 @@ if (stored) {
   applyRecords(membershipSchema, db.memberships, stored.memberships);
   applyRecords(serviceSchema, db.services, stored.services);
   applyRecords(clientSchema, db.clients, stored.clients);
+  applyRecords(clientSegmentSchema, db.segments, stored.segments);
   applyRecords(bookingSchema, db.bookings, stored.bookings);
   applyRecords(waitlistEntrySchema, db.waitlist, stored.waitlist);
   applyRecords(studioProfileSchema, db.profiles, stored.profiles);
@@ -88,6 +92,7 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     memberships: changedById(db.memberships, seedRecords.memberships),
     services: changedById(db.services, seedRecords.services),
     clients: changedById(db.clients, seedRecords.clients),
+    segments: changedById(db.segments, seedRecords.segments),
     bookings: changedById(db.bookings, seedRecords.bookings),
     waitlist: changedById(db.waitlist, seedRecords.waitlist),
     profiles: changedById(db.profiles, seedRecords.profiles),

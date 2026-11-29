@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -23,7 +24,9 @@ export function TodayTimeline({ items }: { items: DashboardBooking[] }) {
             <li key={item.id} className="flex items-center gap-3 px-3 py-2 text-sm">
               <span className="w-20 shrink-0 font-medium">{item.time}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{item.clientName}</span>
+                <Link href={`/clients/${item.clientId}`} className="block truncate font-medium underline-offset-2 hover:underline">
+                  {item.clientName}
+                </Link>
                 <span className="block truncate text-xs text-muted-foreground">
                   {item.serviceName} · {item.artistName}
                 </span>

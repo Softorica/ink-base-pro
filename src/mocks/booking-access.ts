@@ -97,6 +97,7 @@ export function suggestedDate(branch: (typeof db.branches)[number]) {
 export function present(item: Booking) {
   return {
     id: item.id,
+    clientId: item.clientId,
     clientName: db.clients.find((client) => client.id === item.clientId)?.displayName ?? item.clientId,
     serviceName: db.services.find((service) => service.id === item.serviceId)?.name ?? item.serviceId,
     artistId: item.artistId,

@@ -1,2 +1,5 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿import { ClientDirectory } from "@/features/clients/client-directory";
 
+export default function ClientsPage() {
+  return <ClientDirectory />;
+}

@@ -26,6 +26,8 @@ export const appRoutes = [
   "/embed",
   "/inquiries",
   "/clients",
+  "/clients/new",
+  "/clients/cli_alex",
   "/projects",
   "/artists",
   "/forms",

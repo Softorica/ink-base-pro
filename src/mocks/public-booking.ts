@@ -3,7 +3,7 @@ import { conflict, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { bookingFor, listAvailability, openSlots, presentHold, publishedStudio } from "@/mocks/public-booking-slots";
 import type { ApiErrorBody } from "@/schemas/common";
-import type { Booking } from "@/schemas/entities";
+import { clientSchema, type Booking } from "@/schemas/entities";
 import { holdInputSchema } from "@/schemas/public-booking";
 import { getMockScenario } from "@/stores/mock-scenario-store";
 
@@ -62,13 +62,13 @@ function createHold(organizationId: string, body: unknown): { data: unknown } | 
   if (!open) {
     return failure("CONFLICT", "That time is already booked.", { time: ["taken"] });
   }
-  const client = {
+  const client = clientSchema.parse({
     id: `cli_${crypto.randomUUID().slice(0, 8)}`,
     organizationId,
     displayName: parsed.data.name,
     contact: { email: parsed.data.email, phone: parsed.data.phone },
     consents: { marketing: false },
-  };
+  });
   const booking: Booking = {
     id: `bkg_${crypto.randomUUID().slice(0, 8)}`,
     organizationId,

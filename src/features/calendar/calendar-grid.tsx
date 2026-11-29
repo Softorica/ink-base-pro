@@ -97,6 +97,10 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
         );
       }}
       eventClick={(info) => {
+        const target = info.jsEvent.target;
+        if (target instanceof Element && target.closest("[data-client-link]")) {
+          return;
+        }
         info.jsEvent.preventDefault();
         const query = returnQuery ? `?${returnQuery}` : "";
         router.push(`/calendar/${info.event.id}${query}`);
@@ -117,13 +121,20 @@ function paintEvent(info: EventMountArg) {
 
 function renderEvent(arg: EventContentArg) {
   const client = String(arg.event.extendedProps.clientName ?? arg.event.title);
+  const clientId = String(arg.event.extendedProps.clientId ?? "");
   const service = String(arg.event.extendedProps.serviceName ?? "");
   const hold = arg.event.extendedProps.holdLabel as string | null;
   const time = arg.event.start ? arg.event.start.toISOString().slice(11, 16) : "";
   return (
     <span className="block overflow-hidden leading-tight">
       <span className="block text-[10px] font-medium">{time}</span>
-      <span className="block truncate text-xs font-semibold">{client}</span>
+      {clientId ? (
+        <a className="block truncate text-xs font-semibold underline" href={`/clients/${clientId}`} data-client-link onClick={(event) => event.stopPropagation()}>
+          {client}
+        </a>
+      ) : (
+        <span className="block truncate text-xs font-semibold">{client}</span>
+      )}
       <span className="block truncate text-[10px]">{service}</span>
       {hold ? <span className="block text-[10px]">Hold until {hold}</span> : null}
     </span>

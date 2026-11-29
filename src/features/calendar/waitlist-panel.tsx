@@ -1,6 +1,7 @@
 "use client";
 
 import type { InputHTMLAttributes, SelectHTMLAttributes } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -85,7 +86,8 @@ export function WaitlistPanel({ view, onClose }: { view: CalendarView; onClose: 
           {view.waitlist.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
               <span>
-                {entry.clientName} · {entry.serviceName} · {entry.from} · {t(entry.status)}
+                <Link href={`/clients/${entry.clientId}`} className="underline-offset-2 hover:underline">{entry.clientName}</Link>
+                {` · ${entry.serviceName} · ${entry.from} · ${t(entry.status)}`}
               </span>
               <span className="flex gap-2">
                 <Button type="button" variant="outline" onClick={() => remove.mutate(entry.id)}>

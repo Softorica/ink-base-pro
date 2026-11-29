@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { PaymentBadge, StatusBadge } from "@/components/shared/status-badge";
@@ -12,7 +13,9 @@ export function BookingFacts({ booking }: { booking: BookingDetail }) {
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{booking.clientName}</h1>
+          <h1 className="text-xl font-semibold">
+            <Link href={`/clients/${booking.clientId}`} className="underline-offset-2 hover:underline">{booking.clientName}</Link>
+          </h1>
           <p className="text-sm text-muted-foreground">{t("detail")}</p>
         </div>
         <StatusBadge status={booking.status} label={status(booking.status)} />

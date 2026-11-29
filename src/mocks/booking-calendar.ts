@@ -22,7 +22,7 @@ export function calendarView(branchId: string, artistId: string) {
       hours: branch.hours,
       artists: artistOnly ? artists.filter((item) => item.id === session.userId) : artists,
       clients: db.clients
-        .filter((item) => item.organizationId === branch.organizationId)
+        .filter((item) => item.organizationId === branch.organizationId && !item.archived)
         .map((item) => ({ id: item.id, name: item.displayName })),
       services: services.map((item) => ({ id: item.id, name: item.name, durationMinutes: item.durationMinutes })),
       offers: services.map((item) => ({ serviceId: item.id, artistIds: offeredArtistIds(branch.id, item.id, artists) })),

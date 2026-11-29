@@ -96,7 +96,14 @@ export const clientSchema = z.object({
   }),
   consents: z.object({
     marketing: z.boolean(),
+    marketingConsent: z.boolean().default(false),
+    photos: z.boolean().default(false),
+    photoConsent: z.boolean().default(false),
   }),
+  preferences: z.string().default(""),
+  notes: z.string().default(""),
+  tags: z.array(z.string()).default([]),
+  archived: z.boolean().default(false),
 });
 
 export const bookingHistorySchema = z.object({

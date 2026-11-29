@@ -18,3 +18,14 @@ Deferred work that is outside the current frontend phase.
 | HTTP 404 for an unknown public slug | Backend phase |
 | Automated contrast scan with axe | Final polish |
 | Older files over 200 lines: `src/schemas/onboarding.ts`, `src/mocks/auth/state.ts` | Final cleanup |
+
+## Assumptions
+
+- Client directory pages show 3 people at a time.
+- A segment is a saved search and tag filter for one organization.
+- Preferences are one text field. Photo permission and outreach stay off unless the matching consent checkbox is checked.
+- Archived clients stay in the organization and are hidden from the directory and the booking client list until the archived filter is on.
+- Artists with `studio.clients` see every client in the organization. The docs do not limit that list to the artist’s own bookings.
+- Similar-name detection is not implemented. The docs do not define how similar a name must be. An email already used in the organization is rejected.
+- Forms, Projects, and Finance on the client record stay empty until those stores exist.
+- Export downloads the client JSON in the browser. It is not an expiring server file. Audit entries stay in the backend backlog.

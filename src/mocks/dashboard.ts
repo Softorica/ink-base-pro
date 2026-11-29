@@ -81,6 +81,7 @@ function buildView(
     .map((item) => ({
       id: item.id,
       time: clock(item.startsAt, branch.timezone),
+      clientId: item.clientId,
       clientName: db.clients.find((client) => client.id === item.clientId)?.displayName ?? item.clientId,
       serviceName: db.services.find((service) => service.id === item.serviceId)?.name ?? item.serviceId,
       artistName: personName(item.artistId),

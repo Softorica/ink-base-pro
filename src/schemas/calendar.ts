@@ -11,6 +11,7 @@ const civilDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const calendarBookingSchema = z.object({
   id: z.string().min(1),
+  clientId: z.string().min(1),
   clientName: z.string().min(1),
   serviceName: z.string().min(1),
   artistId: z.string().min(1),

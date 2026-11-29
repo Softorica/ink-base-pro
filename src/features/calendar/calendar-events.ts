@@ -29,6 +29,7 @@ export function toCalendarEvent(item: CalendarBooking, timeZone: string): EventI
     classNames: [`status-${item.status}`],
     extendedProps: {
       status: item.status,
+      clientId: item.clientId,
       clientName: item.clientName,
       serviceName: item.serviceName,
       durationMinutes: item.durationMinutes,
