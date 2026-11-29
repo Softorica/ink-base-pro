@@ -10,6 +10,7 @@ export const PERMISSIONS = [
   "studio.artists",
   "studio.forms",
   "studio.invoices",
+  "studio.quotes",
   "studio.payments",
   "studio.inventory",
   "studio.reports",
@@ -56,6 +57,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.artists",
     "studio.forms",
     "studio.invoices",
+    "studio.quotes",
     "studio.payments",
     "studio.inventory",
     "studio.reports",
@@ -114,6 +116,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
   finance: [
     "studio.dashboard",
     "studio.invoices",
+    "studio.quotes",
     "studio.payments",
     "studio.reports",
     "studio.settings",

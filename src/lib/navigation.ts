@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   CreditCard,
+  FileSpreadsheet,
   FileText,
   Flag,
   FolderKanban,
@@ -19,6 +20,7 @@ import {
   Megaphone,
   Package,
   Palette,
+  Percent,
   PenLine,
   Receipt,
   ScrollText,
@@ -56,6 +58,7 @@ export type NavItem = {
   surface: Surface;
   plan?: string;
   hideForSolo?: boolean;
+  group?: "finance";
 };
 
 export const NAV: Record<Surface, readonly NavItem[]> = {
@@ -74,6 +77,8 @@ export const NAV: Record<Surface, readonly NavItem[]> = {
     item("/invoices", "Invoices", Receipt, "studio.invoices", "FIN-01", "studio"),
     item("/payments", "Payments", Wallet, "studio.payments", "FIN-03", "studio"),
     item("/inventory", "Inventory", Package, "studio.inventory", "FIN-08", "studio", true),
+    item("/quotes", "Quotes", FileSpreadsheet, "studio.quotes", "CAT-02", "studio", false, "finance"),
+    item("/tax", "Tax settings", Percent, "studio.taxes.configure", "FIN-04", "studio", false, "finance"),
     item("/reports", "Reports", BarChart3, "studio.reports", "RPT-01", "studio", true),
     item("/marketing", "Marketing", Megaphone, "studio.marketing", NO_SCREEN, "studio"),
     item("/settings", "Settings", Settings, "studio.settings", "SET-01", "studio"),
@@ -154,6 +159,7 @@ function item(
   screenId: string,
   surface: Surface,
   hideForSolo?: boolean,
+  group?: "finance",
 ): NavItem {
-  return { href, label, icon, permission, screenId, surface, hideForSolo };
+  return { href, label, icon, permission, screenId, surface, hideForSolo, group };
 }

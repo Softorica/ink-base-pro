@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -9,10 +10,13 @@ import { Input } from "@/components/ui/input";
 import { useInquiryQuote } from "@/features/inquiries/use-inquiries";
 import { formatMinor } from "@/lib/money";
 import { ApiError } from "@/lib/api/client";
+import { can } from "@/lib/permissions";
 import type { InquiryDetail } from "@/schemas/inquiries";
+import { useSessionStore } from "@/stores/session-store";
 
 export function InquiryQuote({ inquiry }: { inquiry: InquiryDetail }) {
   const t = useTranslations("inquiries");
+  const role = useSessionStore((state) => state.role);
   const save = useInquiryQuote(inquiry.id);
   const [amount, setAmount] = useState(inquiry.quote ? String(Math.floor(inquiry.quote.amountMinor / 100)) : "");
   const [validUntil, setValidUntil] = useState(inquiry.quote?.validUntil ?? "");
@@ -23,7 +27,11 @@ export function InquiryQuote({ inquiry }: { inquiry: InquiryDetail }) {
     <section className="space-y-3" aria-label={t("quote")}>
       <h2 className="text-sm font-semibold">{t("quote")}</h2>
       {inquiry.quote ? <p className="text-sm">{formatMinor(inquiry.quote.amountMinor, inquiry.quote.currency)} · {inquiry.quote.validUntil}</p> : null}
-      <p className="text-sm text-muted-foreground">{t("quoteLater")}</p>
+      {can(role, "studio.quotes") ? (
+        <Link href={`/quotes/new?inquiry=${inquiry.id}`} className="text-sm text-primary">{t("openBuilder")}</Link>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("quoteLater")}</p>
+      )}
       <form
         className="grid gap-3 sm:grid-cols-2"
         onSubmit={(event) => {

@@ -34,6 +34,12 @@ export function duplicateService(id: string) {
   );
 }
 
+export function savePriceRule(id: string, input: { kind: "fixed" | "hourly" | "session"; amount: string }) {
+  return apiRequest<ServiceDetail>(`/services/${id}/price-rules`, { method: "POST", body: input }).then((result) =>
+    serviceDetailSchema.parse(result.data),
+  );
+}
+
 export function saveAddon(id: string, input: AddonInput) {
   return apiRequest<ServiceDetail>(`/services/${id}/addons`, { method: "POST", body: input }).then((result) =>
     serviceDetailSchema.parse(result.data),

@@ -59,6 +59,23 @@ export function changeAddon(service: Service, userId: string, body: unknown): { 
   };
 }
 
+export function addPriceRule(service: Service, userId: string, body: unknown): Service | { error: ApiErrorBody } {
+  const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
+  const kind = record.kind;
+  if (kind !== "fixed" && kind !== "hourly" && kind !== "session") {
+    return failure("VALIDATION", "Choose a price rule.", { kind: ["invalid"] });
+  }
+  const amount = typeof record.amount === "string" ? parseMoneyInput(record.amount) : null;
+  if (amount === null) {
+    return failure("VALIDATION", "Price cannot be negative.", { amount: ["invalid"] });
+  }
+  return serviceSchema.parse({
+    ...service,
+    priceRules: [...service.priceRules, { id: `rule_${crypto.randomUUID().slice(0, 8)}`, kind, amountMinor: amount }],
+    priceHistory: [...service.priceHistory, { at: stamp(), actorId: userId, kind, amountMinor: amount }],
+  });
+}
+
 export function removeAddon(service: Service, userId: string, body: unknown): { service: Service } | { error: ApiErrorBody } {
   const id = (body as { id?: string } | null)?.id ?? "";
   const current = service.addons.find((item) => item.id === id);

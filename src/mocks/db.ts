@@ -4,6 +4,8 @@ import { bookings } from "@/mocks/bookings";
 import { branches } from "@/mocks/branches";
 import { clientSegments, clients } from "@/mocks/clients";
 import { formTemplates, issuedForms } from "@/mocks/forms";
+import { quotes } from "@/mocks/quotes";
+import { taxProfiles } from "@/mocks/tax";
 import { inquiries } from "@/mocks/inquiries";
 import { projects } from "@/mocks/projects";
 import { memberships } from "@/mocks/memberships";
@@ -37,6 +39,8 @@ import { clientSegmentSchema } from "@/schemas/clients";
 import { inquirySchema } from "@/schemas/inquiries";
 import { formTemplateSchema, issuedFormSchema } from "@/schemas/forms";
 import { sessionSchema } from "@/schemas/sessions";
+import { taxProfileSchema } from "@/schemas/tax";
+import { quoteSchema } from "@/schemas/quotes";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -62,6 +66,8 @@ export const db = {
   formTemplates: z.array(formTemplateSchema).parse(formTemplates),
   issuedForms: z.array(issuedFormSchema).parse(issuedForms),
   sessions: [] as z.infer<typeof sessionSchema>[],
+  taxProfiles: z.array(taxProfileSchema).parse(taxProfiles),
+  quotes: z.array(quoteSchema).parse(quotes),
 };
 
 const seedRecords = {
@@ -82,6 +88,8 @@ const seedRecords = {
   formTemplates: structuredClone(db.formTemplates),
   issuedForms: structuredClone(db.issuedForms),
   sessions: structuredClone(db.sessions),
+  taxProfiles: structuredClone(db.taxProfiles),
+  quotes: structuredClone(db.quotes),
 };
 
 const stored = readMockEnvelope();
@@ -103,6 +111,8 @@ if (stored) {
   applyRecords(formTemplateSchema, db.formTemplates, stored.formTemplates);
   applyRecords(issuedFormSchema, db.issuedForms, stored.issuedForms);
   applyRecords(sessionSchema, db.sessions, stored.sessions);
+  applyRecords(taxProfileSchema, db.taxProfiles, stored.taxProfiles);
+  applyRecords(quoteSchema, db.quotes, stored.quotes);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -125,6 +135,8 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     formTemplates: changedById(db.formTemplates, seedRecords.formTemplates),
     issuedForms: changedById(db.issuedForms, seedRecords.issuedForms),
     sessions: changedById(db.sessions, seedRecords.sessions),
+    taxProfiles: changedById(db.taxProfiles, seedRecords.taxProfiles),
+    quotes: changedById(db.quotes, seedRecords.quotes),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

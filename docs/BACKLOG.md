@@ -4,7 +4,6 @@ Deferred work that is outside the current frontend phase.
 
 | Item | Phase |
 |---|---|
-| Quote builder and price rules | Finance |
 | Missed check-in reminders | Notifications |
 | Testimonials. The docs do not define Reviews. | Needs a client decision |
 | Eligibility buffers and notice period | Final polish |
@@ -32,7 +31,11 @@ Deferred work that is outside the current frontend phase.
 - Spam is a hidden Company field, or more than 3 inquiries from the same email in one hour.
 - Consent on an inquiry is permission to be contacted about that request. It does not turn on marketing outreach.
 - A second inquiry with the same email stays a separate lead. Convert to client reuses the matching email.
-- The quote on a lead is a proposal. The quote builder stays in the Finance phase.
+- The quote on a lead is a proposal. Open quote builder starts a quote from that proposal.
+- 8.00% is the documented example rate. It is not a claim of the legal Texas or Washington rate.
+- An exemption does not conflict with a sales-tax rate on the same jurisdiction. Overlap is checked when a version is published. Drafts may overlap. Archive stops a published rate. Profiles are organization-wide.
+- Session-based pricing is a price-rule kind. It does not replace estimate, free, or quote-only catalog modes.
+- Convert to invoice is later finance work. Later Finance navigation items are added when those screens exist.
 - Unanswered-inquiry reminders are not implemented.
 - The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.
 - The public form loads services, artists, and hours with GET /public/studios/{slug}/inquiries.

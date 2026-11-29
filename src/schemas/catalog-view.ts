@@ -39,6 +39,17 @@ export const serviceDetailSchema = z.object({
     percentText: z.string(),
   }),
   addons: z.array(addonSchema),
+  priceRules: z.array(z.object({
+    id: z.string(),
+    kind: z.enum(["fixed", "hourly", "session"]),
+    amountMinor: z.number().int(),
+  })).default([]),
+  priceHistory: z.array(z.object({
+    at: z.string(),
+    actor: z.string(),
+    kind: z.enum(["fixed", "hourly", "session"]),
+    amountMinor: z.number().int(),
+  })).default([]),
   history: z.array(historySchema),
   publicPath: z.string().default(""),
 });

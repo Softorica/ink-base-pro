@@ -84,6 +84,17 @@ export const serviceSchema = z.object({
   bufferMinutes: z.number().int().nonnegative().default(0),
   addons: z.array(serviceAddonSchema).default([]),
   history: z.array(serviceAuditSchema).default([]),
+  priceRules: z.array(z.object({
+    id: z.string().min(1),
+    kind: z.enum(["fixed", "hourly", "session"]),
+    amountMinor: z.number().int().nonnegative(),
+  })).default([]),
+  priceHistory: z.array(z.object({
+    at: utcDateTimeSchema,
+    actorId: z.string().min(1),
+    kind: z.enum(["fixed", "hourly", "session"]),
+    amountMinor: z.number().int().nonnegative(),
+  })).default([]),
 });
 
 export const clientSchema = z.object({

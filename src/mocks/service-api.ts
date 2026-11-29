@@ -3,7 +3,7 @@ import { can } from "@/lib/permissions";
 import { denied, failure, personName, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { handleEligibility } from "@/mocks/profile-api";
-import { archiveServiceRecord, changeAddon, duplicateServiceRecord, removeAddon, restoreServiceRecord } from "@/mocks/service-actions";
+import { addPriceRule, archiveServiceRecord, changeAddon, duplicateServiceRecord, removeAddon, restoreServiceRecord } from "@/mocks/service-actions";
 import { catalogSaveSchema, type CatalogSave } from "@/schemas/catalog";
 import type { ApiErrorBody } from "@/schemas/common";
 import { serviceSchema, type Service } from "@/schemas/entities";
@@ -68,6 +68,13 @@ function present(service: Service) {
       percentText: String(service.depositPercent),
     },
     addons: service.addons,
+    priceRules: service.priceRules,
+    priceHistory: service.priceHistory.map((item) => ({
+      at: item.at,
+      actor: personName(item.actorId),
+      kind: item.kind,
+      amountMinor: item.amountMinor,
+    })),
     history: service.history.map((item) => ({
       at: item.at,
       actor: personName(item.actorId),
@@ -121,6 +128,8 @@ function apply(current: Service | null, organizationId: string, userId: string, 
     depositPercent: input.depositPercent,
     bufferMinutes: input.bufferMinutes,
     addons: current?.addons ?? [],
+    priceRules: current?.priceRules ?? [],
+    priceHistory: current?.priceHistory ?? [],
     history: [
       ...(current?.history ?? []),
       { at: stamp(), actorId: userId, action, summary: input.name },
@@ -191,6 +200,10 @@ export function handleServices(path: string, method: string, body: unknown): { d
   if (action === "addons" && extra === "remove" && method === "POST") {
     const changed = removeAddon(service, gate.userId, body);
     return "error" in changed ? changed : write(changed.service, gate.organizationId);
+  }
+  if (action === "price-rules" && method === "POST") {
+    const changed = addPriceRule(service, gate.userId, body);
+    return "error" in changed ? changed : write(changed, gate.organizationId);
   }
   if (action === "addons" && method === "POST") {
     const changed = changeAddon(service, gate.userId, body);

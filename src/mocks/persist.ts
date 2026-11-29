@@ -49,6 +49,8 @@ const envelopeSchema = z.object({
   formTemplates: z.array(z.unknown()).default([]),
   issuedForms: z.array(z.unknown()).default([]),
   sessions: z.array(z.unknown()).default([]),
+  taxProfiles: z.array(z.unknown()).default([]),
+  quotes: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

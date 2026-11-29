@@ -12,11 +12,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { FinanceGroup } from "@/components/layout/nav-group";
+import { NavLink } from "@/components/layout/nav-link";
 import { navItemActive, type NavItem } from "@/lib/navigation";
-
-const linkClass =
-  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 type AppSidebarProps = {
   items: NavItem[];
@@ -119,55 +117,31 @@ function SidebarNav({
 }) {
   return (
     <nav aria-label={label} className={`flex flex-col gap-1 p-2 ${className ?? ""}`}>
-      {items.map((item) => (
-        <NavLink
-          key={item.href}
-          item={item}
-          active={navItemActive(pathname, item.href)}
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-        />
-      ))}
+      {items.map((item, index) => {
+        if (item.group !== "finance") {
+          return (
+            <NavLink
+              key={item.href}
+              item={item}
+              active={navItemActive(pathname, item.href)}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+            />
+          );
+        }
+        if (items.findIndex((entry) => entry.group === "finance") !== index) {
+          return null;
+        }
+        return (
+          <FinanceGroup
+            key="finance"
+            items={items.filter((entry) => entry.group === "finance")}
+            pathname={pathname}
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+          />
+        );
+      })}
     </nav>
-  );
-}
-
-function NavLink({
-  item,
-  active,
-  collapsed,
-  onNavigate,
-}: {
-  item: NavItem;
-  active: boolean;
-  collapsed: boolean;
-  onNavigate?: () => void;
-}) {
-  const className = active
-    ? `${linkClass} bg-sidebar-accent font-medium text-sidebar-accent-foreground`
-    : `${linkClass} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`;
-  const icon = <item.icon aria-hidden="true" className="size-4 shrink-0" />;
-  const link = (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? item.label : undefined}
-      onClick={onNavigate}
-      className={className}
-    >
-      {icon}
-      {collapsed ? null : <span>{item.label}</span>}
-    </Link>
-  );
-
-  if (!collapsed) {
-    return link;
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{item.label}</TooltipContent>
-    </Tooltip>
   );
 }

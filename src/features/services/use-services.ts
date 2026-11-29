@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { archiveService, duplicateService, fetchEligibility, fetchService, fetchServices, removeAddon, restoreService, saveAddon, saveEligibility, saveService } from "@/features/services/api";
+import { archiveService, duplicateService, fetchEligibility, fetchService, fetchServices, removeAddon, restoreService, saveAddon, saveEligibility, savePriceRule, saveService } from "@/features/services/api";
 import type { AddonInput, CatalogSave } from "@/schemas/catalog";
 import type { EligibilityView } from "@/schemas/eligibility";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
@@ -72,6 +72,14 @@ export function useDuplicateService() {
   return useMutation({
     mutationFn: (id: string) => duplicateService(id),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["services"] }),
+  });
+}
+
+export function useSavePriceRule(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { kind: "fixed" | "hourly" | "session"; amount: string }) => savePriceRule(id, input),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["service"] }),
   });
 }
 

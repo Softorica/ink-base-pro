@@ -628,7 +628,15 @@
       "published": "Published",
       "archived": "Archived",
       "restored": "Restored"
-    }
+    },
+    "priceRules": "Price rules",
+    "priceHistory": "Price history",
+    "priceKind": "Rule",
+    "priceAmount": "Amount",
+    "addPriceRule": "Add price rule",
+    "fixed": "Fixed",
+    "hourly": "Hourly",
+    "session": "Session"
   },
   "website": {
     "nav": "Website",
@@ -855,6 +863,7 @@
     "sendReply": "Send reply",
     "quote": "Quote proposal",
     "quoteLater": "The full quote builder arrives with Finance.",
+    "openBuilder": "Open quote builder",
     "amount": "Amount (USD)",
     "validUntil": "Valid until",
     "quoteNotes": "Notes",
@@ -1005,5 +1014,46 @@
     "paused": "Paused",
     "finished": "Finished",
     "openBooking": "Open booking"
+  },
+  "tax": {
+    "title": "Tax settings",
+    "summary": "Rates the studio uses on quotes and invoices.",
+    "responsibility": "Tax configuration is your responsibility as the studio admin. Entered rates are not tax advice.",
+    "empty": "No tax profiles yet",
+    "emptyBody": "Add a rate, then publish a version.",
+    "add": "Add tax",
+    "publish": "Publish version",
+    "name": "Name",
+    "jurisdiction": "Jurisdiction",
+    "rate": "Rate",
+    "from": "Effective from",
+    "to": "Effective to",
+    "inclusive": "Tax is included in the price",
+    "exemption": "Exemption",
+    "back": "Back to tax settings",
+    "version": "Version {number}",
+    "immutable": "Published versions are immutable.",
+    "archive": "Archive",
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "quotes": {
+    "title": "Quotes",
+    "summary": "Service lines, discounts, and tax from the studio tax profile.",
+    "newQuote": "New quote",
+    "empty": "No quotes yet",
+    "emptyBody": "Create a quote from a service or an inquiry.",
+    "unassigned": "Unassigned quote",
+    "back": "Back to quotes",
+    "validUntil": "Valid until",
+    "rate": "Rate",
+    "discount": "Discount",
+    "tax": "Tax",
+    "total": "Total",
+    "draft": "Draft",
+    "sent": "Sent",
+    "accepted": "Accepted",
+    "expired": "Expired"
   }
 }

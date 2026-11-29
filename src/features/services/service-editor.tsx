@@ -14,6 +14,7 @@ import { ServiceArchive } from "@/features/services/service-archive";
 import { EligibilityMatrix } from "@/features/services/eligibility-matrix";
 import { ServiceFields } from "@/features/services/service-fields";
 import { ServiceHistory } from "@/features/services/service-history";
+import { ServicePrices } from "@/features/services/service-prices";
 import { ServicePreview } from "@/features/services/service-preview";
 import { useSaveService, useService } from "@/features/services/use-services";
 import { ApiError } from "@/lib/api/client";
@@ -102,6 +103,7 @@ function EditorForm({
       {serviceId && detail ? (
         <ServiceArchive serviceId={serviceId} futureBookings={detail.futureBookings} archived={detail.visibility === "archived"} />
       ) : null}
+      {serviceId && detail ? <ServicePrices serviceId={serviceId} detail={detail} /> : null}
       {serviceId && detail ? <ServiceHistory items={detail.history} timeZone={detail.timeZone} /> : null}
     </div>
   );
