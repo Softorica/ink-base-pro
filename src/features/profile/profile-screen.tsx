@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { imageFromFile } from "@/features/profile/image-file";
 import { PortfolioEditor } from "@/features/profile/portfolio-editor";
 import { ProfilePreview } from "@/features/profile/profile-preview";
+import { WebsiteTabs } from "@/features/website/website-tabs";
 import { useProfile, useSaveProfile } from "@/features/profile/use-profile";
 import { ApiError } from "@/lib/api/client";
 import { validationErrors } from "@/features/onboarding/step-status";
@@ -62,10 +63,7 @@ function ProfileForm({ view }: { view: ProfileView }) {
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("summary")}</p>
-      </header>
+      <WebsiteTabs active="profile" slug={view.profile.slug} published={view.profile.published} />
       {notice ? <p className="text-sm">{notice}</p> : null}
       <FormField id="profile-title" label={t("studioTitle")} error={errors.title}>
         <Input id="profile-title" value={value.title} onChange={(event) => setValue({ ...value, title: event.target.value })} />

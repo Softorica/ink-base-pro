@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { PortfolioEditor } from "@/features/profile/portfolio-editor";
+import { WebsiteTabs } from "@/features/website/website-tabs";
 import { fetchPortfolio, savePortfolio } from "@/features/profile/portfolio-api";
 import { ApiError } from "@/lib/api/client";
 import type { ProfileInput } from "@/schemas/onboarding";
@@ -50,10 +51,7 @@ function PortfolioForm({ initial }: { initial: ProfileInput }) {
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-xl font-semibold">{t("portfolio")}</h1>
-        <p className="text-sm text-muted-foreground">{t("portfolioSummary")}</p>
-      </header>
+      <WebsiteTabs active="portfolio" slug={value.slug} published={value.published} />
       {notice ? <p className="text-sm">{notice}</p> : null}
       <PortfolioEditor value={value} onChange={(next) => save.mutate(next)} />
     </div>

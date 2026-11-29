@@ -13,7 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { NavItem } from "@/lib/navigation";
+import { navItemActive, type NavItem } from "@/lib/navigation";
 
 const linkClass =
   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -123,7 +123,7 @@ function SidebarNav({
         <NavLink
           key={item.href}
           item={item}
-          active={pathname === item.href}
+          active={navItemActive(pathname, item.href)}
           collapsed={collapsed}
           onNavigate={onNavigate}
         />

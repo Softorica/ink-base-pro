@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { embedSnippet } from "@/features/embed/embed-code";
 import { useEmbed, useSaveEmbed } from "@/features/embed/use-embed";
 import { PublicStudio } from "@/features/public-studio/public-studio";
+import { WebsiteTabs } from "@/features/website/website-tabs";
 import { ApiError } from "@/lib/api/client";
 import { EMBED_SIZES, EMBED_THEMES, originIssue, type EmbedSettings } from "@/schemas/embed";
 import type { PublicStudioView } from "@/schemas/public-studio";
@@ -66,10 +67,7 @@ function EmbedForm({ settings, view }: { settings: EmbedSettings; view: PublicSt
 
   return (
     <div className="min-w-0 space-y-4">
-      <header>
-        <h1 className="text-xl font-semibold">{t("embedTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("embedSummary")}</p>
-      </header>
+      <WebsiteTabs active="embed" slug={view.slug} published={view.published} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="embed-theme">{t("theme")}</Label>

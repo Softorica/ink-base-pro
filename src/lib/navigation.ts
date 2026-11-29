@@ -5,7 +5,6 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
-  Code,
   CreditCard,
   FileText,
   Flag,
@@ -63,9 +62,8 @@ export const NAV: Record<Surface, readonly NavItem[]> = {
     item("/dashboard", "Dashboard", LayoutDashboard, "studio.dashboard", "STU-01", "studio"),
     item("/calendar", "Calendar", Calendar, "studio.calendar", "STU-02", "studio"),
     item("/services", "Services", Tags, "studio.services", "CAT-01", "studio"),
-    item("/profile", "Profile", Globe, "studio.services", "WEB-01", "studio"),
+    item("/profile", "Website", Globe, "studio.services", "WEB-01", "studio"),
     item("/portfolio", "Portfolio", Images, "studio.portfolio", "STU-11", "studio"),
-    item("/embed", "Embed", Code, "studio.services", "WEB-02", "studio"),
     item("/inquiries", "Inquiries", Inbox, "studio.inquiries", "STU-06", "studio"),
     item("/clients", "Clients", Users, "studio.clients", "STU-04", "studio"),
     item("/projects", "Projects", FolderKanban, "studio.projects", "STU-07", "studio"),
@@ -114,12 +112,25 @@ export function findNavItem(pathname: string): NavItem | undefined {
   )[0];
 }
 
+const WEBSITE_ROUTES = ["/profile", "/portfolio", "/embed"] as const;
+
+export function navItemActive(pathname: string, href: string) {
+  if (pathname === href) {
+    return true;
+  }
+  return href === "/profile" && WEBSITE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+}
+
 export function visibleNav(
   surface: Surface,
   role: RoleId,
   ownerType: "individual" | "business",
 ): NavItem[] {
-  return NAV[surface].filter((entry) => canOpen(role, entry, ownerType));
+  const items = NAV[surface].filter((entry) => canOpen(role, entry, ownerType));
+  if (items.some((entry) => entry.href === "/profile")) {
+    return items.filter((entry) => entry.href !== "/portfolio");
+  }
+  return items;
 }
 
 export function canOpen(

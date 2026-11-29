@@ -623,6 +623,17 @@
       "restored": "Restored"
     }
   },
+  "website": {
+    "nav": "Website",
+    "profile": "Profile",
+    "portfolio": "Portfolio",
+    "embed": "Embed",
+    "profileHint": "Your public page and address.",
+    "portfolioHint": "Your tattoo work gallery.",
+    "embedHint": "Put the booking and portfolio on your own website.",
+    "viewPublic": "View public page",
+    "unpublished": "Publish the studio before this link opens."
+  },
   "profile": {
     "title": "Studio profile",
     "summary": "Public page, portfolio, and who can be booked.",
