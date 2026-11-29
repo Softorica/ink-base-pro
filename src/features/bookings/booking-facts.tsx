@@ -29,6 +29,12 @@ export function BookingFacts({ booking }: { booking: BookingDetail }) {
           <dd data-testid="booking-time">{stamp}</dd>
         </div>
         <Item label={t("notes")} value={booking.notes || "—"} />
+        {booking.projectId ? (
+          <div>
+            <dt className="text-muted-foreground">{t("project")}</dt>
+            <dd><Link href={`/projects/${booking.projectId}`}>Project</Link></dd>
+          </div>
+        ) : null}
         {booking.holdExpiresAt ? (
           <Item label={t("holdUntil")} value={wallClockIso(booking.holdExpiresAt, booking.timezone).slice(0, 16).replace("T", " ")} />
         ) : null}

@@ -14,6 +14,7 @@ import {
 } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { offeredArtistIds } from "@/mocks/profile-api";
+import { noteBookingChange } from "@/mocks/project-history";
 import { matchingOffers } from "@/mocks/waitlist-api";
 import { createBookingSchema, rescheduleSchema } from "@/schemas/calendar";
 import type { Booking } from "@/schemas/entities";
@@ -102,6 +103,7 @@ export function reschedule(id: string, body: unknown) {
   if (!slotFits(result.branch, parsed.data.date, parsed.data.time, result.booking.durationMinutes)) {
     return failure("CLOSED", CLOSED, { time: [CLOSED] });
   }
+  const previousArtistId = result.booking.artistId;
   const artistId = parsed.data.artistId ?? result.booking.artistId;
   const startsAt = atLocalTime(parsed.data.date, parsed.data.time, result.branch.timezone);
   const next: Booking = { ...result.booking, artistId, startsAt };
@@ -112,6 +114,7 @@ export function reschedule(id: string, body: unknown) {
   result.booking.startsAt = startsAt;
   result.booking.version += 1;
   result.booking.history.push({ at: stamp(), actorId: result.actorId, action: "rescheduled", reason: parsed.data.reason });
+  noteBookingChange(result.booking, result.actorId, parsed.data.reason, previousArtistId);
   saveMockRecords();
   return detail(id);
 }

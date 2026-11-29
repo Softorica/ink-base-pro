@@ -18,10 +18,12 @@ export function BookingForm({
   view,
   initial,
   onClose,
+  onBooked,
 }: {
   view: CalendarView;
   initial?: CreateBookingInput;
   onClose: () => void;
+  onBooked?: (id: string) => void;
 }) {
   const t = useTranslations("calendar");
   const router = useRouter();
@@ -51,7 +53,13 @@ export function BookingForm({
       className="grid gap-3 rounded-md border border-border bg-muted/40 p-3 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) => {
         create.mutate({ ...values, waitlistId: values.waitlistId ?? "" }, {
-          onSuccess: (detail) => router.push(`/calendar/${detail.id}`),
+          onSuccess: (detail) => {
+            if (onBooked) {
+              onBooked(detail.id);
+              return;
+            }
+            router.push(`/calendar/${detail.id}`);
+          },
         });
       })}
     >

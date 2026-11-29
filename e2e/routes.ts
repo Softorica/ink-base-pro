@@ -31,6 +31,8 @@ export const appRoutes = [
   "/clients/new",
   "/clients/cli_alex",
   "/projects",
+  "/projects/new",
+  "/projects/prj_hb_calf",
   "/artists",
   "/forms",
   "/invoices",

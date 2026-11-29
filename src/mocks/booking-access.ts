@@ -135,9 +135,14 @@ export function detail(id: string, offers: SlotOffer[] = []) {
     return result;
   }
   const branch = result.branch;
+  const linked = db.projects.find(
+    (item) => item.organizationId === result.booking.organizationId && item.sessions.some((session) => session.bookingId === result.booking.id),
+  );
   return {
     data: bookingDetailSchema.parse({
       ...present(result.booking),
+      projectId: linked?.id ?? "",
+      projectTitle: linked ? `${linked.style} · ${linked.placement}` : "",
       branchName: branch.name,
       timezone: branch.timezone,
       notes: result.booking.notes,

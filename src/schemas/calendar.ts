@@ -69,6 +69,8 @@ export const bookingDetailSchema = calendarBookingSchema.extend({
     .default([]),
   artists: z.array(optionSchema).default([]),
   history: z.array(bookingHistorySchema.extend({ actorName: z.string().min(1) })),
+  projectId: z.string().default(""),
+  projectTitle: z.string().default(""),
 });
 
 export const createBookingSchema = z.object({

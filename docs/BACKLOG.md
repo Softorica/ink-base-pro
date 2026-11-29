@@ -5,7 +5,6 @@ Deferred work that is outside the current frontend phase.
 | Item | Phase |
 |---|---|
 | Quote builder and price rules | Finance |
-| Booking detail project link | Projects |
 | Check-in and reminder | Kiosk, Notifications |
 | Testimonials. The docs do not define Reviews. | Needs a client decision |
 | Eligibility buffers and notice period | Final polish |
@@ -26,7 +25,7 @@ Deferred work that is outside the current frontend phase.
 - Archived clients stay in the organization and are hidden from the directory and the booking client list until the archived filter is on.
 - Artists with `studio.clients` see every client in the organization. The docs do not limit that list to the artist’s own bookings.
 - Similar-name detection is not implemented. The docs do not define how similar a name must be. An email already used in the organization is rejected.
-- Forms, Projects, and Finance on the client record stay empty until those stores exist.
+- Forms and Finance on the client record stay empty until those stores exist.
 - Export downloads the client JSON in the browser. It is not an expiring server file. Audit entries stay in the backend backlog.
 - Lead stages are New, Contacted, Consultation offered, Quoted, Booked, and Lost. The docs do not enumerate them.
 - An inquiry accepts at most 5 reference files, 10 MB each. The browser stores the file name and size only.
@@ -37,3 +36,8 @@ Deferred work that is outside the current frontend phase.
 - Unanswered-inquiry reminders are not implemented.
 - The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.
 - The public form loads services, artists, and hours with GET /public/studios/{slug}/inquiries.
+- Project statuses are Planning, In progress, Awaiting client approval, and Approved. The docs do not enumerate them.
+- The person who creates a project is the assigned artist.
+- A reference image is at most 10 MB. The browser keeps a preview for the current visit and stores the file name and size.
+- Client approval is simulated by staff while the client portal is not built. The stored approver is the project client.
+- Budget overrun and moving a session to another branch are not checked. Reschedule stays on the same branch, and the docs do not define an overrun limit.
