@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { BOOKING_STATUSES } from "@/lib/constants/booking";
 
-export const CLIENT_PAGE_SIZE = 3;
+export const CLIENT_PAGE_SIZE = 10;
 
 export const clientSegmentSchema = z.object({
   id: z.string().min(1),

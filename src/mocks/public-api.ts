@@ -1,5 +1,6 @@
 import { artistsFor, denied, failure } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
+import { handlePublicInquiry } from "@/mocks/inquiry-public";
 import { handlePublicBooking } from "@/mocks/public-booking";
 import { formatMinor } from "@/lib/money";
 import { can } from "@/lib/permissions";
@@ -70,6 +71,9 @@ function defaultSettings(organizationId: string): EmbedSettings {
 }
 
 export function routePublic(path: string, method: string, body: unknown): { data: unknown } | { error: ApiErrorBody } {
+  if (path.includes("/inquiries")) {
+    return handlePublicInquiry(path, method, body);
+  }
   if (/\/(availability|booking-holds|checkout|payments|bookings)(\/|$|\?)/.test(path)) {
     return handlePublicBooking(path, method, body);
   }

@@ -1,6 +1,7 @@
 import type { BookingStatus } from "@/lib/constants/booking";
 import { anchorDay, atLocalTime, historyDays, openDays } from "@/lib/studio-dates";
 import { branches } from "@/mocks/branches";
+import { extraHistoryIds } from "@/mocks/clients";
 import type { Booking } from "@/schemas/entities";
 import type { BranchHours } from "@/schemas/branch";
 
@@ -139,8 +140,38 @@ export function createBookings(now = new Date()): Booking[] {
     ...history("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineOther, now),
     ...place("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborAnchor, harborOther, now),
     ...history("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborOther, now),
+    ...pastVisits("bkg_nlp", "org_northline", "svc_flash", northline, "usr_maya", extraHistoryIds("org_northline"), now),
+    ...pastVisits("bkg_hbp", "org_harbor", "svc_custom", harbor, "usr_casey", extraHistoryIds("org_harbor"), now),
     ...guestConfirmation(harbor, now),
   ];
+}
+
+function pastVisits(
+  prefix: string,
+  organizationId: string,
+  serviceId: string,
+  branch: (typeof branches)[number],
+  artistId: string,
+  clientIds: string[],
+  now: Date,
+): Booking[] {
+  const days = historyDays(branch.hours, branch.timezone, now);
+  return clientIds.flatMap((clientId, index) => {
+    const day = days[index];
+    if (!day) {
+      return [];
+    }
+    return [
+      booking(prefix + "_" + String(index + 1), organizationId, serviceId, {
+        clientId,
+        artistId,
+        branchId: branch.id,
+        durationMinutes: 60,
+        status: "confirmed",
+        time: "16:00",
+      }, day, branch.timezone),
+    ];
+  });
 }
 
 function guestConfirmation(harbor: (typeof branches)[number], now: Date): Booking[] {

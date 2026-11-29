@@ -3,6 +3,7 @@ import { z } from "zod";
 import { bookings } from "@/mocks/bookings";
 import { branches } from "@/mocks/branches";
 import { clientSegments, clients } from "@/mocks/clients";
+import { inquiries } from "@/mocks/inquiries";
 import { memberships } from "@/mocks/memberships";
 import { organizations } from "@/mocks/organizations";
 import { plans } from "@/mocks/plans";
@@ -31,6 +32,7 @@ import {
 } from "@/schemas/entities";
 import { embedSettingsSchema } from "@/schemas/embed";
 import { clientSegmentSchema } from "@/schemas/clients";
+import { inquirySchema } from "@/schemas/inquiries";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
 import { studioProfileSchema } from "@/schemas/studio-profile";
@@ -50,6 +52,7 @@ export const db = {
   profiles: z.array(studioProfileSchema).parse(profiles),
   eligibility: [] as z.infer<typeof eligibilityCellSchema>[],
   embeds: [] as z.infer<typeof embedSettingsSchema>[],
+  inquiries: z.array(inquirySchema).parse(inquiries),
 };
 
 const seedRecords = {
@@ -65,6 +68,7 @@ const seedRecords = {
   profiles: structuredClone(db.profiles),
   eligibility: structuredClone(db.eligibility),
   embeds: structuredClone(db.embeds),
+  inquiries: structuredClone(db.inquiries),
 };
 
 const stored = readMockEnvelope();
@@ -81,6 +85,7 @@ if (stored) {
   applyRecords(studioProfileSchema, db.profiles, stored.profiles);
   applyRecords(eligibilityCellSchema, db.eligibility, stored.eligibility);
   applyRecords(embedSettingsSchema, db.embeds, stored.embeds);
+  applyRecords(inquirySchema, db.inquiries, stored.inquiries);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -98,6 +103,7 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     profiles: changedById(db.profiles, seedRecords.profiles),
     eligibility: changedById(db.eligibility, seedRecords.eligibility),
     embeds: changedById(db.embeds, seedRecords.embeds),
+    inquiries: changedById(db.inquiries, seedRecords.inquiries),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

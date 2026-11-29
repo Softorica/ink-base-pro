@@ -10,6 +10,7 @@ export const publicRoutes = [
   "/verify-email",
   "/two-factor",
   "/public/studios/harbor-and-co",
+  "/public/studios/harbor-and-co/inquire",
   "/public/studios/harbor-and-co/book",
   "/public/studios/harbor-and-co/book/bkg_pub_hold",
 ] as const;
@@ -25,6 +26,7 @@ export const appRoutes = [
   "/portfolio",
   "/embed",
   "/inquiries",
+  "/inquiries/inq_hb_willa",
   "/clients",
   "/clients/new",
   "/clients/cli_alex",

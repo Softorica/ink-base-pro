@@ -7,7 +7,6 @@ Deferred work that is outside the current frontend phase.
 | Quote builder and price rules | Finance |
 | Booking detail project link | Projects |
 | Check-in and reminder | Kiosk, Notifications |
-| Public page Inquire | Inquiries |
 | Testimonials. The docs do not define Reviews. | Needs a client decision |
 | Eligibility buffers and notice period | Final polish |
 | DST handling | Final polish |
@@ -21,7 +20,7 @@ Deferred work that is outside the current frontend phase.
 
 ## Assumptions
 
-- Client directory pages show 3 people at a time.
+- Client directory pages show 10 people at a time.
 - A segment is a saved search and tag filter for one organization.
 - Preferences are one text field. Photo permission and outreach stay off unless the matching consent checkbox is checked.
 - Archived clients stay in the organization and are hidden from the directory and the booking client list until the archived filter is on.
@@ -29,3 +28,12 @@ Deferred work that is outside the current frontend phase.
 - Similar-name detection is not implemented. The docs do not define how similar a name must be. An email already used in the organization is rejected.
 - Forms, Projects, and Finance on the client record stay empty until those stores exist.
 - Export downloads the client JSON in the browser. It is not an expiring server file. Audit entries stay in the backend backlog.
+- Lead stages are New, Contacted, Consultation offered, Quoted, Booked, and Lost. The docs do not enumerate them.
+- An inquiry accepts at most 5 reference files, 10 MB each. The browser stores the file name and size only.
+- Spam is a hidden Company field, or more than 3 inquiries from the same email in one hour.
+- Consent on an inquiry is permission to be contacted about that request. It does not turn on marketing outreach.
+- A second inquiry with the same email stays a separate lead. Convert to client reuses the matching email.
+- The quote on a lead is a proposal. The quote builder stays in the Finance phase.
+- Unanswered-inquiry reminders are not implemented.
+- The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.
+- The public form loads services, artists, and hours with GET /public/studios/{slug}/inquiries.

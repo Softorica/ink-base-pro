@@ -67,9 +67,14 @@ export function PublicStudio({
         {artists.length === 0 ? <p className={`text-sm ${muted}`}>{t("emptyArtists")}</p> : null}
         <ul>{artists.map((artist) => <li key={artist.id} className="text-sm">{artist.name}</li>)}</ul>
       </section>
-      <Link href={`/public/studios/${view.slug}/book`} className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
-        {t("book")}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/public/studios/${view.slug}/book`} className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
+          {t("book")}
+        </Link>
+        <Link href={`/public/studios/${view.slug}/inquire`} className="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium">
+          {t("inquire")}
+        </Link>
+      </div>
     </article>
   );
 }

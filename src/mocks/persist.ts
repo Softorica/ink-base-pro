@@ -44,6 +44,7 @@ const envelopeSchema = z.object({
   profiles: z.array(z.unknown()).default([]),
   eligibility: z.array(z.unknown()).default([]),
   embeds: z.array(z.unknown()).default([]),
+  inquiries: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });
