@@ -3,6 +3,7 @@ import { ROLE_IDS, type RoleId } from "@/lib/constants/roles";
 export const PERMISSIONS = [
   "studio.dashboard",
   "studio.calendar",
+  "studio.reception",
   "studio.inquiries",
   "studio.clients",
   "studio.projects",
@@ -48,6 +49,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
   owner: [
     "studio.dashboard",
     "studio.calendar",
+    "studio.reception",
     "studio.inquiries",
     "studio.clients",
     "studio.projects",
@@ -72,6 +74,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
   manager: [
     "studio.dashboard",
     "studio.calendar",
+    "studio.reception",
     "studio.inquiries",
     "studio.clients",
     "studio.projects",
@@ -92,6 +95,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
   receptionist: [
     "studio.dashboard",
     "studio.calendar",
+    "studio.reception",
     "studio.inquiries",
     "studio.clients",
     "studio.forms",

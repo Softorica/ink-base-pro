@@ -36,6 +36,7 @@ import { embedSettingsSchema } from "@/schemas/embed";
 import { clientSegmentSchema } from "@/schemas/clients";
 import { inquirySchema } from "@/schemas/inquiries";
 import { formTemplateSchema, issuedFormSchema } from "@/schemas/forms";
+import { sessionSchema } from "@/schemas/sessions";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -60,6 +61,7 @@ export const db = {
   projects: z.array(projectSchema).parse(projects),
   formTemplates: z.array(formTemplateSchema).parse(formTemplates),
   issuedForms: z.array(issuedFormSchema).parse(issuedForms),
+  sessions: [] as z.infer<typeof sessionSchema>[],
 };
 
 const seedRecords = {
@@ -79,6 +81,7 @@ const seedRecords = {
   projects: structuredClone(db.projects),
   formTemplates: structuredClone(db.formTemplates),
   issuedForms: structuredClone(db.issuedForms),
+  sessions: structuredClone(db.sessions),
 };
 
 const stored = readMockEnvelope();
@@ -99,6 +102,7 @@ if (stored) {
   applyRecords(projectSchema, db.projects, stored.projects);
   applyRecords(formTemplateSchema, db.formTemplates, stored.formTemplates);
   applyRecords(issuedFormSchema, db.issuedForms, stored.issuedForms);
+  applyRecords(sessionSchema, db.sessions, stored.sessions);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -120,6 +124,7 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     projects: changedById(db.projects, seedRecords.projects),
     formTemplates: changedById(db.formTemplates, seedRecords.formTemplates),
     issuedForms: changedById(db.issuedForms, seedRecords.issuedForms),
+    sessions: changedById(db.sessions, seedRecords.sessions),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

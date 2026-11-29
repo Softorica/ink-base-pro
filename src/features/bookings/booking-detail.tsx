@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { BookingActions } from "@/features/bookings/booking-actions";
+import { BookingCheckIn } from "@/features/bookings/booking-check-in";
 import { BookingFacts } from "@/features/bookings/booking-facts";
 import { OfferDialog } from "@/features/bookings/offer-dialog";
 import { fetchBooking } from "@/features/bookings/api";
@@ -22,6 +23,7 @@ export function BookingDetailScreen({ id }: { id: string }) {
   const refresh = () => {
     void client.invalidateQueries({ queryKey: ["booking", id] });
     void client.invalidateQueries({ queryKey: ["calendar"] });
+    void client.invalidateQueries({ queryKey: ["reception"] });
   };
   if (query.isLoading) {
     return <LoadingState />;
@@ -58,6 +60,7 @@ function Detail({
     <div className="mx-auto max-w-3xl space-y-4">
       <Link href={href} className="text-sm text-primary">{t("back")}</Link>
       <BookingFacts booking={booking} />
+      <BookingCheckIn booking={booking} onChanged={onChanged} />
       <BookingActions booking={booking} onChanged={onChanged} onOffers={setOffers} />
       <section>
         <h2 className="mb-2 text-base font-semibold">{t("history")}</h2>

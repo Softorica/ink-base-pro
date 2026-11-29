@@ -133,4 +133,6 @@ export const issuedForms: IssuedForm[] = [
   issue({ id: "frm_hb_h6", organizationId: "org_harbor", templateId: "tmpl_hb_health", versionNumber: 1, clientId: "cli_harper", token: "sign_hb_h6", signed: { signer: "Harper Quinn", days: 4 } }),
   issue({ id: "frm_hb_extra", organizationId: "org_harbor", templateId: "tmpl_hb_consent", versionNumber: 2, clientId: "cli_eden", token: "sign_hb_extra" }),
   issue({ id: "frm_hb_h8", organizationId: "org_harbor", templateId: "tmpl_hb_health", versionNumber: 1, clientId: "cli_kai", token: "sign_hb_h8", signed: { signer: "Kai Nguyen", days: 2 } }),
+  issue({ id: "frm_rx_ready", organizationId: "org_harbor", templateId: "tmpl_hb_consent", versionNumber: 2, clientId: "cli_noah", bookingId: "bkg_rx_ready", token: "sign_rx_ready", signed: { signer: "Noah Bennett", days: 0 } }),
+  issue({ id: "frm_rx_forms", organizationId: "org_harbor", templateId: "tmpl_hb_consent", versionNumber: 2, clientId: "cli_eden", bookingId: "bkg_rx_forms", token: "sign_rx_forms" }),
 ];

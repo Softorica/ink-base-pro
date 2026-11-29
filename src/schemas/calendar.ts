@@ -19,7 +19,7 @@ export const calendarBookingSchema = z.object({
   startsAt: utcDateTimeSchema,
   durationMinutes: z.number().int().positive(),
   status: z.enum(BOOKING_STATUSES),
-  station: z.string().min(1),
+  station: z.string().default(""),
   holdExpiresAt: utcDateTimeSchema.nullable().default(null),
 });
 
@@ -72,6 +72,7 @@ export const bookingDetailSchema = calendarBookingSchema.extend({
   projectId: z.string().default(""),
   projectTitle: z.string().default(""),
   consentStatus: z.enum(["", "pending", "signed", "outdated"]).default(""),
+  queueStatus: z.enum(["", "expected", "checked_in", "in_session", "completed", "no_show"]).default(""),
 });
 
 export const createBookingSchema = z.object({

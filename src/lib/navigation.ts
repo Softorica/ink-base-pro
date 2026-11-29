@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   CreditCard,
   FileText,
   Flag,
@@ -61,6 +62,7 @@ export const NAV: Record<Surface, readonly NavItem[]> = {
   studio: [
     item("/dashboard", "Dashboard", LayoutDashboard, "studio.dashboard", "STU-01", "studio"),
     item("/calendar", "Calendar", Calendar, "studio.calendar", "STU-02", "studio"),
+    item("/reception", "Reception", ClipboardList, "studio.reception", "STU-09", "studio"),
     item("/services", "Services", Tags, "studio.services", "CAT-01", "studio"),
     item("/profile", "Website", Globe, "studio.services", "WEB-01", "studio"),
     item("/portfolio", "Portfolio", Images, "studio.portfolio", "STU-11", "studio"),

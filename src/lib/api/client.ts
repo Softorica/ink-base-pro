@@ -2,6 +2,7 @@ import { handleAuth, warmMockAuth } from "@/mocks/auth/dispatch";
 import { handleClients } from "@/mocks/client-api";
 import { handleInquiries } from "@/mocks/inquiry-api";
 import { handleForms } from "@/mocks/form-api";
+import { handleReception, handleSessions } from "@/mocks/session-api";
 import { handleProjects } from "@/mocks/project-api";
 import { handleBookings } from "@/mocks/booking-api";
 import { handleDashboard } from "@/mocks/dashboard";
@@ -126,6 +127,10 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                   ? handleProjects(path, options?.method ?? "GET", options?.body)
                   : path.startsWith("/forms")
                     ? handleForms(path, options?.method ?? "GET", options?.body)
+                    : path.startsWith("/reception")
+                      ? handleReception(path, options?.method ?? "GET", options?.body)
+                      : path.startsWith("/sessions")
+                        ? handleSessions(path, options?.method ?? "GET", options?.body)
             : path.startsWith("/services")
               ? handleServices(path, options?.method ?? "GET", options?.body)
               : path.startsWith("/portfolio")

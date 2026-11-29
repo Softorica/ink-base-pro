@@ -1,4 +1,4 @@
-import { projectSchema, mockVersionHash, type Project } from "@/schemas/projects";
+import { projectSchema, mockVersionHash, type Project, type ProjectDraft } from "@/schemas/projects";
 
 function ago(days: number) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -16,7 +16,7 @@ function design(projectId: string, number: number, notes: string, shared: boolea
   };
 }
 
-function build(input: Omit<Project, "currency" | "approval"> & { approval?: Project["approval"] }): Project {
+function build(input: Omit<ProjectDraft, "currency" | "approval"> & { approval?: ProjectDraft["approval"] }): Project {
   return projectSchema.parse({ currency: "USD", approval: null, ...input });
 }
 
@@ -120,7 +120,11 @@ const harbor: Project[] = [
     status: "in_progress",
     milestones: [{ id: "prj_hb_calf_m1", label: "Outline", done: true }, { id: "prj_hb_calf_m2", label: "Color", done: false }],
     references: [{ id: "prj_hb_calf_r1", name: "calf-ref.jpg", size: 510000, shared: true }],
-    sessions: [{ id: "prj_hb_calf_s1", bookingId: "bkg_hb_1" }, { id: "prj_hb_calf_s2", bookingId: "bkg_hb_9" }],
+    sessions: [
+      { id: "prj_hb_calf_s1", bookingId: "bkg_hb_1" },
+      { id: "prj_hb_calf_s2", bookingId: "bkg_hb_9" },
+      { id: "prj_hb_calf_s3", bookingId: "bkg_rx_ready" },
+    ],
     designs: [design("prj_hb_calf", 1, "Calf scene", true), design("prj_hb_calf", 2, "Private color pass", false)],
     history: [{ at: ago(8), actorId: "usr_avery", reason: "Second session held for color." }],
   }),

@@ -9,3 +9,11 @@ export const STATUS_COLORS: Record<BookingStatus, { background: string; color: s
   cancelled: { background: "var(--status-cancelled-bg)", color: "var(--status-cancelled-fg)" },
   completed: { background: "var(--status-completed-bg)", color: "var(--status-completed-fg)" },
 };
+
+export const QUEUE_COLORS = {
+  expected: STATUS_COLORS.pending,
+  checked_in: STATUS_COLORS.confirmed,
+  in_session: STATUS_COLORS.hold,
+  completed: STATUS_COLORS.completed,
+  no_show: STATUS_COLORS.no_show,
+} as const;

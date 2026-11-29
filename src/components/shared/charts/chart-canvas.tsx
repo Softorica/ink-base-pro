@@ -110,7 +110,7 @@ export function ChartCanvas({
       </BarChart>
     );
   return (
-    <div role="img" aria-label={label} className="h-full">
+    <div role="img" aria-label={label} className="h-full w-full" style={{ minHeight: "12rem" }}>
       <div aria-hidden="true" className="h-full w-full">
         <ResponsiveContainer width="100%" height="100%">
           {chart}

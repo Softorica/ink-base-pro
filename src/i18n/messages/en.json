@@ -558,7 +558,9 @@
       "cancelled": "Cancelled",
       "rescheduled": "Rescheduled",
       "no_show": "No-show",
-      "held": "Held"
+      "held": "Held",
+      "checked_in": "Checked in",
+      "completed": "Completed"
     }
   },
   "catalog": {
@@ -910,7 +912,8 @@
     "addComment": "Add comment",
     "fileTooLarge": "Each file must be 10 MB or smaller.",
     "reassign": "Reassign artist",
-    "saveArtist": "Save artist"
+    "saveArtist": "Save artist",
+    "sessionDone": "Done"
   },
   "consent": {
     "title": "Forms",
@@ -958,5 +961,49 @@
       "choice": "Multiple choice",
       "signature": "Signature"
     }
+  },
+  "reception": {
+    "title": "Reception",
+    "summary": "Arrivals for this branch today.",
+    "empty": "No arrivals today",
+    "emptyBody": "Checked-in guests and walk-ins show up here.",
+    "checkIn": "Check in",
+    "assign": "Assign station",
+    "station": "Station",
+    "stations": "Stations",
+    "unassigned": "No station",
+    "walkIn": "Walk-in",
+    "clientName": "Client name",
+    "email": "Email",
+    "phone": "Phone",
+    "createClient": "Create client",
+    "booked": "Walk-in booked for {name}.",
+    "openBooking": "Open booking",
+    "openSession": "Open session",
+    "consentPending": "Consent pending",
+    "consentOutdated": "Consent outdated, re-sign required.",
+    "expected": "Expected",
+    "checked_in": "Checked-in",
+    "in_session": "In session",
+    "completed": "Completed",
+    "no_show": "No-show"
+  },
+  "sessions": {
+    "title": "Session",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "finish": "Finish",
+    "notes": "Notes",
+    "materials": "Materials used",
+    "addMaterial": "Add material",
+    "save": "Save notes",
+    "timer": "Timer",
+    "artist": "Artist",
+    "consent": "Consent version {number}",
+    "started": "Started",
+    "paused": "Paused",
+    "finished": "Finished",
+    "openBooking": "Open booking"
   }
 }

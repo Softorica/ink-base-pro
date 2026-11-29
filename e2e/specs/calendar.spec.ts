@@ -119,6 +119,7 @@ test("STU-02: filters persist after leaving the calendar", async ({ page }) => {
   await expect(page).toHaveURL(/status=cancelled/);
   await expect(page).toHaveURL(/view=agenda/);
   await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goBack();
   await expect(page.getByLabel("Status")).toHaveValue("cancelled");
   await expect(page.getByRole("button", { name: "Agenda", exact: true })).toHaveAttribute("aria-pressed", "true");

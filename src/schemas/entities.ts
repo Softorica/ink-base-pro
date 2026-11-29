@@ -109,7 +109,7 @@ export const clientSchema = z.object({
 export const bookingHistorySchema = z.object({
   at: utcDateTimeSchema,
   actorId: z.string().min(1),
-  action: z.enum(["created", "confirmed", "cancelled", "rescheduled", "no_show", "held"]),
+  action: z.enum(["created", "confirmed", "cancelled", "rescheduled", "no_show", "held", "checked_in", "completed"]),
   reason: z.string(),
 });
 

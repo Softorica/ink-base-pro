@@ -2,6 +2,7 @@ import type { BookingStatus } from "@/lib/constants/booking";
 import { anchorDay, atLocalTime, historyDays, openDays } from "@/lib/studio-dates";
 import { branches } from "@/mocks/branches";
 import { extraHistoryIds } from "@/mocks/clients";
+import { receptionArrivals } from "@/mocks/reception-arrivals";
 import type { Booking } from "@/schemas/entities";
 import type { BranchHours } from "@/schemas/branch";
 
@@ -143,6 +144,7 @@ export function createBookings(now = new Date()): Booking[] {
     ...pastVisits("bkg_nlp", "org_northline", "svc_flash", northline, "usr_maya", extraHistoryIds("org_northline"), now),
     ...pastVisits("bkg_hbp", "org_harbor", "svc_custom", harbor, "usr_casey", extraHistoryIds("org_harbor"), now),
     ...guestConfirmation(harbor, now),
+    ...receptionArrivals(now),
   ];
 }
 

@@ -119,7 +119,7 @@ function linkSession(project: Project, body: unknown, actorId: string) {
   if (project.sessions.some((item) => item.bookingId === booking.id)) {
     return { data: present(project) };
   }
-  project.sessions.push({ id: `ses_${crypto.randomUUID().slice(0, 8)}`, bookingId: booking.id });
+  project.sessions.push({ id: `ses_${crypto.randomUUID().slice(0, 8)}`, bookingId: booking.id, done: false });
   project.history.push({ at: stamp(), actorId, reason: "Session added." });
   saveMockRecords();
   return { data: present(project) };

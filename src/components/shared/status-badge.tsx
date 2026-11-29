@@ -1,5 +1,5 @@
 import type { BookingStatus } from "@/lib/constants/booking";
-import { STATUS_COLORS } from "@/lib/constants/status-colors";
+import { QUEUE_COLORS, STATUS_COLORS } from "@/lib/constants/status-colors";
 import type { PaymentStatus } from "@/lib/constants/payment";
 
 const PAYMENT_TONE: Record<PaymentStatus, string> = {
@@ -14,6 +14,10 @@ const PAYMENT_TONE: Record<PaymentStatus, string> = {
 
 export function StatusBadge({ status, label }: { status: BookingStatus; label: string }) {
   return <BadgeTone style={STATUS_COLORS[status]} label={label} />;
+}
+
+export function QueueBadge({ status, label }: { status: keyof typeof QUEUE_COLORS; label: string }) {
+  return <BadgeTone style={QUEUE_COLORS[status]} label={label} />;
 }
 
 export function PaymentBadge({ status, label }: { status: PaymentStatus; label: string }) {

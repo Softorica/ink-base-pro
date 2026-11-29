@@ -75,6 +75,7 @@ function Workspace({ project, sharedNotes }: { project: ProjectDetail; sharedNot
             <li key={session.id}>
               <Link href={`/calendar/${session.bookingId}`} className="text-sm text-primary">{t("openSession")}</Link>
               <span className="text-sm text-muted-foreground">{session.startsAt ? ` · ${session.startsAt.slice(0, 16).replace("T", " ")} · ${session.status}` : ""}</span>
+              {session.done ? <span className="text-sm"> {t("sessionDone")}</span> : null}
             </li>
           ))}
         </ul>

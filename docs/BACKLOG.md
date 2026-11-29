@@ -5,7 +5,7 @@ Deferred work that is outside the current frontend phase.
 | Item | Phase |
 |---|---|
 | Quote builder and price rules | Finance |
-| Check-in and reminder | Kiosk, Notifications |
+| Missed check-in reminders | Notifications |
 | Testimonials. The docs do not define Reviews. | Needs a client decision |
 | Eligibility buffers and notice period | Final polish |
 | DST handling | Final polish |
@@ -47,3 +47,7 @@ Deferred work that is outside the current frontend phase.
 - An issued form is Outdated when a newer template version is published. The booking then shows Consent outdated, re-sign required.
 - Artist has no Forms permission in navigation, so those screens stay closed. Receptionist can issue and capture. Owner and Manager publish templates.
 - Consent revoked and form-expiry timers are not built. A signed copy is printed in the browser by authorized staff.
+- Reception queue statuses are Expected, Checked-in, In session, Completed, and No-show. `studio.reception` is Owner, Manager, and Receptionist because the docs do not name that permission.
+- Starting a session without a station shows No assigned workstation. Missing or outdated consent blocks start. Materials are free text until inventory lots exist.
+- Walk-in cash collection stays in the Finance phase. Missed-check-in reminders stay in Notifications.
+- Offline kiosk, session-overlap blocking, and kiosk privacy are not automated.

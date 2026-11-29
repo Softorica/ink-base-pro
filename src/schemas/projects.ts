@@ -33,6 +33,7 @@ const referenceSchema = z.object({
 const sessionSchema = z.object({
   id: z.string().min(1),
   bookingId: z.string().min(1),
+  done: z.boolean().default(false),
 });
 
 const milestoneSchema = z.object({
@@ -74,6 +75,7 @@ export const projectSchema = z.object({
 });
 
 export type Project = z.infer<typeof projectSchema>;
+export type ProjectDraft = z.input<typeof projectSchema>;
 export type ProjectDesign = z.infer<typeof designSchema>;
 
 export function mockVersionHash(projectId: string, number: number, notes: string) {

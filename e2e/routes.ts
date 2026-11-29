@@ -39,6 +39,8 @@ export const appRoutes = [
   "/forms/new",
   "/forms/tmpl_hb_consent",
   "/forms/issued/frm_hb_signed",
+  "/reception",
+  "/sessions/bkg_rx_ready",
   "/invoices",
   "/payments",
   "/inventory",

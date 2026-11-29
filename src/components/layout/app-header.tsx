@@ -119,7 +119,7 @@ function Switcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-24 shrink px-2 sm:max-w-44 sm:px-3">
+        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-24 shrink px-2 sm:max-w-44 sm:px-3" aria-label={`${label} ${value}`}>
           <span className="sr-only">{label}</span>
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden="true" />
