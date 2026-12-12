@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ClientForm } from "@/features/clients/client-form";
 import { ClientForms } from "@/features/forms/client-forms";
 import { ClientProjects } from "@/features/projects/client-projects";
+import { ClientInvoices } from "@/features/invoices/client-invoices";
 import { useArchiveClient, useClient, useExportClient, useSaveClient } from "@/features/clients/use-clients";
 import { ApiError } from "@/lib/api/client";
 import type { ClientInput, ClientProfile } from "@/schemas/clients";
@@ -95,7 +96,7 @@ function ClientRecord({ client }: { client: ClientProfile }) {
       {tab === "timeline" ? <Timeline client={client} /> : null}
       {tab === "forms" ? <ClientForms clientId={client.id} /> : null}
       {tab === "projects" ? <ClientProjects clientId={client.id} /> : null}
-      {tab === "finance" ? <EmptyState title={t("finance")} description={t("financeEmpty")} /> : null}
+      {tab === "finance" ? <ClientInvoices clientId={client.id} /> : null}
     </div>
   );
 }

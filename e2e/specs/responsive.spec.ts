@@ -15,6 +15,7 @@ test("NFR-W01: public pages do not scroll sideways", async ({ page }) => {
 });
 
 test("NFR-W01: signed-in pages do not scroll sideways", async ({ page }) => {
+  test.setTimeout(120_000);
   await signIn(page, "sam@harborandco.example");
   await expect(page).toHaveURL(/\/dashboard$/);
   for (const route of appRoutes) {

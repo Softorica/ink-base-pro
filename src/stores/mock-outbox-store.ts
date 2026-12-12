@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 export type MockMailKind = "verify" | "reset";
-export type MockEmailKind = MockMailKind | "form";
+export type MockEmailKind = MockMailKind | "form" | "invoice";
 export type MockMailState = "valid" | "expired" | "used";
 
 export type MockEmail = {

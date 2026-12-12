@@ -6,6 +6,7 @@ import { clientSegments, clients } from "@/mocks/clients";
 import { formTemplates, issuedForms } from "@/mocks/forms";
 import { quotes } from "@/mocks/quotes";
 import { taxProfiles } from "@/mocks/tax";
+import { invoices, payments } from "@/mocks/invoices";
 import { inquiries } from "@/mocks/inquiries";
 import { projects } from "@/mocks/projects";
 import { memberships } from "@/mocks/memberships";
@@ -41,6 +42,7 @@ import { formTemplateSchema, issuedFormSchema } from "@/schemas/forms";
 import { sessionSchema } from "@/schemas/sessions";
 import { taxProfileSchema } from "@/schemas/tax";
 import { quoteSchema } from "@/schemas/quotes";
+import { invoiceSchema, paymentSchema } from "@/schemas/invoices";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -68,6 +70,8 @@ export const db = {
   sessions: [] as z.infer<typeof sessionSchema>[],
   taxProfiles: z.array(taxProfileSchema).parse(taxProfiles),
   quotes: z.array(quoteSchema).parse(quotes),
+  invoices: z.array(invoiceSchema).parse(invoices),
+  payments: z.array(paymentSchema).parse(payments),
 };
 
 const seedRecords = {
@@ -90,6 +94,8 @@ const seedRecords = {
   sessions: structuredClone(db.sessions),
   taxProfiles: structuredClone(db.taxProfiles),
   quotes: structuredClone(db.quotes),
+  invoices: structuredClone(db.invoices),
+  payments: structuredClone(db.payments),
 };
 
 const stored = readMockEnvelope();
@@ -113,6 +119,8 @@ if (stored) {
   applyRecords(sessionSchema, db.sessions, stored.sessions);
   applyRecords(taxProfileSchema, db.taxProfiles, stored.taxProfiles);
   applyRecords(quoteSchema, db.quotes, stored.quotes);
+  applyRecords(invoiceSchema, db.invoices, stored.invoices);
+  applyRecords(paymentSchema, db.payments, stored.payments);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -137,6 +145,8 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     sessions: changedById(db.sessions, seedRecords.sessions),
     taxProfiles: changedById(db.taxProfiles, seedRecords.taxProfiles),
     quotes: changedById(db.quotes, seedRecords.quotes),
+    invoices: changedById(db.invoices, seedRecords.invoices),
+    payments: changedById(db.payments, seedRecords.payments),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

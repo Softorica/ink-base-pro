@@ -24,7 +24,7 @@ Deferred work that is outside the current frontend phase.
 - Archived clients stay in the organization and are hidden from the directory and the booking client list until the archived filter is on.
 - Artists with `studio.clients` see every client in the organization. The docs do not limit that list to the artist’s own bookings.
 - Similar-name detection is not implemented. The docs do not define how similar a name must be. An email already used in the organization is rejected.
-- Finance on the client record stays empty until that store exists.
+- The client Finance tab lists that client's invoices. Payments stay in the next finance step.
 - Export downloads the client JSON in the browser. It is not an expiring server file. Audit entries stay in the backend backlog.
 - Lead stages are New, Contacted, Consultation offered, Quoted, Booked, and Lost. The docs do not enumerate them.
 - An inquiry accepts at most 5 reference files, 10 MB each. The browser stores the file name and size only.
@@ -35,7 +35,11 @@ Deferred work that is outside the current frontend phase.
 - 8.00% is the documented example rate. It is not a claim of the legal Texas or Washington rate.
 - An exemption does not conflict with a sales-tax rate on the same jurisdiction. Overlap is checked when a version is published. Drafts may overlap. Archive stops a published rate. Profiles are organization-wide.
 - Session-based pricing is a price-rule kind. It does not replace estimate, free, or quote-only catalog modes.
-- Convert to invoice is later finance work. Later Finance navigation items are added when those screens exist.
+- Later Finance navigation items are added when those screens exist.
+- Invoice preview is an HTML print view. A PDF file is later work. Credit notes stay in a later step.
+- Tax is rounded once for each tax profile on the combined taxable base. The difference from rounding each line is shown as Rounding.
+- A verified booking deposit credits USD 80.00 because a booking stores the deposit status and not the amount. Pending payments do not reduce the amount due.
+- Invoice numbers are sequential per studio, INV-1001 and up. Draft and void stay as stored. Issued, partially paid, paid, and overdue follow the due date and verified payments.
 - Unanswered-inquiry reminders are not implemented.
 - The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.
 - The public form loads services, artists, and hours with GET /public/studios/{slug}/inquiries.

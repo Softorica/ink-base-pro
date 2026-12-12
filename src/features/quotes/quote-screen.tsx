@@ -8,6 +8,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { useQuote, useQuotePrefill } from "@/features/quotes/use-quotes";
 import { ApiError } from "@/lib/api/client";
+import { Button } from "@/components/ui/button";
 import { formatMinor } from "@/lib/money";
 import { formatMoneyInput } from "@/lib/money-input";
 import type { QuoteView } from "@/schemas/quotes";
@@ -52,6 +53,9 @@ function QuoteBody({ quote }: { quote: QuoteView }) {
         <Item label={t("tax")} value={formatMinor(quote.taxMinor, quote.currency)} />
         <Item label={t("total")} value={formatMinor(quote.total, quote.currency)} />
       </dl>
+      {quote.status === "accepted" && quote.id !== "new" ? (
+        <Button asChild><Link href={`/invoices/new?quote=${quote.id}`}>{t("convert")}</Link></Button>
+      ) : null}
     </div>
   );
 }
