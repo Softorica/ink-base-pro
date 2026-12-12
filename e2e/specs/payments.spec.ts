@@ -33,8 +33,10 @@ test("Collect payment (FIN-03 / FRD STU-06): cash gives an immediate receipt", a
   await expect(receipt.getByText("Verified/Paid", { exact: true })).toBeVisible();
 });
 
-test("Collect payment (FIN-03 / FRD STU-06): bank transfer stays Pending and only Finance can verify", async ({ page }) => {
+test("Collect payment (FIN-03 / FRD STU-06): bank transfer stays Pending under Harbor dual control until a different Finance user verifies", async ({ page }) => {
   await asSam(page);
+  await page.goto("/payments");
+  await expect(page.getByText("Dual control is on. A different authorized user must verify a bank transfer.")).toBeVisible();
   await page.goto(harborInvoice);
   await page.getByLabel("Tender").selectOption("bank");
   await page.getByLabel("Amount").fill("25.00");
@@ -57,6 +59,25 @@ test("Collect payment (FIN-03 / FRD STU-06): bank transfer stays Pending and onl
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByText("Verified/Paid")).toBeVisible();
   await expect(page.getByText("Quinn", { exact: true })).toBeVisible();
+});
+
+test("Collect payment (FIN-03 / FRD STU-06): Northline can self-verify a bank transfer when dual control is off", async ({ page }) => {
+  await signIn(page, "maya@northline.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/payments");
+  await expect(page.getByText("Dual control is off. An authorized user may verify their own bank transfer.")).toBeVisible();
+  await page.goto("/payments/new?invoice=inv_nl_8");
+  await page.getByLabel("Tender").selectOption("bank");
+  await page.getByLabel("Amount").fill("20.00");
+  await page.getByLabel("Bank").fill("Northline Bank");
+  await page.getByLabel("Reference").fill("WIRE-NL-20");
+  await page.getByLabel("Date").fill("2026-12-10");
+  await page.getByLabel("Evidence").fill("wire-nl-20.pdf");
+  await page.getByRole("button", { name: "Mark bank transfer pending" }).click();
+  await expect(page.getByText("Pending", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByText("Verified/Paid", { exact: true })).toBeVisible();
+  await expect(page.locator("dd").filter({ hasText: "Maya" })).toHaveCount(2);
 });
 
 test("Collect payment (FIN-03 / FRD STU-06): duplicate bank reference is rejected", async ({ page }) => {

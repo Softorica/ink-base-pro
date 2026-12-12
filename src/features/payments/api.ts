@@ -13,8 +13,9 @@ export type CollectInput = {
 };
 
 export function fetchPayments() {
-  return apiRequest<{ payments: PaymentView[] }>("/payments").then((result) => ({
+  return apiRequest<{ payments: PaymentView[]; dualControl: boolean }>("/payments").then((result) => ({
     payments: result.data.payments.map((item) => paymentViewSchema.parse(item)),
+    dualControl: result.data.dualControl,
   }));
 }
 

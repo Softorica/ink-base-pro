@@ -8,6 +8,7 @@ import { quotes } from "@/mocks/quotes";
 import { taxProfiles } from "@/mocks/tax";
 import { invoices } from "@/mocks/invoices";
 import { payments, seedLedger } from "@/mocks/payments";
+import { creditNotes, disputes, providerEvents, refunds, statementLines } from "@/mocks/reconciliation";
 import { inquiries } from "@/mocks/inquiries";
 import { projects } from "@/mocks/projects";
 import { memberships } from "@/mocks/memberships";
@@ -45,6 +46,7 @@ import { taxProfileSchema } from "@/schemas/tax";
 import { quoteSchema } from "@/schemas/quotes";
 import { invoiceSchema } from "@/schemas/invoices";
 import { ledgerEntrySchema, paymentSchema } from "@/schemas/payments";
+import { creditNoteSchema, disputeSchema, providerEventSchema, refundSchema, statementLineSchema } from "@/schemas/reconciliation";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -75,6 +77,11 @@ export const db = {
   invoices: z.array(invoiceSchema).parse(invoices),
   payments: z.array(paymentSchema).parse(payments),
   ledger: z.array(ledgerEntrySchema).parse(seedLedger(z.array(paymentSchema).parse(payments))),
+  creditNotes: z.array(creditNoteSchema).parse(creditNotes),
+  refunds: z.array(refundSchema).parse(refunds),
+  statementLines: z.array(statementLineSchema).parse(statementLines),
+  disputes: z.array(disputeSchema).parse(disputes),
+  providerEvents: z.array(providerEventSchema).parse(providerEvents),
 };
 
 const seedRecords = {
@@ -100,6 +107,11 @@ const seedRecords = {
   invoices: structuredClone(db.invoices),
   payments: structuredClone(db.payments),
   ledger: structuredClone(db.ledger),
+  creditNotes: structuredClone(db.creditNotes),
+  refunds: structuredClone(db.refunds),
+  statementLines: structuredClone(db.statementLines),
+  disputes: structuredClone(db.disputes),
+  providerEvents: structuredClone(db.providerEvents),
 };
 
 const stored = readMockEnvelope();
@@ -126,6 +138,11 @@ if (stored) {
   applyRecords(invoiceSchema, db.invoices, stored.invoices);
   applyRecords(paymentSchema, db.payments, stored.payments);
   applyRecords(ledgerEntrySchema, db.ledger, stored.ledger);
+  applyRecords(creditNoteSchema, db.creditNotes, stored.creditNotes);
+  applyRecords(refundSchema, db.refunds, stored.refunds);
+  applyRecords(statementLineSchema, db.statementLines, stored.statementLines);
+  applyRecords(disputeSchema, db.disputes, stored.disputes);
+  applyRecords(providerEventSchema, db.providerEvents, stored.providerEvents);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -153,6 +170,11 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     invoices: changedById(db.invoices, seedRecords.invoices),
     payments: changedById(db.payments, seedRecords.payments),
     ledger: changedById(db.ledger, seedRecords.ledger),
+    creditNotes: changedById(db.creditNotes, seedRecords.creditNotes),
+    refunds: changedById(db.refunds, seedRecords.refunds),
+    statementLines: changedById(db.statementLines, seedRecords.statementLines),
+    disputes: changedById(db.disputes, seedRecords.disputes),
+    providerEvents: changedById(db.providerEvents, seedRecords.providerEvents),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

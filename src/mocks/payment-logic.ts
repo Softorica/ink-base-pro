@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions";
+import { dualControlEnabled } from "@/mocks/bank-policy";
 import { parseMoneyInput } from "@/lib/money-input";
 import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
@@ -110,7 +111,12 @@ export function listPayments() {
     return access;
   }
   const rows = db.payments.filter((item) => item.organizationId === access.organizationId);
-  return { data: { payments: rows.map((item) => presentPayment(item, access.role, access.userId)) } };
+  return {
+    data: {
+      payments: rows.map((item) => presentPayment(item, access.role, access.userId)),
+      dualControl: dualControlEnabled(access.organizationId),
+    },
+  };
 }
 
 export function readPayment(id: string) {

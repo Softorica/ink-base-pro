@@ -20,6 +20,7 @@ export const organizationSchema = z.object({
   displayName: z.string().min(1),
   status: z.string().min(1),
   connectStatus: z.enum(["enabled", "not_connected"]).default("not_connected"),
+  dualControlBankVerification: z.boolean().default(false),
 });
 
 export const branchSchema = z.object({

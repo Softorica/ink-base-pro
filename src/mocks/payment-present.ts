@@ -1,5 +1,5 @@
-import { can } from "@/lib/permissions";
 import type { RoleId } from "@/lib/constants/roles";
+import { bankReview } from "@/mocks/bank-policy";
 import { formatMinor } from "@/lib/money";
 import { personName } from "@/mocks/booking-access";
 import { db } from "@/mocks/db";
@@ -29,6 +29,7 @@ export function presentPayment(payment: Payment, role: RoleId, userId: string): 
   const booking = db.bookings.find((item) => item.id === payment.bookingId);
   const clientId = invoice?.clientId ?? booking?.clientId ?? "";
   const organization = db.organizations.find((item) => item.id === payment.organizationId);
+  const review = bankReview(role, userId, payment.organizationId, payment.submittedBy);
   return paymentViewSchema.parse({
     ...payment,
     clientName: db.clients.find((item) => item.id === clientId)?.displayName ?? "",
@@ -38,7 +39,8 @@ export function presentPayment(payment: Payment, role: RoleId, userId: string): 
     changeMinor: Math.max(0, payment.cashReceivedMinor - payment.amountMinor),
     submitterName: payment.submittedBy ? personName(payment.submittedBy) : "",
     verifierName: payment.verifiedBy ? personName(payment.verifiedBy) : "",
-    canVerify: can(role, "studio.bank.verify") && payment.submittedBy !== userId && payment.status === "pending" && payment.tender === "bank",
+    canVerify: review.ok && payment.status === "pending" && payment.tender === "bank",
+    reviewMessage: review.message,
     connectEnabled: organization?.connectStatus === "enabled",
   });
 }

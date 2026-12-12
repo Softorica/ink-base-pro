@@ -54,6 +54,11 @@ const envelopeSchema = z.object({
   invoices: z.array(z.unknown()).default([]),
   payments: z.array(z.unknown()).default([]),
   ledger: z.array(z.unknown()).default([]),
+  creditNotes: z.array(z.unknown()).default([]),
+  refunds: z.array(z.unknown()).default([]),
+  statementLines: z.array(z.unknown()).default([]),
+  disputes: z.array(z.unknown()).default([]),
+  providerEvents: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

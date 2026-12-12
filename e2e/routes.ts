@@ -55,6 +55,7 @@ export const appRoutes = [
   "/payments/pay_inv_hb_4",
   "/payments/pay_inv_hb_4/receipt",
   "/connect",
+  "/reconciliation",
   "/inventory",
   "/reports",
   "/marketing",

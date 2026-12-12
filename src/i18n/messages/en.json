@@ -1141,6 +1141,36 @@
     "verified": "Verified/Paid",
     "failed": "Failed",
     "refunded": "Refunded",
-    "partially_refunded": "Partially refunded"
+    "partially_refunded": "Partially refunded",
+    "dualOn": "Dual control is on. A different authorized user must verify a bank transfer.",
+    "dualOff": "Dual control is off. An authorized user may verify their own bank transfer."
+  },
+  "reconciliation": {
+    "title": "Refunds and reconciliation",
+    "summary": "Refund a payment, issue a credit note, and match the bank statement.",
+    "refund": "Refund",
+    "invoice": "Invoice",
+    "amount": "Amount",
+    "reason": "Reason",
+    "issue": "Issue credit note",
+    "locked": "An issued credit note cannot be changed.",
+    "match": "Match",
+    "verified": "Verified/Paid",
+    "duplicate": "Duplicate reference",
+    "unmatched": "No matching bank entry",
+    "ledger": "Ledger",
+    "events": "Provider events",
+    "disputes": "Disputes",
+    "statements": "Bank statement",
+    "credit": "Credit note",
+    "result": "Refund result",
+    "taxReversed": "Tax reversed",
+    "cash": "Cash",
+    "card": "Card",
+    "bank": "Bank transfer",
+    "partial": "Partially refunded",
+    "refunded": "Refunded",
+    "chargedBack": "Charged-back portion",
+    "replay": "Replay event"
   }
 }

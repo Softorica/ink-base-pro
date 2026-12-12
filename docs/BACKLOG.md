@@ -36,11 +36,13 @@ Deferred work that is outside the current frontend phase.
 - An exemption does not conflict with a sales-tax rate on the same jurisdiction. Overlap is checked when a version is published. Drafts may overlap. Archive stops a published rate. Profiles are organization-wide.
 - Session-based pricing is a price-rule kind. It does not replace estimate, free, or quote-only catalog modes.
 - Later Finance navigation items are added when those screens exist.
-- Invoice preview is an HTML print view. A PDF file is later work. Credit notes stay in a later step.
+- Invoice preview is an HTML print view. A PDF file is later work. An issued invoice is corrected only by an issued credit note.
 - Tax is rounded once for each tax profile on the combined taxable base. The difference from rounding each line is shown as Rounding.
 - A verified booking deposit credits the snapshotted depositAmountCents. Pending, initiated, and failed payments do not reduce the amount due. Only Verified/Paid does.
 - Overpayment is rejected. This phase does not store a customer credit.
-- Posted ledger lines are append-only. A refund in a later phase adds a reversing line. Card checkout is confirmed only by the mock verified-payment event. Stripe Connect setup is a later screen. Harbor is enabled and Northline is not connected.
+- Posted ledger lines are append-only. A refund appends a reversing line and splits the amount across the original tenders in proportion to what each tender still has left. The tax portion of that refund is the same proportion of the invoice tax.
+- Dual control for bank verification is the organization flag dualControlBankVerification. Harbor and Co. is on. Northline Ink is off, and it has no Finance user, so the owner may verify their own transfer. The Settings screen will edit the flag later.
+- A missing reconciliation role is denied. A provider event that arrives again is stale. Card checkout is confirmed only by the mock verified-payment event. Stripe Connect setup is a later screen. Harbor is enabled and Northline is not connected.
 - Invoice numbers are sequential per studio, INV-1001 and up. Draft and void stay as stored. Issued, partially paid, paid, and overdue follow the due date and verified payments.
 - Unanswered-inquiry reminders are not implemented.
 - The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.

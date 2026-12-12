@@ -21,6 +21,7 @@ export const paymentSchema = z.object({
   submittedBy: z.string().default(""),
   verifiedBy: z.string().default(""),
   review: z.enum(PAYMENT_REVIEWS).default("none"),
+  refundedMinor: z.number().int().nonnegative().default(0),
   createdOn: z.string().default(""),
 });
 
@@ -44,6 +45,7 @@ export const paymentViewSchema = paymentSchema.extend({
   submitterName: z.string(),
   verifierName: z.string(),
   canVerify: z.boolean(),
+  reviewMessage: z.string().default(""),
   connectEnabled: z.boolean(),
 });
 

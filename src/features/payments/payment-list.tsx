@@ -47,6 +47,7 @@ export function PaymentList() {
         <div>
           <h1 className="text-xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("summary")}</p>
+          <p className="text-sm">{query.data.dualControl ? t("dualOn") : t("dualOff")}</p>
         </div>
         <Button asChild><Link href="/payments/new">{t("collect")}</Link></Button>
       </header>

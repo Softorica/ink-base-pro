@@ -8,6 +8,7 @@ export const organizations = [
     displayName: "Northline Ink",
     status: "active",
     connectStatus: "not_connected",
+    dualControlBankVerification: false,
   },
   {
     id: "org_harbor",
@@ -16,5 +17,6 @@ export const organizations = [
     displayName: "Harbor & Co.",
     status: "active",
     connectStatus: "enabled",
+    dualControlBankVerification: true,
   },
 ] as const satisfies readonly Organization[];

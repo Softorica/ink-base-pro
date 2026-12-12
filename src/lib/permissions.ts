@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   "studio.branches.manage",
   "studio.cash.record",
   "studio.bank.verify",
+  "studio.reconciliation",
   "studio.stripe.connect",
   "studio.consent.edit",
   "studio.clients.export",
@@ -71,6 +72,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.stripe.connect",
     "studio.consent.edit",
     "studio.clients.export",
+    "studio.reconciliation",
     "kiosk.use",
   ],
   manager: [
@@ -123,6 +125,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.taxes.configure",
     "studio.cash.record",
     "studio.bank.verify",
+    "studio.reconciliation",
   ],
   client: [
     "client.appointments",

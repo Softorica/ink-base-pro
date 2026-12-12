@@ -22,6 +22,7 @@ const EXTRAS = [
 
 function extras(organizationId: string, prefix: string): Payment[] {
   const invoiceId = `inv_${prefix}_5`;
+  const settledId = `inv_${prefix}_4`;
   const owner = invoices.some((item) => item.id === invoiceId && item.organizationId === organizationId);
   if (!owner) {
     return [];
@@ -29,7 +30,7 @@ function extras(organizationId: string, prefix: string): Payment[] {
   return EXTRAS.map((item, index) => paymentSchema.parse({
     id: `pay_${prefix}_x${index + 1}`,
     organizationId,
-    invoiceId,
+    invoiceId: item.status === "refunded" || item.status === "partially_refunded" ? settledId : invoiceId,
     amountMinor: item.amountMinor,
     status: item.status,
     tender: item.tender,
@@ -39,6 +40,7 @@ function extras(organizationId: string, prefix: string): Payment[] {
     transferDate: item.tender === "bank" ? day(-index) : "",
     evidence: item.tender === "bank" ? "transfer.pdf" : "",
     submittedBy: organizationId === "org_harbor" ? "usr_sam" : "usr_maya",
+    refundedMinor: item.status === "refunded" ? item.amountMinor : item.status === "partially_refunded" ? Math.round(item.amountMinor / 2) : 0,
     createdOn: day(-index),
   }));
 }
