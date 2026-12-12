@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { fetchSession, postSession, saveSessionNotes } from "@/features/sessions/api";
+import { consumeSessionLot, fetchSession, postSession, saveSessionNotes } from "@/features/sessions/api";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -26,6 +26,14 @@ export function useSessionAction(id: string) {
       void client.invalidateQueries({ queryKey: ["project"] });
       void client.invalidateQueries({ queryKey: ["reception"] });
     },
+  });
+}
+
+export function useConsumeLot(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { lotId: string; units: string }) => consumeSessionLot(id, input.lotId, input.units),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["session", id] }),
   });
 }
 

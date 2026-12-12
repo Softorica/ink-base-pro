@@ -1,4 +1,4 @@
-import { checkoutCard, listPayments, readCollect, readPayment, recordBank, recordCash } from "@/mocks/payment-logic";
+import { checkoutCard, listPayments, readCollect, readPayment, recordBank, recordCash, recordGift } from "@/mocks/payment-logic";
 import { applyProviderEvent, rejectBank, verifyBank } from "@/mocks/payment-review";
 
 type Body = {
@@ -35,6 +35,9 @@ export function handlePayments(path: string, method: string, body: unknown) {
   }
   if (method === "POST" && id === "checkout") {
     return checkoutCard(payload);
+  }
+  if (method === "POST" && id === "gift") {
+    return recordGift(payload);
   }
   if (method === "POST" && action === "verify") {
     return verifyBank(id);

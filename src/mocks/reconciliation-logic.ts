@@ -4,6 +4,7 @@ import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { presentInvoice } from "@/mocks/invoice-present";
 import { verifyBank } from "@/mocks/payment-review";
+import { restoreCredit } from "@/mocks/loyalty-api";
 import { presentReconciliation, refundablePayments, statementState } from "@/mocks/reconciliation-present";
 import { creditNoteSchema, refundSchema } from "@/schemas/reconciliation";
 import type { Payment } from "@/schemas/payments";
@@ -75,6 +76,7 @@ export function refundInvoice(body: { invoiceId?: string; amount?: string }) {
     lines: shares.map((item) => ({ paymentId: item.payment.id, tender: item.payment.tender, amountMinor: item.amountMinor })),
   });
   for (const share of shares) {
+    restoreCredit(share.payment, share.amountMinor);
     share.payment.refundedMinor += share.amountMinor;
     share.payment.status = share.payment.refundedMinor >= share.payment.amountMinor ? "refunded" : "partially_refunded";
     db.ledger.push({

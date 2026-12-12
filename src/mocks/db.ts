@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { bookings } from "@/mocks/bookings";
 import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
+import { hygieneLogs, lots, purchaseOrders, stockItems, suppliers } from "@/mocks/inventory-seed";
+import { giftCards, loyaltyRules, promoCredits, promotions, wallets } from "@/mocks/loyalty-seed";
 import { branches } from "@/mocks/branches";
 import { clientSegments, clients } from "@/mocks/clients";
 import { formTemplates, issuedForms } from "@/mocks/forms";
@@ -49,6 +51,8 @@ import { invoiceSchema } from "@/schemas/invoices";
 import { ledgerEntrySchema, paymentSchema } from "@/schemas/payments";
 import { creditNoteSchema, disputeSchema, providerEventSchema, refundSchema, statementLineSchema } from "@/schemas/reconciliation";
 import { claimSchema, commissionStatementSchema, dayCloseSchema, expenseSchema, policySchema } from "@/schemas/finance-ops";
+import { hygieneLogSchema, lotLinkSchema, lotSchema, movementSchema, purchaseOrderSchema, stockItemSchema, supplierSchema } from "@/schemas/inventory";
+import { giftCardSchema, loyaltyRuleSchema, promoCreditSchema, promotionSchema, walletSchema } from "@/schemas/loyalty";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -89,6 +93,18 @@ export const db = {
   policies: z.array(policySchema).parse(policies),
   claims: z.array(claimSchema).parse(claims),
   dayCloses: z.array(dayCloseSchema).parse(dayCloses),
+  stockItems: z.array(stockItemSchema).parse(stockItems),
+  lots: z.array(lotSchema).parse(lots),
+  movements: [] as z.infer<typeof movementSchema>[],
+  lotLinks: [] as z.infer<typeof lotLinkSchema>[],
+  suppliers: z.array(supplierSchema).parse(suppliers),
+  purchaseOrders: z.array(purchaseOrderSchema).parse(purchaseOrders),
+  hygieneLogs: z.array(hygieneLogSchema).parse(hygieneLogs),
+  giftCards: z.array(giftCardSchema).parse(giftCards),
+  promoCredits: z.array(promoCreditSchema).parse(promoCredits),
+  wallets: z.array(walletSchema).parse(wallets),
+  loyaltyRules: z.array(loyaltyRuleSchema).parse(loyaltyRules),
+  promotions: z.array(promotionSchema).parse(promotions),
 };
 
 const seedRecords = {
@@ -124,6 +140,18 @@ const seedRecords = {
   policies: structuredClone(db.policies),
   claims: structuredClone(db.claims),
   dayCloses: structuredClone(db.dayCloses),
+  stockItems: structuredClone(db.stockItems),
+  lots: structuredClone(db.lots),
+  movements: structuredClone(db.movements),
+  lotLinks: structuredClone(db.lotLinks),
+  suppliers: structuredClone(db.suppliers),
+  purchaseOrders: structuredClone(db.purchaseOrders),
+  hygieneLogs: structuredClone(db.hygieneLogs),
+  giftCards: structuredClone(db.giftCards),
+  promoCredits: structuredClone(db.promoCredits),
+  wallets: structuredClone(db.wallets),
+  loyaltyRules: structuredClone(db.loyaltyRules),
+  promotions: structuredClone(db.promotions),
 };
 
 const stored = readMockEnvelope();
@@ -160,6 +188,18 @@ if (stored) {
   applyRecords(policySchema, db.policies, stored.policies);
   applyRecords(claimSchema, db.claims, stored.claims);
   applyRecords(dayCloseSchema, db.dayCloses, stored.dayCloses);
+  applyRecords(stockItemSchema, db.stockItems, stored.stockItems);
+  applyRecords(lotSchema, db.lots, stored.lots);
+  applyRecords(movementSchema, db.movements, stored.movements);
+  applyRecords(lotLinkSchema, db.lotLinks, stored.lotLinks);
+  applyRecords(supplierSchema, db.suppliers, stored.suppliers);
+  applyRecords(purchaseOrderSchema, db.purchaseOrders, stored.purchaseOrders);
+  applyRecords(hygieneLogSchema, db.hygieneLogs, stored.hygieneLogs);
+  applyRecords(giftCardSchema, db.giftCards, stored.giftCards);
+  applyRecords(promoCreditSchema, db.promoCredits, stored.promoCredits);
+  applyRecords(walletSchema, db.wallets, stored.wallets);
+  applyRecords(loyaltyRuleSchema, db.loyaltyRules, stored.loyaltyRules);
+  applyRecords(promotionSchema, db.promotions, stored.promotions);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -197,6 +237,18 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     policies: changedById(db.policies, seedRecords.policies),
     claims: changedById(db.claims, seedRecords.claims),
     dayCloses: changedById(db.dayCloses, seedRecords.dayCloses),
+    stockItems: changedById(db.stockItems, seedRecords.stockItems),
+    lots: changedById(db.lots, seedRecords.lots),
+    movements: changedById(db.movements, seedRecords.movements),
+    lotLinks: changedById(db.lotLinks, seedRecords.lotLinks),
+    suppliers: changedById(db.suppliers, seedRecords.suppliers),
+    purchaseOrders: changedById(db.purchaseOrders, seedRecords.purchaseOrders),
+    hygieneLogs: changedById(db.hygieneLogs, seedRecords.hygieneLogs),
+    giftCards: changedById(db.giftCards, seedRecords.giftCards),
+    promoCredits: changedById(db.promoCredits, seedRecords.promoCredits),
+    wallets: changedById(db.wallets, seedRecords.wallets),
+    loyaltyRules: changedById(db.loyaltyRules, seedRecords.loyaltyRules),
+    promotions: changedById(db.promotions, seedRecords.promotions),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

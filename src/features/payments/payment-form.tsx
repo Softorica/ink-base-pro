@@ -11,7 +11,7 @@ import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCheckoutCard, useCollect, useRecordBank, useRecordCash } from "@/features/payments/use-payments";
+import { useCheckoutCard, useCollect, useRecordBank, useRecordCash, useRecordGift } from "@/features/payments/use-payments";
 import { ApiError } from "@/lib/api/client";
 import { formatMinor } from "@/lib/money";
 import type { PaymentView } from "@/schemas/payments";
@@ -23,6 +23,7 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
   const cash = useRecordCash();
   const bank = useRecordBank();
   const card = useCheckoutCard();
+  const gift = useRecordGift();
   const [invoice, setInvoice] = useState(invoiceId);
   const [tender, setTender] = useState("cash");
   const [amount, setAmount] = useState("");
@@ -31,9 +32,10 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
   const [reference, setReference] = useState("");
   const [transferDate, setTransferDate] = useState("");
   const [evidence, setEvidence] = useState("");
+  const [giftCode, setGiftCode] = useState("");
   const [outcome, setOutcome] = useState("");
-  const pending = cash.isPending || bank.isPending || card.isPending;
-  const message = [cash.error, bank.error, card.error].find((item) => item instanceof ApiError)?.message ?? "";
+  const pending = cash.isPending || bank.isPending || card.isPending || gift.isPending;
+  const message = [cash.error, bank.error, card.error, gift.error].find((item) => item instanceof ApiError)?.message ?? "";
 
   if (query.isPending) {
     return <LoadingState />;
@@ -79,6 +81,7 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
           <option value="cash">{t("cash")}</option>
           <option value="bank">{t("bankTransfer")}</option>
           <option value="card" disabled={!connect}>{t("card")}</option>
+          <option value="gift">{t("gift")}</option>
         </select>
       </Field>
       {!connect ? <Link href="/connect" className="text-sm text-primary">{t("connect")}</Link> : null}
@@ -91,9 +94,11 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
           <Field label={t("evidence")}><Input id="bank-evidence" value={evidence} onChange={(event) => setEvidence(event.target.value)} /></Field>
         </>
       ) : null}
+      {tender === "gift" ? <Field label={t("giftCode")}><Input id="gift-code" value={giftCode} onChange={(event) => setGiftCode(event.target.value)} /></Field> : null}
       {tender === "cash" ? <Button type="button" disabled={pending} onClick={() => cash.mutate(body, { onSuccess: finish })}>{t("recordCash")}</Button> : null}
       {tender === "bank" ? <Button type="button" disabled={pending} onClick={() => bank.mutate(body, { onSuccess: finish })}>{t("markPending")}</Button> : null}
       {tender === "card" ? <Button type="button" disabled={pending || !connect} onClick={() => card.mutate(body, { onSuccess: finish })}>{t("checkout")}</Button> : null}
+      {tender === "gift" ? <Button type="button" disabled={pending} onClick={() => gift.mutate({ ...body, reference: giftCode }, { onSuccess: finish })}>{t("recordGift")}</Button> : null}
     </form>
   );
 }

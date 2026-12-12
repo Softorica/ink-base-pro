@@ -28,6 +28,7 @@ export const PERMISSIONS = [
   "studio.commissions.approve",
   "studio.insurance",
   "studio.dayclose",
+  "studio.loyalty",
   "studio.stripe.connect",
   "studio.consent.edit",
   "studio.clients.export",
@@ -83,6 +84,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.commissions.approve",
     "studio.insurance",
     "studio.dayclose",
+    "studio.loyalty",
     "kiosk.use",
   ],
   manager: [
@@ -105,6 +107,7 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.cash.record",
     "studio.consent.edit",
     "studio.insurance",
+    "studio.loyalty",
     "kiosk.use",
   ],
   receptionist: [

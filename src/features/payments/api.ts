@@ -47,6 +47,10 @@ export function checkoutCard(body: CollectInput) {
   return post("/payments/checkout", body);
 }
 
+export function recordGift(body: CollectInput) {
+  return post("/payments/gift", body);
+}
+
 export function verifyPayment(id: string) {
   return apiRequest<PaymentView>(`/payments/${id}/verify`, { method: "POST", body: {} }).then((result) => paymentViewSchema.parse(result.data));
 }

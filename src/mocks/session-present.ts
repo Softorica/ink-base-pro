@@ -1,3 +1,4 @@
+import { sessionLots } from "@/mocks/inventory-api";
 import { failure, owned, personName } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { queueStatus, sessionFor } from "@/mocks/session-status";
@@ -60,6 +61,12 @@ function present(session: SessionRecord, booking: Booking, live: boolean) {
     projectId: project?.id ?? "",
     queueStatus: queueStatus(booking),
     live,
+    lots: sessionLots(booking.organizationId),
+    links: db.lotLinks.filter((item) => item.sessionId === session.bookingId).map((item) => ({
+      lotId: item.lotId,
+      code: db.lots.find((lot) => lot.id === item.lotId)?.code ?? item.lotId,
+      units: item.units,
+    })),
   };
 }
 

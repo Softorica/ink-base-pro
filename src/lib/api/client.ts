@@ -8,6 +8,8 @@ import { handleInvoices } from "@/mocks/invoice-api";
 import { handlePayments } from "@/mocks/payment-api";
 import { handleReconciliation } from "@/mocks/reconciliation-api";
 import { handleCommissions, handleDayClose, handleExpenses, handleInsurance } from "@/mocks/finance-api";
+import { handleInventory } from "@/mocks/inventory-api";
+import { handleLoyalty } from "@/mocks/loyalty-api";
 import { handleTax } from "@/mocks/tax-api";
 import { handleProjects } from "@/mocks/project-api";
 import { handleBookings } from "@/mocks/booking-api";
@@ -141,6 +143,10 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                           ? handleInsurance(path, options?.method ?? "GET", options?.body)
                           : path.startsWith("/day-close")
                             ? handleDayClose(path, options?.method ?? "GET", options?.body)
+                            : path.startsWith("/inventory")
+                              ? handleInventory(path, options?.method ?? "GET", options?.body)
+                              : path.startsWith("/loyalty")
+                                ? handleLoyalty(path, options?.method ?? "GET", options?.body)
                             : path.startsWith("/reconciliation")
                         ? handleReconciliation(path, options?.method ?? "GET", options?.body)
                         : path.startsWith("/payments")

@@ -46,6 +46,8 @@ export const sessionViewSchema = sessionSchema.extend({
   projectId: z.string(),
   queueStatus: z.enum(QUEUE_STATUSES),
   live: z.boolean(),
+  lots: z.array(z.object({ id: z.string(), code: z.string(), units: z.number().int(), expiresOn: z.string(), expired: z.boolean() })).default([]),
+  links: z.array(z.object({ lotId: z.string(), code: z.string(), units: z.number().int() })).default([]),
 });
 
 export type SessionRecord = z.infer<typeof sessionSchema>;

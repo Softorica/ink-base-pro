@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { PAYMENT_STATUSES } from "@/lib/constants/payment";
 
-export const TENDERS = ["cash", "bank", "card"] as const;
+export const TENDERS = ["cash", "bank", "card", "gift"] as const;
 export const PAYMENT_REVIEWS = ["none", "disputed", "unmatched"] as const;
 
 export const paymentSchema = z.object({

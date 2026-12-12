@@ -11,7 +11,7 @@ import { QueueBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useSession, useSessionAction, useSessionNotes } from "@/features/sessions/use-session";
+import { useConsumeLot, useSession, useSessionAction, useSessionNotes } from "@/features/sessions/use-session";
 import { ApiError } from "@/lib/api/client";
 import type { SessionView } from "@/schemas/sessions";
 
@@ -62,6 +62,7 @@ function SessionBody({ id, view }: { id: string; view: SessionView }) {
       {view.consentVersion > 0 ? <p className="text-sm">{t("consent", { number: view.consentVersion })}</p> : null}
       <Times view={view} />
       <Notes id={id} view={view} />
+      <LotUse id={id} view={view} />
       <Link href={`/calendar/${id}`} className="text-sm text-primary">{t("openBooking")}</Link>
     </div>
   );
@@ -126,6 +127,27 @@ function Notes({ id, view }: { id: string; view: SessionView }) {
         <ul className="text-sm">{materials.map((item) => <li key={item}>{item}</li>)}</ul>
       </div>
       <Button type="submit" variant="outline" disabled={save.isPending}>{t("save")}</Button>
+    </form>
+  );
+}
+
+function LotUse({ id, view }: { id: string; view: SessionView }) {
+  const t = useTranslations("sessions");
+  const consume = useConsumeLot(id);
+  const [lotId, setLotId] = useState(view.lots[0]?.id ?? "");
+  const [units, setUnits] = useState("1");
+  const message = consume.error instanceof ApiError ? consume.error.message : "";
+  return (
+    <form className="space-y-2" onSubmit={(event) => event.preventDefault()}>
+      <Label htmlFor="session-lot">{t("lot")}</Label>
+      <select id="session-lot" className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={lotId} onChange={(event) => setLotId(event.target.value)}>
+        {view.lots.map((lot) => <option key={lot.id} value={lot.id}>{`${lot.code} · ${lot.units}`}</option>)}
+      </select>
+      <Label htmlFor="session-lot-units">{t("units")}</Label>
+      <Input id="session-lot-units" value={units} onChange={(event) => setUnits(event.target.value)} />
+      {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
+      <Button type="button" variant="outline" disabled={consume.isPending} onClick={() => consume.mutate({ lotId, units })}>{t("useLot")}</Button>
+      <ul className="text-sm">{view.links.map((link) => <li key={`${link.lotId}-${link.units}`}>{`${link.code} · ${link.units}`}</li>)}</ul>
     </form>
   );
 }

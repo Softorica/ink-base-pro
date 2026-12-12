@@ -11,6 +11,12 @@ export function postSession(id: string, action: "start" | "pause" | "resume" | "
   );
 }
 
+export function consumeSessionLot(id: string, lotId: string, units: string) {
+  return apiRequest<SessionView>(`/sessions/${id}/lots`, { method: "POST", body: { lotId, units } }).then((result) =>
+    sessionViewSchema.parse(result.data),
+  );
+}
+
 export function saveSessionNotes(id: string, notes: string, materials: string[]) {
   return apiRequest<SessionView>(`/sessions/${id}/notes`, { method: "POST", body: { notes, materials } }).then((result) =>
     sessionViewSchema.parse(result.data),

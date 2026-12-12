@@ -3,6 +3,7 @@ import { bookingConsent } from "@/mocks/form-status";
 import { denied, failure, owned, personName, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { ensureSession, isToday, queueStatus } from "@/mocks/session-status";
+import { consumeLot } from "@/mocks/inventory-api";
 import { clientName, openSession, saveNotes, signedConsent, view } from "@/mocks/session-present";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -50,6 +51,9 @@ export function handleSessions(path: string, method: string, body: unknown) {
   }
   if (method === "POST" && action === "notes") {
     return saveNotes(id, body);
+  }
+  if (method === "POST" && action === "lots") {
+    return applyLot(id, body);
   }
   return failure("NOT_FOUND", "That session was not found.", { id: ["Unknown id"] });
 }
@@ -153,6 +157,17 @@ function resume(id: string) {
     saveMockRecords();
   }
   return view(id);
+}
+
+function applyLot(id: string, body: unknown) {
+  const opened = owned(id);
+  if ("error" in opened) {
+    return opened;
+  }
+  const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
+  const units = Number(record.units);
+  const result = consumeLot(opened.booking.organizationId, opened.actorId, opened.booking.id, String(record.lotId ?? ""), Number.isInteger(units) ? units : 0);
+  return "error" in result ? result : view(id);
 }
 
 function finish(id: string) {

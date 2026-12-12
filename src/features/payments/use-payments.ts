@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { applyProviderEvent, checkoutCard, fetchCollect, fetchPayment, fetchPayments, recordBank, recordCash, rejectPayment, verifyPayment, type CollectInput } from "@/features/payments/api";
+import { applyProviderEvent, checkoutCard, fetchCollect, fetchPayment, fetchPayments, recordBank, recordCash, recordGift, rejectPayment, verifyPayment, type CollectInput } from "@/features/payments/api";
 import type { PaymentView } from "@/schemas/payments";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -56,6 +56,10 @@ export function useRecordBank() {
 
 export function useCheckoutCard() {
   return usePay(checkoutCard);
+}
+
+export function useRecordGift() {
+  return usePay(recordGift);
 }
 
 export function useVerifyPayment(id: string) {

@@ -64,6 +64,8 @@ export const appRoutes = [
   "/insurance/pol_hb_soon",
   "/day-close",
   "/inventory",
+  "/inventory/stk_hb_ink",
+  "/loyalty",
   "/reports",
   "/marketing",
   "/settings",

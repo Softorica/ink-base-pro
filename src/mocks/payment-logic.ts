@@ -3,6 +3,7 @@ import { dualControlEnabled } from "@/mocks/bank-policy";
 import { parseMoneyInput } from "@/lib/money-input";
 import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
+import { earnPoints, releaseCredit, reserveCredit } from "@/mocks/loyalty-api";
 import { collectContext, dueFor, presentPayment } from "@/mocks/payment-present";
 import { paymentSchema, type Payment } from "@/schemas/payments";
 import { getMockScenario } from "@/stores/mock-scenario-store";
@@ -49,6 +50,7 @@ function postLedger(payment: Payment, actorId: string) {
   if (db.ledger.some((item) => item.paymentId === payment.id && item.memo === "posted")) {
     return;
   }
+  earnPoints(payment);
   db.ledger.push({
     id: `led_${payment.id}`,
     organizationId: payment.organizationId,
@@ -170,6 +172,23 @@ export function recordBank(body: { invoiceId?: string; bookingId?: string; amoun
     transferDate: body.transferDate,
     evidence: body.evidence.trim(),
   });
+}
+
+export function recordGift(body: { invoiceId?: string; bookingId?: string; amount?: string; reference?: string }) {
+  const access = gate();
+  if ("error" in access) {
+    return access;
+  }
+  const code = body.reference?.trim() ?? "";
+  const reserved = reserveCredit(access.organizationId, code, body.amount ?? "");
+  if ("error" in reserved) {
+    return reserved;
+  }
+  const result = start(access, body, "gift", "verified", { reference: code });
+  if ("error" in result) {
+    releaseCredit(access.organizationId, code, money(body.amount) ?? 0);
+  }
+  return result;
 }
 
 export function checkoutCard(body: { invoiceId?: string; bookingId?: string; amount?: string }) {
