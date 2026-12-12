@@ -53,6 +53,7 @@ const envelopeSchema = z.object({
   quotes: z.array(z.unknown()).default([]),
   invoices: z.array(z.unknown()).default([]),
   payments: z.array(z.unknown()).default([]),
+  ledger: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

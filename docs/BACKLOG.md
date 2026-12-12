@@ -38,7 +38,9 @@ Deferred work that is outside the current frontend phase.
 - Later Finance navigation items are added when those screens exist.
 - Invoice preview is an HTML print view. A PDF file is later work. Credit notes stay in a later step.
 - Tax is rounded once for each tax profile on the combined taxable base. The difference from rounding each line is shown as Rounding.
-- A verified booking deposit credits USD 80.00 because a booking stores the deposit status and not the amount. Pending payments do not reduce the amount due.
+- A verified booking deposit credits the snapshotted depositAmountCents. Pending, initiated, and failed payments do not reduce the amount due. Only Verified/Paid does.
+- Overpayment is rejected. This phase does not store a customer credit.
+- Posted ledger lines are append-only. A refund in a later phase adds a reversing line. Card checkout is confirmed only by the mock verified-payment event. Stripe Connect setup is a later screen. Harbor is enabled and Northline is not connected.
 - Invoice numbers are sequential per studio, INV-1001 and up. Draft and void stay as stored. Issued, partially paid, paid, and overdue follow the due date and verified payments.
 - Unanswered-inquiry reminders are not implemented.
 - The studio is closed when every branch is outside its hours. The inquiry is still stored, and the form shows the hours.
@@ -56,5 +58,5 @@ Deferred work that is outside the current frontend phase.
 - Consent revoked and form-expiry timers are not built. A signed copy is printed in the browser by authorized staff.
 - Reception queue statuses are Expected, Checked-in, In session, Completed, and No-show. `studio.reception` is Owner, Manager, and Receptionist because the docs do not name that permission.
 - Starting a session without a station shows No assigned workstation. Missing or outdated consent blocks start. Materials are free text until inventory lots exist.
-- Walk-in cash collection stays in the Finance phase. Missed-check-in reminders stay in Notifications.
+- Walk-in cash collection opens Collect payment for the new booking. Missed-check-in reminders stay in Notifications.
 - Offline kiosk, session-overlap blocking, and kiosk privacy are not automated.

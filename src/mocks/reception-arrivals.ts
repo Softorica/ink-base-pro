@@ -1,4 +1,6 @@
+import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime, civilToday } from "@/lib/studio-dates";
+import { services } from "@/mocks/services";
 import { branches } from "@/mocks/branches";
 import type { Booking } from "@/schemas/entities";
 
@@ -27,6 +29,7 @@ function arrival(
     notes: "",
     station,
     depositStatus: "pending",
+    depositAmountCents: depositAmountCents(services.find((item) => item.id === serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [],
     version: 1,

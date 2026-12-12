@@ -5,6 +5,7 @@ import { handleForms } from "@/mocks/form-api";
 import { handleReception, handleSessions } from "@/mocks/session-api";
 import { handleQuotes } from "@/mocks/quote-api";
 import { handleInvoices } from "@/mocks/invoice-api";
+import { handlePayments } from "@/mocks/payment-api";
 import { handleTax } from "@/mocks/tax-api";
 import { handleProjects } from "@/mocks/project-api";
 import { handleBookings } from "@/mocks/booking-api";
@@ -130,7 +131,9 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                   ? handleProjects(path, options?.method ?? "GET", options?.body)
                     : path.startsWith("/tax")
                       ? handleTax(path, options?.method ?? "GET", options?.body)
-                      : path.startsWith("/invoices")
+                      : path.startsWith("/payments")
+                        ? handlePayments(path, options?.method ?? "GET", options?.body)
+                        : path.startsWith("/invoices")
                         ? handleInvoices(path, options?.method ?? "GET", options?.body)
                         : path.startsWith("/quotes")
                         ? handleQuotes(path, options?.method ?? "GET", options?.body)

@@ -1,8 +1,6 @@
 import { db } from "@/mocks/db";
 import { invoiceSchema, type Invoice } from "@/schemas/invoices";
 
-const VERIFIED_DEPOSIT_MINOR = 8000;
-
 export function prefillInvoice(organizationId: string, source: { bookingId: string; sessionId: string; quoteId: string }): Invoice {
   const session = findSession(organizationId, source.sessionId);
   const bookingId = source.bookingId || session?.bookingId || "";
@@ -10,7 +8,7 @@ export function prefillInvoice(organizationId: string, source: { bookingId: stri
   const quote = db.quotes.find((item) => item.id === source.quoteId && item.organizationId === organizationId && item.status === "accepted");
   const service = db.services.find((item) => item.id === (booking?.serviceId || quote?.lines[0]?.serviceId));
   const tax = db.taxProfiles.find((item) => item.organizationId === organizationId && item.status === "published" && !item.exemption);
-  const depositMinor = booking?.depositStatus === "verified" ? VERIFIED_DEPOSIT_MINOR : 0;
+  const depositMinor = booking?.depositStatus === "verified" ? booking.depositAmountCents : 0;
   return invoiceSchema.parse({
     id: "new",
     organizationId,

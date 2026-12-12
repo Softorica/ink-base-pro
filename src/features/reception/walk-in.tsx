@@ -46,7 +46,8 @@ export function WalkIn() {
       {alert ? <p role="alert" className="text-sm text-destructive">{alert}</p> : null}
       {bookingId ? (
         <p role="status" className="text-sm">
-          {t("booked", { name })} <Link href={`/calendar/${bookingId}`}>{t("openBooking")}</Link>
+          {t("booked", { name })} <Link href={`/calendar/${bookingId}`}>{t("openBooking")}</Link>{" "}
+          <Link href={`/payments/new?booking=${bookingId}`}>{t("collectCash")}</Link>
         </p>
       ) : null}
       {!clientId ? (

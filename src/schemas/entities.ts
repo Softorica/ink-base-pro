@@ -19,6 +19,7 @@ export const organizationSchema = z.object({
   legalName: z.string().min(1),
   displayName: z.string().min(1),
   status: z.string().min(1),
+  connectStatus: z.enum(["enabled", "not_connected"]).default("not_connected"),
 });
 
 export const branchSchema = z.object({
@@ -137,6 +138,7 @@ export const bookingSchema = z.object({
   notes: z.string().default(""),
   station: z.string().default("Chair 1"),
   depositStatus: z.enum(PAYMENT_STATUSES).default("pending"),
+  depositAmountCents: z.number().int().nonnegative().default(0),
   holdExpiresAt: utcDateTimeSchema.nullable().default(null),
   history: z.array(bookingHistorySchema).default([]),
   version: z.number().int().positive(),

@@ -1,3 +1,4 @@
+import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime } from "@/lib/studio-dates";
 import { conflict, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
@@ -82,6 +83,7 @@ function createHold(organizationId: string, body: unknown): { data: unknown } | 
     notes: parsed.data.notes,
     station: "Guest",
     depositStatus: "pending",
+    depositAmountCents: depositAmountCents(service),
     holdExpiresAt: stamp(new Date(Date.now() + HOLD_MS)),
     history: [
       { at: stamp(), actorId: "guest", action: "created", reason: "" },

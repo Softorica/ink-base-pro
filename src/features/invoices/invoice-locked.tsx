@@ -37,6 +37,7 @@ export function InvoiceLocked({ invoice }: { invoice: InvoiceView }) {
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline"><Link href={`/invoices/${invoice.id}/preview`}>{t("preview")}</Link></Button>
         <Button type="button" disabled={send.isPending} onClick={() => send.mutate()}>{t("send")}</Button>
+        {invoice.dueMinor > 0 && invoice.displayStatus !== "void" ? <Button asChild><Link href={`/payments/new?invoice=${invoice.id}`}>{t("collect")}</Link></Button> : null}
       </div>
     </div>
   );

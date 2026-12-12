@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions";
+import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
 import { bookingConsent } from "@/mocks/form-status";
 import { queueStatus } from "@/mocks/session-status";
@@ -189,6 +190,7 @@ export function buildBooking(input: {
     notes: input.notes,
     station: input.station,
     depositStatus: "pending",
+    depositAmountCents: depositAmountCents(db.services.find((item) => item.id === input.serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [{ at: stamp(), actorId: input.actorId, action: "created", reason: "" }],
     version: 1,

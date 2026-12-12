@@ -1,25 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 
-import { assertNoHorizontalOverflow, resetMock, signIn } from "../helpers/app";
+import { resetMock } from "../helpers/app";
+import { routeGroups, signedInRoutes, visitRoutes } from "../helpers/responsive";
 import { appRoutes, publicRoutes } from "../routes";
+
+const publicGroups = routeGroups(publicRoutes, 8);
+const studioGroups = routeGroups(appRoutes, 12);
 
 test.beforeEach(async ({ page }) => {
   await resetMock(page);
 });
 
-test("NFR-W01: public pages do not scroll sideways", async ({ page }) => {
-  for (const route of publicRoutes) {
-    await page.goto(route);
-    await assertNoHorizontalOverflow(page);
-  }
-});
+for (const [index, routes] of publicGroups.entries()) {
+  test(`NFR-W01: public pages ${index + 1} do not scroll sideways`, async ({ page }) => {
+    await visitRoutes(page, routes);
+  });
+}
 
-test("NFR-W01: signed-in pages do not scroll sideways", async ({ page }) => {
-  test.setTimeout(120_000);
-  await signIn(page, "sam@harborandco.example");
-  await expect(page).toHaveURL(/\/dashboard$/);
-  for (const route of appRoutes) {
-    await page.goto(route);
-    await assertNoHorizontalOverflow(page);
-  }
-});
+for (const [index, routes] of studioGroups.entries()) {
+  test(`NFR-W01: signed-in pages ${index + 1} do not scroll sideways`, async ({ page }) => {
+    await signedInRoutes(page, routes);
+  });
+}

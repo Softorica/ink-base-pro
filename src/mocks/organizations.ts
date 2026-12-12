@@ -7,6 +7,7 @@ export const organizations = [
     legalName: "Maya Chen",
     displayName: "Northline Ink",
     status: "active",
+    connectStatus: "not_connected",
   },
   {
     id: "org_harbor",
@@ -14,5 +15,6 @@ export const organizations = [
     legalName: "Harbor and Co. Tattoo LLC",
     displayName: "Harbor & Co.",
     status: "active",
+    connectStatus: "enabled",
   },
 ] as const satisfies readonly Organization[];

@@ -1,4 +1,6 @@
-import type { Invoice, StudioPayment } from "@/schemas/invoices";
+import { bookings } from "@/mocks/bookings";
+import { paymentSchema, type Payment } from "@/schemas/payments";
+import type { Invoice } from "@/schemas/invoices";
 
 const STATUSES = ["draft", "issued", "partial", "paid", "overdue", "void", "draft", "issued", "partial", "paid", "overdue", "void"] as const;
 
@@ -16,14 +18,15 @@ function studio(
   rateMinor: number,
   description: string,
   bookingId: string,
-): { invoices: Invoice[]; payments: StudioPayment[] } {
+): { invoices: Invoice[]; payments: Payment[] } {
   const invoices: Invoice[] = [];
-  const payments: StudioPayment[] = [];
+  const payments: Payment[] = [];
   let sequence = 1001;
   const total = rateMinor + Math.round((rateMinor * 800) / 10000);
   STATUSES.forEach((status, index) => {
     const id = `inv_${prefix}_${index + 1}`;
-    const depositMinor = status === "issued" && index === 1 ? 8000 : 0;
+    const linked = bookings.find((item) => item.id === bookingId);
+    const depositMinor = status === "issued" && index === 1 && linked?.depositStatus === "verified" ? linked.depositAmountCents : 0;
     invoices.push({
       id,
       organizationId,
@@ -54,13 +57,27 @@ function studio(
       }],
     });
     if (status === "partial") {
-      payments.push({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: 5000, status: "verified" });
+      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: 5000, status: "verified", tender: "cash", createdOn: day(0) }));
     }
     if (status === "paid") {
-      payments.push({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: total - depositMinor, status: "verified" });
+      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: total - depositMinor, status: "verified", tender: "cash", createdOn: day(-2) }));
     }
     if (index === 1) {
-      payments.push({ id: `pay_${id}_pending`, organizationId, invoiceId: id, amountMinor: 2000, status: "pending" });
+      payments.push(paymentSchema.parse({
+        id: `pay_${id}_pending`,
+        organizationId,
+        invoiceId: id,
+        bookingId,
+        amountMinor: 2000,
+        status: "pending",
+        tender: "bank",
+        reference: `SEED-${id}`,
+        bankName: "First Regional Bank",
+        transferDate: day(-1),
+        evidence: "seed-slip.pdf",
+        submittedBy: organizationId === "org_harbor" ? "usr_sam" : "usr_maya",
+        createdOn: day(-1),
+      }));
     }
   });
   return { invoices, payments };
@@ -70,4 +87,4 @@ const northline = studio("org_northline", "nl", ["cli_alex", "cli_juniper", "cli
 const harbor = studio("org_harbor", "hb", ["cli_noah", "cli_harper", "cli_eden", "cli_kai"], "tax_hb_sales", 40000, "Custom piece", "bkg_hb_h1");
 
 export const invoices: Invoice[] = [...northline.invoices, ...harbor.invoices];
-export const payments: StudioPayment[] = [...northline.payments, ...harbor.payments];
+export const payments: Payment[] = [...northline.payments, ...harbor.payments];

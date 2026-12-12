@@ -36,14 +36,6 @@ export const invoiceSchema = z.object({
   snapshots: z.array(taxSnapshotSchema).default([]),
 });
 
-export const paymentSchema = z.object({
-  id: z.string().min(1),
-  organizationId: z.string().min(1),
-  invoiceId: z.string().min(1),
-  amountMinor: z.number().int().nonnegative(),
-  status: z.enum(["pending", "verified"]),
-});
-
 const optionSchema = z.object({ id: z.string(), name: z.string() });
 
 export const invoiceViewSchema = invoiceSchema.extend({
@@ -66,7 +58,6 @@ export const invoiceFormSchema = z.object({
 
 export type Invoice = z.infer<typeof invoiceSchema>;
 export type InvoiceLine = z.infer<typeof invoiceLineSchema>;
-export type StudioPayment = z.infer<typeof paymentSchema>;
 export type InvoiceView = z.infer<typeof invoiceViewSchema>;
 export type InvoiceForm = z.infer<typeof invoiceFormSchema>;
 export type TaxSnapshot = z.infer<typeof taxSnapshotSchema>;

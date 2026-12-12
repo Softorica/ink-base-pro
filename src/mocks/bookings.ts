@@ -1,6 +1,8 @@
 import type { BookingStatus } from "@/lib/constants/booking";
+import { depositAmountCents } from "@/lib/deposit";
 import { anchorDay, atLocalTime, historyDays, openDays } from "@/lib/studio-dates";
 import { branches } from "@/mocks/branches";
+import { services } from "@/mocks/services";
 import { extraHistoryIds } from "@/mocks/clients";
 import { receptionArrivals } from "@/mocks/reception-arrivals";
 import type { Booking } from "@/schemas/entities";
@@ -36,6 +38,7 @@ function booking(
     notes: "",
     station: "Chair 1",
     depositStatus: "pending",
+    depositAmountCents: depositAmountCents(services.find((item) => item.id === serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [],
     version: 1,
@@ -192,6 +195,7 @@ function guestConfirmation(harbor: (typeof branches)[number], now: Date): Bookin
       notes: "",
       station: "Guest",
       depositStatus: "verified",
+      depositAmountCents: depositAmountCents(services.find((item) => item.id === "svc_custom") ?? { price: { amountMinor: 0 } }),
       holdExpiresAt: null,
       history: [],
       version: 1,
@@ -199,4 +203,6 @@ function guestConfirmation(harbor: (typeof branches)[number], now: Date): Bookin
   ];
 }
 
-export const bookings = createBookings();
+export const bookings = createBookings().map((item) =>
+  item.id === "bkg_nl_h1" || item.id === "bkg_hb_h1" ? { ...item, depositStatus: "verified" as const } : item,
+);
