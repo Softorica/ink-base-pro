@@ -2,6 +2,7 @@ import { parseMoneyInput } from "@/lib/money-input";
 import { findAccountById } from "@/mocks/auth/state";
 import { db, saveMockRecords } from "@/mocks/db";
 import { readDraft, writeDraft } from "@/mocks/onboarding/draft-store";
+import { attachSubscription } from "@/mocks/subscription-store";
 import { upsertProfile } from "@/mocks/profile-api";
 import { failure, type MockResult } from "@/mocks/auth/result";
 import { branchSchema, membershipSchema, organizationSchema, serviceSchema, userSchema } from "@/schemas/entities";
@@ -79,6 +80,7 @@ export function commitStudio(userId: string): MockResult {
       status: "active",
     }),
   );
+  attachSubscription(userId, organizationId);
   const saved = writeDraft({ ...draft, organizationId, step: "finish" });
   if (draft.profile) {
     upsertProfile(organizationId, draft.profile);

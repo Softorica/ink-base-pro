@@ -4,6 +4,7 @@ import { formatMinor } from "@/lib/money";
 import { personName } from "@/mocks/booking-access";
 import { db } from "@/mocks/db";
 import { presentInvoice } from "@/mocks/invoice-present";
+import { tenderSettings } from "@/mocks/tender-settings";
 import { paymentViewSchema, type Payment, type PaymentView } from "@/schemas/payments";
 
 function verifiedOnBooking(bookingId: string) {
@@ -64,6 +65,7 @@ export function collectContext(organizationId: string, invoiceId: string, bookin
     dueMinor: activeInvoice ? activeInvoice.view.dueMinor : dueFor(organizationId, "", booking?.id ?? ""),
     currency: "USD",
     connectEnabled: organization?.connectStatus === "enabled",
+    tenders: tenderSettings(organizationId),
     invoices: rows.map((item) => ({
       id: item.invoice.id,
       label: `${item.invoice.number || "Draft"} · ${item.view.clientName} · ${formatMinor(item.view.dueMinor, item.invoice.currency)}`,

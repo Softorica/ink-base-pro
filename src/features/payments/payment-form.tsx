@@ -49,6 +49,8 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
 
   const context = query.data;
   const selected = invoice || context.invoiceId;
+  const offered = [context.tenders.cash ? "cash" : "", context.tenders.bank ? "bank" : "", context.tenders.card ? "card" : "", "gift"].filter(Boolean);
+  const chosen = offered.includes(tender) ? tender : offered[0] ?? "gift";
   const due = context.invoices.find((item) => item.id === selected)?.dueMinor ?? context.dueMinor;
   const connect = context.connectEnabled;
 
@@ -77,16 +79,17 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
       </Field>
       <Field label={t("amount")}><Input id="amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} /></Field>
       <Field label={t("tender")}>
-        <select id="tender" className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={tender} onChange={(event) => setTender(event.target.value)}>
-          <option value="cash">{t("cash")}</option>
-          <option value="bank">{t("bankTransfer")}</option>
-          <option value="card" disabled={!connect}>{t("card")}</option>
+        <select id="tender" className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={chosen} onChange={(event) => setTender(event.target.value)}>
+          {context.tenders.cash ? <option value="cash">{t("cash")}</option> : null}
+          {context.tenders.bank ? <option value="bank">{t("bankTransfer")}</option> : null}
+          {context.tenders.card ? <option value="card" disabled={!connect}>{t("card")}</option> : null}
           <option value="gift">{t("gift")}</option>
         </select>
       </Field>
       {!connect ? <Link href="/connect" className="text-sm text-primary">{t("connect")}</Link> : null}
-      {tender === "cash" ? <Field label={t("cashReceived")}><Input id="cash-received" inputMode="decimal" value={cashReceived} onChange={(event) => setCashReceived(event.target.value)} /></Field> : null}
-      {tender === "bank" ? (
+      {chosen === "cash" ? <Field label={t("cashReceived")}><Input id="cash-received" inputMode="decimal" value={cashReceived} onChange={(event) => setCashReceived(event.target.value)} /></Field> : null}
+      {chosen === "bank" && context.tenders.bankInstructions ? <p className="text-sm">{context.tenders.bankInstructions}</p> : null}
+      {chosen === "bank" ? (
         <>
           <Field label={t("bank")}><Input id="bank-name" value={bankName} onChange={(event) => setBankName(event.target.value)} /></Field>
           <Field label={t("reference")}><Input id="bank-reference" value={reference} onChange={(event) => setReference(event.target.value)} /></Field>
@@ -94,11 +97,11 @@ export function PaymentForm({ invoiceId, bookingId }: { invoiceId: string; booki
           <Field label={t("evidence")}><Input id="bank-evidence" value={evidence} onChange={(event) => setEvidence(event.target.value)} /></Field>
         </>
       ) : null}
-      {tender === "gift" ? <Field label={t("giftCode")}><Input id="gift-code" value={giftCode} onChange={(event) => setGiftCode(event.target.value)} /></Field> : null}
-      {tender === "cash" ? <Button type="button" disabled={pending} onClick={() => cash.mutate(body, { onSuccess: finish })}>{t("recordCash")}</Button> : null}
-      {tender === "bank" ? <Button type="button" disabled={pending} onClick={() => bank.mutate(body, { onSuccess: finish })}>{t("markPending")}</Button> : null}
-      {tender === "card" ? <Button type="button" disabled={pending || !connect} onClick={() => card.mutate(body, { onSuccess: finish })}>{t("checkout")}</Button> : null}
-      {tender === "gift" ? <Button type="button" disabled={pending} onClick={() => gift.mutate({ ...body, reference: giftCode }, { onSuccess: finish })}>{t("recordGift")}</Button> : null}
+      {chosen === "gift" ? <Field label={t("giftCode")}><Input id="gift-code" value={giftCode} onChange={(event) => setGiftCode(event.target.value)} /></Field> : null}
+      {chosen === "cash" ? <Button type="button" disabled={pending} onClick={() => cash.mutate(body, { onSuccess: finish })}>{t("recordCash")}</Button> : null}
+      {chosen === "bank" ? <Button type="button" disabled={pending} onClick={() => bank.mutate(body, { onSuccess: finish })}>{t("markPending")}</Button> : null}
+      {chosen === "card" ? <Button type="button" disabled={pending || !connect} onClick={() => card.mutate(body, { onSuccess: finish })}>{t("checkout")}</Button> : null}
+      {chosen === "gift" ? <Button type="button" disabled={pending} onClick={() => gift.mutate({ ...body, reference: giftCode }, { onSuccess: finish })}>{t("recordGift")}</Button> : null}
     </form>
   );
 }

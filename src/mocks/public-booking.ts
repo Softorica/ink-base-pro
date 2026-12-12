@@ -6,6 +6,7 @@ import { bookingFor, listAvailability, openSlots, presentHold, publishedStudio }
 import type { ApiErrorBody } from "@/schemas/common";
 import { clientSchema, type Booking } from "@/schemas/entities";
 import { holdInputSchema } from "@/schemas/public-booking";
+import { cardPaymentsOpen, tenderSettings } from "@/mocks/tender-settings";
 import { getMockScenario } from "@/stores/mock-scenario-store";
 
 const HOLD_MS = 10 * 60 * 1000;
@@ -113,6 +114,13 @@ function checkout(slug: string, body: unknown): { data: unknown } | { error: Api
     return failure("HOLD_EXPIRED", "This hold has expired.", { hold: ["expired"] });
   }
   const method = input.method === "bank" ? "bank" : "card";
+  const settings = tenderSettings(booking.organizationId);
+  if (method === "bank" && !settings.bank) {
+    return failure("VALIDATION", "Bank transfer is not accepted.", { method: ["Bank transfer is not accepted."] });
+  }
+  if (method === "card" && !cardPaymentsOpen(booking.organizationId)) {
+    return failure("VALIDATION", "Card payments need Stripe Connect.", { method: ["Card payments need Stripe Connect."] });
+  }
   const scenario = getMockScenario();
   if (method === "bank" || scenario === "slow") {
     booking.status = "pending";

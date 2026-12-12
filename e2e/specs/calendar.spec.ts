@@ -13,7 +13,7 @@ test("STU-02: create a booking on an open slot", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
   await page.getByRole("button", { name: "New booking" }).click();
   await page.getByLabel("Client").selectOption({ label: "Miles Ortiz" });
-  await page.getByLabel("Start time").fill("16:30");
+  await page.getByLabel("Start time").fill("15:00");
   await page.getByRole("button", { name: "Create booking" }).click();
   await expect(page.getByRole("heading", { name: "Miles Ortiz" })).toBeVisible();
   await expect(page.getByText("Pending").first()).toBeVisible();

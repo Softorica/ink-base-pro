@@ -4,6 +4,8 @@ import { bookings } from "@/mocks/bookings";
 import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
 import { hygieneLogs, lots, purchaseOrders, stockItems, suppliers } from "@/mocks/inventory-seed";
 import { giftCards, loyaltyRules, promoCredits, promotions, wallets } from "@/mocks/loyalty-seed";
+import { connectAccounts, paymentSettings } from "@/mocks/connect-seed";
+import { platformInvoices, subscriptions } from "@/mocks/subscription-seed";
 import { branches } from "@/mocks/branches";
 import { clientSegments, clients } from "@/mocks/clients";
 import { formTemplates, issuedForms } from "@/mocks/forms";
@@ -53,6 +55,8 @@ import { creditNoteSchema, disputeSchema, providerEventSchema, refundSchema, sta
 import { claimSchema, commissionStatementSchema, dayCloseSchema, expenseSchema, policySchema } from "@/schemas/finance-ops";
 import { hygieneLogSchema, lotLinkSchema, lotSchema, movementSchema, purchaseOrderSchema, stockItemSchema, supplierSchema } from "@/schemas/inventory";
 import { giftCardSchema, loyaltyRuleSchema, promoCreditSchema, promotionSchema, walletSchema } from "@/schemas/loyalty";
+import { connectAccountSchema, connectRequestSchema, paymentSettingsSchema } from "@/schemas/connect";
+import { platformInvoiceSchema, subscriptionSchema } from "@/schemas/subscription";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -105,6 +109,11 @@ export const db = {
   wallets: z.array(walletSchema).parse(wallets),
   loyaltyRules: z.array(loyaltyRuleSchema).parse(loyaltyRules),
   promotions: z.array(promotionSchema).parse(promotions),
+  connectAccounts: z.array(connectAccountSchema).parse(connectAccounts),
+  connectRequests: [] as z.infer<typeof connectRequestSchema>[],
+  paymentSettings: z.array(paymentSettingsSchema).parse(paymentSettings),
+  subscriptions: z.array(subscriptionSchema).parse(subscriptions),
+  platformInvoices: z.array(platformInvoiceSchema).parse(platformInvoices),
 };
 
 const seedRecords = {
@@ -152,6 +161,11 @@ const seedRecords = {
   wallets: structuredClone(db.wallets),
   loyaltyRules: structuredClone(db.loyaltyRules),
   promotions: structuredClone(db.promotions),
+  connectAccounts: structuredClone(db.connectAccounts),
+  connectRequests: structuredClone(db.connectRequests),
+  paymentSettings: structuredClone(db.paymentSettings),
+  subscriptions: structuredClone(db.subscriptions),
+  platformInvoices: structuredClone(db.platformInvoices),
 };
 
 const stored = readMockEnvelope();
@@ -200,6 +214,11 @@ if (stored) {
   applyRecords(walletSchema, db.wallets, stored.wallets);
   applyRecords(loyaltyRuleSchema, db.loyaltyRules, stored.loyaltyRules);
   applyRecords(promotionSchema, db.promotions, stored.promotions);
+  applyRecords(connectAccountSchema, db.connectAccounts, stored.connectAccounts);
+  applyRecords(connectRequestSchema, db.connectRequests, stored.connectRequests);
+  applyRecords(paymentSettingsSchema, db.paymentSettings, stored.paymentSettings);
+  applyRecords(subscriptionSchema, db.subscriptions, stored.subscriptions);
+  applyRecords(platformInvoiceSchema, db.platformInvoices, stored.platformInvoices);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -249,6 +268,11 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     wallets: changedById(db.wallets, seedRecords.wallets),
     loyaltyRules: changedById(db.loyaltyRules, seedRecords.loyaltyRules),
     promotions: changedById(db.promotions, seedRecords.promotions),
+    connectAccounts: changedById(db.connectAccounts, seedRecords.connectAccounts),
+    connectRequests: changedById(db.connectRequests, seedRecords.connectRequests),
+    paymentSettings: changedById(db.paymentSettings, seedRecords.paymentSettings),
+    subscriptions: changedById(db.subscriptions, seedRecords.subscriptions),
+    platformInvoices: changedById(db.platformInvoices, seedRecords.platformInvoices),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

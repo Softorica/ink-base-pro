@@ -42,6 +42,12 @@ export const holdViewSchema = z.object({
   date: z.string(),
   time: z.string(),
   contactName: z.string(),
+  tenders: z.object({
+    cash: z.boolean(),
+    bank: z.boolean(),
+    card: z.boolean(),
+    bankInstructions: z.string(),
+  }).default({ cash: true, bank: true, card: true, bankInstructions: "" }),
 });
 
 export type HoldView = z.infer<typeof holdViewSchema>;

@@ -76,6 +76,11 @@ const envelopeSchema = z.object({
   wallets: z.array(z.unknown()).default([]),
   loyaltyRules: z.array(z.unknown()).default([]),
   promotions: z.array(z.unknown()).default([]),
+  connectAccounts: z.array(z.unknown()).default([]),
+  connectRequests: z.array(z.unknown()).default([]),
+  paymentSettings: z.array(z.unknown()).default([]),
+  subscriptions: z.array(z.unknown()).default([]),
+  platformInvoices: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

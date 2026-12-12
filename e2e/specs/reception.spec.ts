@@ -47,7 +47,11 @@ test("Reception queue (STU-09): walk-in creates a booking and client", async ({ 
   await page.getByLabel("Email", { exact: true }).fill("willa.brooks@example.com");
   await page.getByLabel("Phone", { exact: true }).fill("+12065550999");
   await page.getByRole("button", { name: "Create client" }).click();
-  await page.getByRole("form", { name: "New booking" }).getByRole("button", { name: "Create booking" }).click();
+  const form = page.getByRole("form", { name: "New booking" });
+  await form.getByLabel("Artist").selectOption({ label: "Jordan" });
+  await form.getByLabel("Station").selectOption({ label: "Chair 2" });
+  await form.getByLabel("Start time").fill("14:00");
+  await form.getByRole("button", { name: "Create booking" }).click();
   await expect(page.getByText("Walk-in booked for Willa Brooks.")).toBeVisible();
   await page.goto("/clients");
   await page.getByLabel("Search").fill("Willa Brooks");

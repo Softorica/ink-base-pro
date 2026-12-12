@@ -25,8 +25,8 @@ async function openSampleDay(page: Page, email: string) {
 test("STU-01: Monday shows metrics, open tasks, and the timeline", async ({ page }) => {
   await openSampleDay(page, "maya@northline.example");
   await expect(page.getByRole("heading", { name: "Key metrics" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Utilization", exact: true }) })).toContainText("31%");
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Revenue", exact: true }) })).toContainText("USD 300.00");
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Utilization", exact: true }) })).toContainText("44%");
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Revenue", exact: true }) })).toContainText("USD 600.00");
   await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Cancellations", exact: true }) })).toContainText("1");
   await expect(page.getByRole("img", { name: "Utilization by day" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Revenue by day" })).toBeVisible();

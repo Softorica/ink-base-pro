@@ -2,6 +2,7 @@ import { formatMinor } from "@/lib/money";
 import { atLocalTime, instantDate, visitFits, weekdayOf } from "@/lib/studio-dates";
 import { artistsFor, conflict, failure, personName, suggestedDate } from "@/mocks/booking-access";
 import { db } from "@/mocks/db";
+import { tenderSettings } from "@/mocks/tender-settings";
 import { offeredArtistIds } from "@/mocks/profile-api";
 import type { ApiErrorBody } from "@/schemas/common";
 import type { Booking, Service } from "@/schemas/entities";
@@ -88,6 +89,7 @@ export function presentHold(booking: Booking): { data: unknown } | { error: ApiE
       date: instantDate(booking.startsAt, branch.timezone),
       time: localTime(booking.startsAt, branch.timezone),
       contactName: client.displayName,
+      tenders: tenderSettings(booking.organizationId),
     },
   };
 }

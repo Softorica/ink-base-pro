@@ -2,7 +2,7 @@
 
 US-first tattoo studio software. This phase is the frontend only. Public marketing and authentication screens are in place. Studio data still comes from the mock API in `src/mocks`.
 
-Phase D adds clients, inquiries, projects and design approval, forms and consent, the reception queue, and session tracking. The accounts in the table below cover those screens: Maya and Jordan own a studio, Sam manages Harbor, Riley works reception, Avery and Rowan are artists, and Quinn is finance.
+Phase D adds clients, inquiries, projects and design approval, forms and consent, the reception queue, and session tracking. Phase E adds studio finance: tax, quotes, invoices, payments, refunds, expenses, commissions, insurance, day close, inventory, loyalty, Stripe Connect, payment settings, and the InkBase subscription. Studio client payments and the InkBase subscription use separate records. The accounts in the table below cover those screens: Maya and Jordan own a studio, Sam manages Harbor, Riley works reception, Avery and Rowan are artists, and Quinn is finance. No new sign-in accounts were added.
 
 The Jampack template is a visual reference in `_reference/jampack`. Only the Classic variant and its documentation remain. Do not import it. The app uses the Classic layout's tokens: DM Sans, teal `#007D88`, a 270px sidebar, and a 65px header. See `docs/DESIGN_TOKENS.md`.
 

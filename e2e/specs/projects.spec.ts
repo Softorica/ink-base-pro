@@ -25,7 +25,9 @@ test("Project workspace (STU-07 / FRD STU-14): add a session", async ({ page }) 
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/projects/prj_nl_script");
   await page.getByRole("button", { name: "Add session" }).click();
-  await page.getByRole("form", { name: "New booking" }).getByRole("button", { name: "Create booking" }).click();
+  const form = page.getByRole("form", { name: "New booking" });
+  await form.getByLabel("Start time").fill("15:00");
+  await form.getByRole("button", { name: "Create booking" }).click();
   await expect(page.getByRole("link", { name: "Open session" })).toBeVisible();
 });
 
@@ -35,7 +37,7 @@ test("Project workspace (STU-07 / FRD STU-14): reschedule the booking keeps the 
   await page.goto("/projects/prj_nl_wrist");
   await expect(page.getByText("Outline planned.")).toBeVisible();
   await page.goto("/calendar/bkg_nl_1");
-  await page.getByLabel("Start time").fill("16:00");
+  await page.getByLabel("Start time").fill("15:00");
   await page.getByLabel("Reason").fill("Client asked to move");
   await page.getByRole("button", { name: "Reschedule" }).click();
   await expect(page.getByText("Booking rescheduled.")).toBeVisible();

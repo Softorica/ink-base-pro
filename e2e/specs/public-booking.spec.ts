@@ -55,14 +55,14 @@ test("PUB-02: card payment is pending, confirmed, or failed with the mock scenar
   await expect(page.getByRole("heading", { name: "Confirmed", exact: true })).toHaveCount(0);
 
   await setScenario(page, "normal");
-  await holdSlot(page, "Casey", "Capitol Hill", "14:00");
+  await holdSlot(page, "Jordan", "Capitol Hill", "14:00");
   await setScenario(page, "error");
   await acceptAndPay(page);
   await expect(page.getByRole("heading", { name: "Failed" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Confirmed", exact: true })).toHaveCount(0);
 
   await setScenario(page, "normal");
-  await holdSlot(page, "Avery", "Ballard", "14:00");
+  await holdSlot(page, "Avery", "Ballard", "12:00");
   await acceptAndPay(page);
   await expect(page.getByRole("heading", { name: "Confirmed", exact: true })).toBeVisible();
 });

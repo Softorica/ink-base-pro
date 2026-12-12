@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getMockScenario } from "@/stores/mock-scenario-store";
+import { activateSubscription, recordCheckout, toDraftPlan } from "@/mocks/subscription-store";
 import { db } from "@/mocks/db";
 import { commitStudio } from "@/mocks/onboarding/commit";
 import { readDraft, writeDraft } from "@/mocks/onboarding/draft-store";
@@ -152,19 +152,15 @@ function checkout(body: unknown): MockResult {
   if (draft.invites.length + 1 > plan.seats) {
     return failure("VALIDATION", "This plan does not cover every seat.", { planId: ["seats"] });
   }
-  const scenario = getMockScenario();
-  const result = scenario === "error" ? "failed" : scenario === "slow" ? "pending" : "success";
-  const saved = writeDraft({
-    ...draft,
-    step: "plan",
-    plan: {
-      planId: parsed.data.planId,
-      billingEmail: parsed.data.billingEmail,
-      action: parsed.data.action,
-      result,
-      active: false,
-    },
+  const row = recordCheckout({
+    userId: parsed.data.userId,
+    organizationId: draft.organizationId ?? "",
+    planId: parsed.data.planId,
+    billingEmail: parsed.data.billingEmail,
+    action: parsed.data.action,
+    mode: "choose",
   });
+  const saved = writeDraft({ ...draft, step: "plan", plan: toDraftPlan(row) });
   return { data: saved };
 }
 
@@ -174,9 +170,10 @@ function webhook(body: unknown): MockResult {
     return invalid(parsed.error);
   }
   const draft = readDraft(parsed.data.userId);
-  if (!draft.plan || draft.plan.result !== "success") {
+  const row = activateSubscription(parsed.data.userId, draft.organizationId ?? "");
+  if (!row) {
     return failure("WEBHOOK_REJECTED", "A verified event has not arrived for this checkout.");
   }
-  const saved = writeDraft({ ...draft, plan: { ...draft.plan, active: true } });
+  const saved = writeDraft({ ...draft, plan: toDraftPlan(row) });
   return { data: saved };
 }

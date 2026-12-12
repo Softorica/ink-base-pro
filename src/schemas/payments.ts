@@ -58,6 +58,12 @@ export const collectContextSchema = z.object({
   dueMinor: z.number().int(),
   currency: z.string(),
   connectEnabled: z.boolean(),
+  tenders: z.object({
+    cash: z.boolean(),
+    bank: z.boolean(),
+    card: z.boolean(),
+    bankInstructions: z.string(),
+  }).default({ cash: true, bank: true, card: true, bankInstructions: "" }),
   invoices: z.array(z.object({ id: z.string(), label: z.string(), dueMinor: z.number().int() })),
 });
 

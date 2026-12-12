@@ -4,6 +4,7 @@ import { parseMoneyInput } from "@/lib/money-input";
 import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { earnPoints, releaseCredit, reserveCredit } from "@/mocks/loyalty-api";
+import { cardPaymentsOpen, tenderSettings } from "@/mocks/tender-settings";
 import { collectContext, dueFor, presentPayment } from "@/mocks/payment-present";
 import { paymentSchema, type Payment } from "@/schemas/payments";
 import { getMockScenario } from "@/stores/mock-scenario-store";
@@ -145,6 +146,9 @@ export function recordCash(body: { invoiceId?: string; bookingId?: string; amoun
   if ("error" in access || !can(access.role, "studio.cash.record")) {
     return denied();
   }
+  if (!tenderSettings(access.organizationId).cash) {
+    return failure("VALIDATION", "Cash is not accepted.", { tender: ["Cash is not accepted."] });
+  }
   const received = money(body.cashReceived);
   const amount = money(body.amount);
   if (received === null || amount === null || received < amount) {
@@ -157,6 +161,9 @@ export function recordBank(body: { invoiceId?: string; bookingId?: string; amoun
   const access = gate();
   if ("error" in access) {
     return access;
+  }
+  if (!tenderSettings(access.organizationId).bank) {
+    return failure("VALIDATION", "Bank transfer is not accepted.", { tender: ["Bank transfer is not accepted."] });
   }
   const reference = body.reference?.trim() ?? "";
   if (!body.bankName?.trim() || !reference || !body.transferDate?.trim() || !body.evidence?.trim()) {
@@ -197,7 +204,7 @@ export function checkoutCard(body: { invoiceId?: string; bookingId?: string; amo
     return access;
   }
   const organization = db.organizations.find((item) => item.id === access.organizationId);
-  if (organization?.connectStatus !== "enabled") {
+  if (!cardPaymentsOpen(access.organizationId) || organization?.connectStatus !== "enabled") {
     return failure("VALIDATION", CARD, { tender: [CARD] });
   }
   const scenario = getMockScenario();

@@ -40,7 +40,8 @@ export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string 
     setError("");
     setBusy(true);
     try {
-      const paid = await payHold(slug, { holdId, method, acceptPolicy: accepted });
+      const payMethod = method === "bank" || !hold.tenders.card ? "bank" : "card";
+      const paid = await payHold(slug, { holdId, method: payMethod, acceptPolicy: accepted });
       if (paid.outcome === "redirect") {
         setVerifying(true);
         setResult(await verifyHold(slug, holdId));
@@ -92,9 +93,9 @@ export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string 
           </label>
           <div className="space-y-1.5">
             <Label htmlFor="book-method">{t("method")}</Label>
-            <select id="book-method" className="h-9 w-full max-w-full rounded-md border border-input bg-transparent px-3 text-sm" value={method} onChange={(event) => setMethod(event.target.value as "card" | "bank")}>
-              <option value="card">{t("card")}</option>
-              <option value="bank">{t("bank")}</option>
+            <select id="book-method" className="h-9 w-full max-w-full rounded-md border border-input bg-transparent px-3 text-sm" value={hold.tenders.card || method === "bank" ? method : "bank"} onChange={(event) => setMethod(event.target.value as "card" | "bank")}>
+              {hold.tenders.card ? <option value="card">{t("card")}</option> : null}
+              {hold.tenders.bank ? <option value="bank">{t("bank")}</option> : null}
             </select>
           </div>
           <Button type="button" disabled={busy} onClick={() => void pay()}>{t("pay")}</Button>
