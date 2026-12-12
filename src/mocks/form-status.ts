@@ -9,12 +9,20 @@ export function formStatus(item: IssuedForm, currentVersion: number) {
 }
 
 export function bookingConsent(organizationId: string, bookingId: string) {
-  const statuses = db.issuedForms
-    .filter((item) => item.organizationId === organizationId && item.bookingId === bookingId)
-    .map((item) => {
-      const template = db.formTemplates.find((entry) => entry.id === item.templateId);
-      return formStatus(item, template?.currentVersion ?? item.versionNumber);
-    });
+  const issued = db.issuedForms.filter((item) => item.organizationId === organizationId && item.bookingId === bookingId);
+  const templateIds = [...new Set(issued.map((item) => item.templateId))];
+  const statuses = templateIds.map((templateId) => {
+    const template = db.formTemplates.find((entry) => entry.id === templateId);
+    const current = template?.currentVersion ?? 0;
+    const group = issued.filter((item) => item.templateId === templateId);
+    if (group.some((item) => item.versionNumber === current && item.signedAt)) {
+      return "signed" as const;
+    }
+    if (group.some((item) => formStatus(item, current) === "outdated")) {
+      return "outdated" as const;
+    }
+    return "pending" as const;
+  });
   if (statuses.includes("outdated")) {
     return "outdated" as const;
   }

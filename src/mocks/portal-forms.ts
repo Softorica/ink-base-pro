@@ -1,13 +1,10 @@
-import { denied, failure } from "@/mocks/booking-access";
-import { db, saveMockRecords } from "@/mocks/db";
-import { presentIssued } from "@/mocks/form-api";
+import { denied } from "@/mocks/booking-access";
+import { db } from "@/mocks/db";
+import { presentIssued, reissueOutdated } from "@/mocks/form-api";
 import { signIssued } from "@/mocks/form-sign";
 import { formStatus } from "@/mocks/form-status";
-import { issuedFormSchema } from "@/schemas/forms";
 
 import { portalClient } from "./portal-access";
-
-const OUTDATED = "This form is outdated. A new signature is required.";
 
 function currentVersion(templateId: string, fallback: number) {
   return db.formTemplates.find((item) => item.id === templateId)?.currentVersion ?? fallback;
@@ -66,27 +63,6 @@ export function resignPortalForm(id: string) {
   if ("error" in found) {
     return found;
   }
-  const current = currentVersion(found.item.templateId, found.item.versionNumber);
-  if (formStatus(found.item, current) !== "outdated") {
-    return failure("VALIDATION", OUTDATED, { form: ["current"] });
-  }
-  const template = db.formTemplates.find((item) => item.id === found.item.templateId);
-  const version = template?.versions.find((item) => item.number === current);
-  if (!template || !version) {
-    return failure("NOT_FOUND", "That form was not found.", { id: ["Unknown id"] });
-  }
-  const created = issuedFormSchema.parse({
-    id: `frm_${crypto.randomUUID().slice(0, 8)}`,
-    organizationId: found.item.organizationId,
-    templateId: template.id,
-    versionNumber: current,
-    clientId: found.item.clientId,
-    bookingId: found.item.bookingId,
-    token: `sign_${crypto.randomUUID().slice(0, 8)}`,
-    consentText: version.consentText,
-    fields: version.fields,
-  });
-  db.issuedForms.push(created);
-  saveMockRecords();
-  return { data: presentIssued(created, false) };
+  const created = reissueOutdated(found.item);
+  return "error" in created ? created : { data: presentIssued(created.data, false) };
 }

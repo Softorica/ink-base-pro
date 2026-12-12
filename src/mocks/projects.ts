@@ -156,7 +156,7 @@ const harbor: Project[] = [
     status: "in_progress",
     milestones: [{ id: "prj_hb_cover_m1", label: "Outline", done: false }],
     references: [],
-    sessions: [{ id: "prj_hb_cover_s1", bookingId: "bkg_hb_3" }, { id: "prj_hb_cover_s2", bookingId: "bkg_hb_7" }],
+    sessions: [{ id: "prj_hb_cover_s1", bookingId: "bkg_hb_3" }, { id: "prj_hb_cover_s2", bookingId: "bkg_hb_7" }, { id: "prj_hb_cover_s3", bookingId: "bkg_rx_forms" }],
     designs: [design("prj_hb_cover", 1, "Back outline", true)],
     history: [{ at: ago(11), actorId: "usr_casey", reason: "Split across two visits." }],
   }),

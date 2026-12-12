@@ -1,10 +1,10 @@
 import { can } from "@/lib/permissions";
 import { denied, failure } from "@/mocks/booking-access";
-import { db } from "@/mocks/db";
+import { db, saveMockRecords } from "@/mocks/db";
 import { signIssued } from "@/mocks/form-sign";
 import { formStatus } from "@/mocks/form-status";
 import { createTemplate, issueTemplate, publishTemplate } from "@/mocks/form-templates";
-import type { FormTemplate, IssuedForm } from "@/schemas/forms";
+import { issuedFormSchema, type FormTemplate, type IssuedForm } from "@/schemas/forms";
 import { useSessionStore } from "@/stores/session-store";
 
 export function handleForms(path: string, method: string, body: unknown) {
@@ -118,6 +118,32 @@ export function presentIssued(item: IssuedForm, staff: boolean) {
     status: formStatus(item, currentVersion(item)),
     canPrint: staff && Boolean(item.signedAt),
   };
+}
+
+export function reissueOutdated(item: IssuedForm) {
+  const current = currentVersion(item);
+  if (formStatus(item, current) !== "outdated") {
+    return failure("VALIDATION", "This form is outdated. A new signature is required.", { form: ["current"] });
+  }
+  const template = db.formTemplates.find((entry) => entry.id === item.templateId);
+  const version = template?.versions.find((entry) => entry.number === current);
+  if (!template || !version) {
+    return missing();
+  }
+  const created = issuedFormSchema.parse({
+    id: `frm_${crypto.randomUUID().slice(0, 8)}`,
+    organizationId: item.organizationId,
+    templateId: template.id,
+    versionNumber: current,
+    clientId: item.clientId,
+    bookingId: item.bookingId,
+    token: `sign_${crypto.randomUUID().slice(0, 8)}`,
+    consentText: version.consentText,
+    fields: version.fields,
+  });
+  db.issuedForms.push(created);
+  saveMockRecords();
+  return { data: created };
 }
 
 function currentVersion(item: IssuedForm) {

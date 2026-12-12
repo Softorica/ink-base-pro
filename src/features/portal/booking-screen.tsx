@@ -55,6 +55,7 @@ export function BookingScreen({ id }: { id: string }) {
       <h1 className="text-xl font-semibold">{view.serviceName}</h1>
       <p>{view.artistName}</p>
       <p id="booking-status">{t(view.status)}</p>
+      <p className="text-sm">{t("reference", { code: view.id })}</p>
       <p className="text-sm text-muted-foreground">{view.startsAt}</p>
       {alert instanceof ApiError ? <p role="alert" className="text-sm text-destructive">{alert.message}</p> : null}
       {view.allowed && view.feeMinor > 0 ? <p id="cancel-fee">{`${t("fee")} ${formatMinor(view.feeMinor, "USD")}`}</p> : null}

@@ -1,2 +1,7 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿"use client";
 
+import { KioskDone } from "@/features/kiosk/done-screen";
+
+export default function KioskDonePage() {
+  return <KioskDone />;
+}

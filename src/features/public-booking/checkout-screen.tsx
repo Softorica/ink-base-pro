@@ -72,6 +72,7 @@ export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string 
       {verifying ? <h2 className="text-xl font-semibold">{t("verifying")}</h2> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {outcome === "confirmed" ? <h2 className="text-xl font-semibold">{t("confirmed")}</h2> : null}
+      {outcome === "confirmed" ? <p className="text-sm">{t("reference", { code: hold.id })}</p> : null}
       {outcome === "pending" && result?.method === "bank" ? (
         <>
           <h2 className="text-xl font-semibold">{t("bankPending")}</h2>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import SignaturePad from "signature_pad";
 
-export function SignatureCanvas({ label, onChange }: { label: string; onChange: (value: string) => void }) {
+export function SignatureCanvas({ label, onChange, height = 120 }: { label: string; onChange: (value: string) => void; height?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onChangeRef = useRef(onChange);
 
@@ -22,7 +22,7 @@ export function SignatureCanvas({ label, onChange }: { label: string; onChange: 
       const ratio = Math.max(window.devicePixelRatio || 1, 1);
       const width = canvas.parentElement?.clientWidth ?? 280;
       canvas.width = Math.floor(width * ratio);
-      canvas.height = Math.floor(120 * ratio);
+      canvas.height = Math.floor(height * ratio);
       canvas.getContext("2d")?.setTransform(ratio, 0, 0, ratio, 0, 0);
       pad.clear();
       if (strokes.length > 0) {
@@ -38,11 +38,11 @@ export function SignatureCanvas({ label, onChange }: { label: string; onChange: 
       window.removeEventListener("resize", resize);
       pad.off();
     };
-  }, []);
+  }, [height]);
 
   return (
     <div className="w-full max-w-full overflow-hidden">
-      <canvas ref={canvasRef} aria-label={label} className="block h-[120px] w-full max-w-full rounded-md border border-input bg-white" />
+      <canvas ref={canvasRef} aria-label={label} className="block w-full max-w-full rounded-md border border-input bg-white" style={{ height }} />
     </div>
   );
 }

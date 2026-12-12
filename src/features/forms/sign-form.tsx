@@ -12,7 +12,7 @@ import type { FormField, IssuedView } from "@/schemas/forms";
 
 const control = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
-export function SignForm({ form, pending, error, onSubmit }: { form: IssuedView; pending: boolean; error: unknown; onSubmit: (body: unknown) => void }) {
+export function SignForm({ form, pending, error, onSubmit, padHeight }: { form: IssuedView; pending: boolean; error: unknown; onSubmit: (body: unknown) => void; padHeight?: number }) {
   const t = useTranslations("consent");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [signer, setSigner] = useState("");
@@ -44,7 +44,7 @@ export function SignForm({ form, pending, error, onSubmit }: { form: IssuedView;
         <Label htmlFor="form-typed">{t("typedSignature")}</Label>
         <Input id="form-typed" value={typed} onChange={(event) => setTyped(event.target.value)} />
       </div>
-      <SignatureCanvas label={t("drawnSignature")} onChange={setDrawn} />
+      <SignatureCanvas label={t("drawnSignature")} onChange={setDrawn} height={padHeight} />
       <Button type="submit" disabled={pending}>{t("sign")}</Button>
     </form>
   );

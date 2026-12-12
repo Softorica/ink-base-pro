@@ -1,15 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { AppHeader } from "@/components/layout/app-header";
 import { RouteGuard } from "@/components/layout/route-guard";
 import { SessionGuard } from "@/components/layout/session-guard";
-import { visibleNav } from "@/lib/navigation";
-import { organizationById } from "@/lib/session";
+import { Button } from "@/components/ui/button";
+import { useKioskStore } from "@/features/kiosk/kiosk-store";
 import { useSessionStore } from "@/stores/session-store";
+
+const IDLE_MS = 60_000;
+const TTL_MS = 5 * 60_000;
+const WARN_MS = 15_000;
 
 export function KioskShell({ children }: { children: React.ReactNode }) {
   return (
@@ -20,42 +23,50 @@ export function KioskShell({ children }: { children: React.ReactNode }) {
 }
 
 function KioskFrame({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("nav");
-  const pathname = usePathname();
-  const role = useSessionStore((state) => state.role);
+  const t = useTranslations("kiosk");
+  const router = useRouter();
+  const resetTick = useKioskStore((state) => state.resetTick);
   const organizationId = useSessionStore((state) => state.organizationId);
-  if (!organizationId) {
-    return children;
-  }
-  const organization = organizationById(organizationId);
-  const steps = visibleNav("kiosk", role, organization.ownerType);
+  const reset = useKioskStore((state) => state.reset);
+  const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine);
+  const [left, setLeft] = useState(IDLE_MS);
+
+  useEffect(() => {
+    const mark = () => useKioskStore.getState().touch();
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    window.addEventListener("pointerdown", mark);
+    window.addEventListener("keydown", mark);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    const timer = window.setInterval(() => {
+      const state = useKioskStore.getState();
+      const now = Date.now();
+      const remaining = Math.min(IDLE_MS - (now - state.lastActive), TTL_MS - (now - state.startedAt));
+      setLeft(remaining);
+      if (remaining <= 0) {
+        state.reset();
+        router.replace("/kiosk");
+      }
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pointerdown", mark);
+      window.removeEventListener("keydown", mark);
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, [router]);
 
   return (
     <div className="min-h-full bg-background">
-      <AppHeader showMenu={false} />
-      <div className="border-b border-border bg-card px-4">
-        <nav aria-label={t("kiosk")} className="flex h-header items-center gap-2 overflow-x-auto">
-          {steps.map((step) => {
-            const active = pathname === step.href;
-            return (
-              <Link
-                key={step.href}
-                href={step.href}
-                aria-current={active ? "step" : undefined}
-                className={
-                  active
-                    ? "rounded-lg bg-sidebar-accent px-3 py-2 text-sm font-medium text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    : "rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                }
-              >
-                {step.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-      <main className="px-4 py-6 pb-16">
-        <RouteGuard>{children}</RouteGuard>
+      <header className="flex items-center justify-between gap-3 px-4 py-4">
+        <p id="kiosk-countdown" className="text-lg font-medium">{left <= WARN_MS ? t("resetting", { seconds: Math.max(0, Math.ceil(left / 1000)) }) : ""}</p>
+        <Button type="button" variant="outline" className="h-12 px-4 text-base" onClick={() => { reset(); router.push("/reception"); }}>{t("exit")}</Button>
+      </header>
+      {offline ? <p role="alert" className="px-4 text-lg">{t("offline")}</p> : null}
+      <main className="px-4 py-6">
+        {organizationId ? <RouteGuard key={resetTick}>{children}</RouteGuard> : <div key={resetTick}>{children}</div>}
       </main>
     </div>
   );

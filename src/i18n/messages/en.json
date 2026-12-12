@@ -749,6 +749,7 @@
     "cancel": "Cancel booking",
     "cancelled": "Cancelled",
     "released": "This slot is open again.",
+    "reference": "Reference {code}",
     "choose": "Choose"
   },
   "clients": {
@@ -990,6 +991,7 @@
     "empty": "No arrivals today",
     "emptyBody": "Checked-in guests and walk-ins show up here.",
     "checkIn": "Check in",
+    "openKiosk": "Open kiosk",
     "assign": "Assign station",
     "station": "Station",
     "stations": "Stations",
@@ -1339,6 +1341,7 @@
   },
   "portal": {
     "appointments": "My appointments",
+    "reference": "Reference {code}",
     "manage": "Manage booking",
     "past": "Past visits",
     "noVisits": "No visits yet.",
@@ -1411,5 +1414,21 @@
     "refunded": "Refunded",
     "partially_refunded": "Partially refunded",
     "draft": "Draft"
+  },
+  "kiosk": {
+    "title": "Check in",
+    "reference": "Booking reference",
+    "phone": "Last 4 digits of the phone",
+    "find": "Find visit",
+    "continue": "Continue",
+    "offline": "The kiosk is offline.",
+    "exit": "Exit kiosk",
+    "resetting": "Resetting in {seconds}s",
+    "done": "You're checked in.",
+    "doneBody": "This screen clears itself.",
+    "blocked": "Consent is required before check-in.",
+    "project": "Project",
+    "empty": "Find a visit to continue.",
+    "checkIn": "Check in"
   }
 }

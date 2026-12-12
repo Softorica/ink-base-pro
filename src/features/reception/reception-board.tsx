@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -27,9 +28,12 @@ export function ReceptionBoard() {
   const data = query.data;
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("summary")}</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("summary")}</p>
+        </div>
+        <Link href="/kiosk" className="text-sm text-primary">{t("openKiosk")}</Link>
       </header>
       {data.arrivals.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : <Queue data={data} />}
       <Stations data={data} />
