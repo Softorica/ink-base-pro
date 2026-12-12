@@ -10,6 +10,7 @@ export const paymentSchema = z.object({
   organizationId: z.string().min(1),
   invoiceId: z.string().default(""),
   bookingId: z.string().default(""),
+  branchId: z.string().default(""),
   amountMinor: z.number().int().nonnegative(),
   status: z.enum(PAYMENT_STATUSES),
   tender: z.enum(TENDERS).default("cash"),

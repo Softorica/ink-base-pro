@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { bookings } from "@/mocks/bookings";
+import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
 import { branches } from "@/mocks/branches";
 import { clientSegments, clients } from "@/mocks/clients";
 import { formTemplates, issuedForms } from "@/mocks/forms";
@@ -47,6 +48,7 @@ import { quoteSchema } from "@/schemas/quotes";
 import { invoiceSchema } from "@/schemas/invoices";
 import { ledgerEntrySchema, paymentSchema } from "@/schemas/payments";
 import { creditNoteSchema, disputeSchema, providerEventSchema, refundSchema, statementLineSchema } from "@/schemas/reconciliation";
+import { claimSchema, commissionStatementSchema, dayCloseSchema, expenseSchema, policySchema } from "@/schemas/finance-ops";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -61,7 +63,7 @@ export const db = {
   services: z.array(serviceSchema).parse(services),
   clients: z.array(clientSchema).parse(clients),
   segments: z.array(clientSegmentSchema).parse(clientSegments),
-  bookings: z.array(bookingSchema).parse(bookings),
+  bookings: z.array(bookingSchema).parse([...bookings, ...commissionVisits]),
   waitlist: [] as z.infer<typeof waitlistEntrySchema>[],
   plans: z.array(planSchema).parse(plans),
   profiles: z.array(studioProfileSchema).parse(profiles),
@@ -75,13 +77,18 @@ export const db = {
   taxProfiles: z.array(taxProfileSchema).parse(taxProfiles),
   quotes: z.array(quoteSchema).parse(quotes),
   invoices: z.array(invoiceSchema).parse(invoices),
-  payments: z.array(paymentSchema).parse(payments),
+  payments: z.array(paymentSchema).parse([...payments, ...commissionPayments]),
   ledger: z.array(ledgerEntrySchema).parse(seedLedger(z.array(paymentSchema).parse(payments))),
   creditNotes: z.array(creditNoteSchema).parse(creditNotes),
   refunds: z.array(refundSchema).parse(refunds),
   statementLines: z.array(statementLineSchema).parse(statementLines),
   disputes: z.array(disputeSchema).parse(disputes),
   providerEvents: z.array(providerEventSchema).parse(providerEvents),
+  expenses: z.array(expenseSchema).parse(expenses),
+  commissionStatements: z.array(commissionStatementSchema).parse(commissionStatements),
+  policies: z.array(policySchema).parse(policies),
+  claims: z.array(claimSchema).parse(claims),
+  dayCloses: z.array(dayCloseSchema).parse(dayCloses),
 };
 
 const seedRecords = {
@@ -112,6 +119,11 @@ const seedRecords = {
   statementLines: structuredClone(db.statementLines),
   disputes: structuredClone(db.disputes),
   providerEvents: structuredClone(db.providerEvents),
+  expenses: structuredClone(db.expenses),
+  commissionStatements: structuredClone(db.commissionStatements),
+  policies: structuredClone(db.policies),
+  claims: structuredClone(db.claims),
+  dayCloses: structuredClone(db.dayCloses),
 };
 
 const stored = readMockEnvelope();
@@ -143,6 +155,11 @@ if (stored) {
   applyRecords(statementLineSchema, db.statementLines, stored.statementLines);
   applyRecords(disputeSchema, db.disputes, stored.disputes);
   applyRecords(providerEventSchema, db.providerEvents, stored.providerEvents);
+  applyRecords(expenseSchema, db.expenses, stored.expenses);
+  applyRecords(commissionStatementSchema, db.commissionStatements, stored.commissionStatements);
+  applyRecords(policySchema, db.policies, stored.policies);
+  applyRecords(claimSchema, db.claims, stored.claims);
+  applyRecords(dayCloseSchema, db.dayCloses, stored.dayCloses);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -175,6 +192,11 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     statementLines: changedById(db.statementLines, seedRecords.statementLines),
     disputes: changedById(db.disputes, seedRecords.disputes),
     providerEvents: changedById(db.providerEvents, seedRecords.providerEvents),
+    expenses: changedById(db.expenses, seedRecords.expenses),
+    commissionStatements: changedById(db.commissionStatements, seedRecords.commissionStatements),
+    policies: changedById(db.policies, seedRecords.policies),
+    claims: changedById(db.claims, seedRecords.claims),
+    dayCloses: changedById(db.dayCloses, seedRecords.dayCloses),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

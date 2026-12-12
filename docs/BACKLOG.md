@@ -62,3 +62,6 @@ Deferred work that is outside the current frontend phase.
 - Starting a session without a station shows No assigned workstation. Missing or outdated consent blocks start. Materials are free text until inventory lots exist.
 - Walk-in cash collection opens Collect payment for the new booking. Missed-check-in reminders stay in Notifications.
 - Offline kiosk, session-overlap blocking, and kiosk privacy are not automated.
+- Expense categories are Supplies, Rent, Utilities, Marketing, and Other. A receipt is stored as a file name and size. Expenses and day close are Owner and Finance. Insurance records are Owner and Manager. The revenue report stays with Reports.
+- A commission period is the UTC month of the completed booking. The base is verified and partially refunded payments on those bookings, minus the refunded amount. The rate is commissionRateBps on the staff membership. An artist sees only their own statements. Owner and Finance approve and can mark a payout date. Approving locks the stored base and commission.
+- Renewal reminders list policies that expire within 60 days. A day close compares counted cash with verified cash payments and cash refunds for that branch and day. A non-zero difference needs a reason, and closing locks the day.

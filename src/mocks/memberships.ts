@@ -8,6 +8,7 @@ export const memberships = [
     role: "owner",
     branchScope: "br_northline",
     status: "active",
+    commissionRateBps: 2000,
   },
   {
     id: "mem_jordan",
@@ -16,6 +17,7 @@ export const memberships = [
     role: "owner",
     branchScope: null,
     status: "active",
+    commissionRateBps: 0,
   },
   {
     id: "mem_sam",
@@ -24,6 +26,7 @@ export const memberships = [
     role: "manager",
     branchScope: null,
     status: "active",
+    commissionRateBps: 0,
   },
   {
     id: "mem_riley",
@@ -32,6 +35,7 @@ export const memberships = [
     role: "receptionist",
     branchScope: "br_capitol",
     status: "active",
+    commissionRateBps: 0,
   },
   {
     id: "mem_avery",
@@ -40,6 +44,7 @@ export const memberships = [
     role: "artist",
     branchScope: "br_ballard",
     status: "active",
+    commissionRateBps: 2000,
   },
   {
     id: "mem_rowan",
@@ -48,6 +53,7 @@ export const memberships = [
     role: "artist",
     branchScope: "br_ballard",
     status: "active",
+    commissionRateBps: 1000,
   },
   {
     id: "mem_quinn",
@@ -56,6 +62,7 @@ export const memberships = [
     role: "finance",
     branchScope: null,
     status: "active",
+    commissionRateBps: 0,
   },
   {
     id: "mem_casey_northline",
@@ -64,6 +71,7 @@ export const memberships = [
     role: "owner",
     branchScope: "br_northline",
     status: "active",
+    commissionRateBps: 0,
   },
   {
     id: "mem_casey_harbor",
@@ -72,5 +80,6 @@ export const memberships = [
     role: "artist",
     branchScope: "br_capitol",
     status: "active",
+    commissionRateBps: 0,
   },
 ] as const satisfies readonly Membership[];

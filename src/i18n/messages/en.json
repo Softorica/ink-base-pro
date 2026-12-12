@@ -1172,5 +1172,60 @@
     "refunded": "Refunded",
     "chargedBack": "Charged-back portion",
     "replay": "Replay event"
+  },
+  "expenses": {
+    "title": "Expenses",
+    "add": "Add expense",
+    "edit": "Edit expense",
+    "save": "Save",
+    "export": "Export CSV",
+    "total": "Total",
+    "category": "Category",
+    "branch": "Branch",
+    "vendor": "Vendor",
+    "amount": "Amount",
+    "date": "Date",
+    "receipt": "Receipt",
+    "all": "All",
+    "supplies": "Supplies",
+    "rent": "Rent",
+    "utilities": "Utilities",
+    "marketing": "Marketing",
+    "other": "Other"
+  },
+  "commissions": {
+    "title": "Commissions",
+    "base": "Base",
+    "commission": "Commission",
+    "approve": "Approve",
+    "approved": "Approved",
+    "open": "Open",
+    "paid": "Paid on",
+    "markPaid": "Mark paid"
+  },
+  "insurance": {
+    "title": "Insurance records",
+    "reminders": "Renewal reminders",
+    "editor": "Coverage editor",
+    "carrier": "Carrier",
+    "number": "Policy number",
+    "coverage": "Coverage",
+    "starts": "Starts",
+    "expires": "Expires",
+    "document": "Document",
+    "update": "Update",
+    "saved": "Coverage saved.",
+    "claims": "Claim record"
+  },
+  "dayClose": {
+    "title": "Day close",
+    "branch": "Branch",
+    "day": "Day",
+    "expected": "Expected cash",
+    "counted": "Counted cash",
+    "difference": "Difference",
+    "reason": "Reason",
+    "close": "Close",
+    "closed": "This day is closed."
   }
 }

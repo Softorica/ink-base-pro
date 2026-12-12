@@ -46,6 +46,7 @@ export const membershipSchema = z.object({
   role: roleIdSchema,
   branchScope: z.string().min(1).nullable(),
   status: z.string().min(1),
+  commissionRateBps: z.number().int().min(0).max(10000).default(0),
 });
 
 export const roleSchema = z.object({
