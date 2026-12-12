@@ -1,5 +1,6 @@
 import { handleAuth, warmMockAuth } from "@/mocks/auth/dispatch";
 import { handleClients } from "@/mocks/client-api";
+import { handleAftercare } from "@/mocks/aftercare-api";
 import { handleInquiries } from "@/mocks/inquiry-api";
 import { handleForms } from "@/mocks/form-api";
 import { handleReception, handleSessions } from "@/mocks/session-api";
@@ -167,6 +168,8 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                         ? handleInvoices(path, options?.method ?? "GET", options?.body)
                         : path.startsWith("/quotes")
                         ? handleQuotes(path, options?.method ?? "GET", options?.body)
+                        : path.startsWith("/aftercare")
+                          ? handleAftercare(path, options?.method ?? "GET")
                         : path.startsWith("/forms")
                     ? handleForms(path, options?.method ?? "GET", options?.body)
                     : path.startsWith("/reception")

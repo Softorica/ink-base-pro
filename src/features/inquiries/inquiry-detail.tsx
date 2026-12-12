@@ -61,6 +61,7 @@ function InquiryRecord({ inquiry }: { inquiry: InquiryDetail }) {
         <h1 className="text-xl font-semibold">{inquiry.name}</h1>
         <p className="break-all text-sm text-muted-foreground">{inquiry.email} · {inquiry.phone} · {inquiry.source}</p>
         <p className="text-sm">{inquiry.style} · {inquiry.placement} · {formatMinor(inquiry.budgetMinor, "USD")}</p>
+        {inquiry.description ? <p className="text-sm">{inquiry.description}</p> : null}
       </header>
       {notice ? <p className="text-sm">{notice}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2">

@@ -95,6 +95,7 @@ export const appRoutes = [
   "/portal/appointments",
   "/portal/projects",
   "/portal/forms",
+  "/portal/forms/frm_nl_alex_wait",
   "/portal/payments",
   "/portal/aftercare",
   "/portal/profile",

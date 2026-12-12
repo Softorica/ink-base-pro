@@ -1,17 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
+import { PlansPanel } from "@/features/aftercare/plans-panel";
 import { useFormList } from "@/features/forms/use-forms";
 import { ApiError } from "@/lib/api/client";
+import { can } from "@/lib/permissions";
+import { useSessionStore } from "@/stores/session-store";
 
 export function FormList() {
   const t = useTranslations("consent");
+  const role = useSessionStore((state) => state.role);
+  const [tab, setTab] = useState<"templates" | "plans">("templates");
   const query = useFormList();
   if (query.error instanceof ApiError && query.error.code === "FORBIDDEN") {
     return <PermissionDenied />;
@@ -31,7 +37,15 @@ export function FormList() {
         </div>
         <Link href="/forms/new" className="text-sm text-primary">{t("newTemplate")}</Link>
       </header>
-      {query.data.templates.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : (
+      {can(role, "studio.consent.edit") ? (
+        <div role="tablist" aria-label={t("title")} className="flex gap-2">
+          <button type="button" role="tab" aria-selected={tab === "templates"} className="rounded-md border border-border px-3 py-1.5 text-sm" onClick={() => setTab("templates")}>{t("templates")}</button>
+          <button type="button" role="tab" aria-selected={tab === "plans"} className="rounded-md border border-border px-3 py-1.5 text-sm" onClick={() => setTab("plans")}>{t("plans")}</button>
+        </div>
+      ) : null}
+      {tab === "plans" ? <PlansPanel /> : null}
+      {tab === "templates" && query.data.templates.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
+      {tab === "templates" && query.data.templates.length > 0 ? (
         <ul className="space-y-2">
           {query.data.templates.map((item) => (
             <li key={item.id}>
@@ -40,11 +54,11 @@ export function FormList() {
             </li>
           ))}
         </ul>
-      )}
-      <section className="space-y-2" aria-label={t("issued")}>
+      ) : null}
+      {tab === "templates" ? <section className="space-y-2" aria-label={t("issued")}>
         <h2 className="text-sm font-semibold">{t("issued")}</h2>
         <IssuedRows rows={query.data.issued} />
-      </section>
+      </section> : null}
     </div>
   );
 }

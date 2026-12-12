@@ -9,7 +9,7 @@ export const organizations = [
     status: "active",
     connectStatus: "not_connected",
     dualControlBankVerification: false,
-    cancellationPolicy: { noticeHours: 336, feeMinor: 2500 },
+    cancellationPolicy: { noticeHours: 48, feeMinor: 2500 },
   },
   {
     id: "org_harbor",
@@ -19,6 +19,6 @@ export const organizations = [
     status: "active",
     connectStatus: "enabled",
     dualControlBankVerification: true,
-    cancellationPolicy: { noticeHours: 336, feeMinor: 2500 },
+    cancellationPolicy: { noticeHours: 48, feeMinor: 2500 },
   },
 ] as const satisfies readonly Organization[];

@@ -1,10 +1,7 @@
 ﻿"use client";
 
-import { useTranslations } from "next-intl";
-
-import { EmptyState } from "@/components/shared/empty-state";
+import { PortalForms } from "@/features/portal/forms-screen";
 
 export default function FormsPage() {
-  const t = useTranslations("portal");
-  return <EmptyState title={t("forms")} description={t("availableSoon")} />;
+  return <PortalForms />;
 }

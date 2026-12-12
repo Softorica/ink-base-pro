@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { aftercarePlans, careRecords } from "@/mocks/aftercare-seed";
 import { bookings } from "@/mocks/bookings";
 import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
 import { hygieneLogs, lots, purchaseOrders, stockItems, suppliers } from "@/mocks/inventory-seed";
@@ -57,6 +58,7 @@ import { hygieneLogSchema, lotLinkSchema, lotSchema, movementSchema, purchaseOrd
 import { giftCardSchema, loyaltyRuleSchema, promoCreditSchema, promotionSchema, walletSchema } from "@/schemas/loyalty";
 import { connectAccountSchema, connectRequestSchema, paymentSettingsSchema } from "@/schemas/connect";
 import { platformInvoiceSchema, subscriptionSchema } from "@/schemas/subscription";
+import { aftercarePlanSchema, careRecordSchema } from "@/schemas/aftercare";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -114,6 +116,8 @@ export const db = {
   paymentSettings: z.array(paymentSettingsSchema).parse(paymentSettings),
   subscriptions: z.array(subscriptionSchema).parse(subscriptions),
   platformInvoices: z.array(platformInvoiceSchema).parse(platformInvoices),
+  aftercarePlans: z.array(aftercarePlanSchema).parse(aftercarePlans),
+  careRecords: z.array(careRecordSchema).parse(careRecords),
 };
 
 const seedRecords = {
@@ -166,6 +170,8 @@ const seedRecords = {
   paymentSettings: structuredClone(db.paymentSettings),
   subscriptions: structuredClone(db.subscriptions),
   platformInvoices: structuredClone(db.platformInvoices),
+  aftercarePlans: structuredClone(db.aftercarePlans),
+  careRecords: structuredClone(db.careRecords),
 };
 
 const stored = readMockEnvelope();
@@ -219,6 +225,8 @@ if (stored) {
   applyRecords(paymentSettingsSchema, db.paymentSettings, stored.paymentSettings);
   applyRecords(subscriptionSchema, db.subscriptions, stored.subscriptions);
   applyRecords(platformInvoiceSchema, db.platformInvoices, stored.platformInvoices);
+  applyRecords(aftercarePlanSchema, db.aftercarePlans, stored.aftercarePlans);
+  applyRecords(careRecordSchema, db.careRecords, stored.careRecords);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -273,6 +281,8 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     paymentSettings: changedById(db.paymentSettings, seedRecords.paymentSettings),
     subscriptions: changedById(db.subscriptions, seedRecords.subscriptions),
     platformInvoices: changedById(db.platformInvoices, seedRecords.platformInvoices),
+    aftercarePlans: changedById(db.aftercarePlans, seedRecords.aftercarePlans),
+    careRecords: changedById(db.careRecords, seedRecords.careRecords),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

@@ -1,5 +1,7 @@
 import { failure } from "@/mocks/booking-access";
 
+import { addJournal, addPhoto, portalCare, requestTouchUp } from "./aftercare-api";
+import { listPortalForms, portalForm, resignPortalForm, signPortalForm } from "./portal-forms";
 import { checkout, listMoney, receipt, verifyPayment } from "./portal-pay";
 import { readProfile, saveProfile } from "./portal-profile";
 import { approveDesign, listProjects, projectDetail, requestChanges } from "./portal-projects";
@@ -55,6 +57,30 @@ export function handlePortal(path: string, method: string, body: unknown) {
   }
   if (area === "profile" && method === "POST") {
     return saveProfile(body);
+  }
+  if (area === "forms" && method === "GET" && !id) {
+    return listPortalForms();
+  }
+  if (area === "forms" && method === "GET") {
+    return portalForm(id);
+  }
+  if (area === "forms" && method === "POST" && action === "sign") {
+    return signPortalForm(id, body);
+  }
+  if (area === "forms" && method === "POST" && action === "resign") {
+    return resignPortalForm(id);
+  }
+  if (area === "aftercare" && method === "GET") {
+    return portalCare();
+  }
+  if (area === "aftercare" && method === "POST" && action === "journal") {
+    return addJournal(id, body);
+  }
+  if (area === "aftercare" && method === "POST" && action === "photo") {
+    return addPhoto(id, body);
+  }
+  if (area === "aftercare" && method === "POST" && action === "touch-up") {
+    return requestTouchUp(id, body);
   }
   return failure("NOT_FOUND", "That portal action was not found.", { id: ["Unknown id"] });
 }

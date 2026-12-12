@@ -149,7 +149,53 @@ export function createBookings(now = new Date()): Booking[] {
     ...pastVisits("bkg_hbp", "org_harbor", "svc_custom", harbor, "usr_casey", extraHistoryIds("org_harbor"), now),
     ...guestConfirmation(harbor, now),
     ...receptionArrivals(now),
+    ...policyVisits(northline, "nl", "cli_alex", "usr_maya", "svc_flash"),
+    ...policyVisits(harbor, "hb", "cli_noah", "usr_jordan", "svc_custom"),
   ];
+}
+
+function policyVisits(
+  branch: (typeof branches)[number],
+  prefix: string,
+  clientId: string,
+  artistId: string,
+  serviceId: string,
+): Booking[] {
+  return [
+    policyVisit(`bkg_${prefix}_soon`, branch, clientId, artistId, serviceId, 20, "verified", 5000),
+    policyVisit(`bkg_${prefix}_later`, branch, clientId, artistId, serviceId, 120, "pending", 0),
+  ];
+}
+
+function policyVisit(
+  id: string,
+  branch: (typeof branches)[number],
+  clientId: string,
+  artistId: string,
+  serviceId: string,
+  hours: number,
+  depositStatus: "verified" | "pending",
+  depositAmountCents: number,
+): Booking {
+  return {
+    id,
+    organizationId: branch.organizationId,
+    branchId: branch.id,
+    clientId,
+    serviceId,
+    artistId,
+    startsAt: new Date(Date.now() + hours * 3_600_000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    durationMinutes: 30,
+    status: "confirmed",
+    notes: "",
+    station: "Policy",
+    depositStatus,
+    depositAmountCents,
+    holdExpiresAt: null,
+    history: [],
+    messages: [],
+    version: 1,
+  };
 }
 
 function pastVisits(

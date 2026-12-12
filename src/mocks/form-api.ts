@@ -54,9 +54,9 @@ function publicForm(token: string, method: string, body: unknown) {
   }
   if (method === "POST") {
     const result = signIssued(item, body, currentVersion(item));
-    return "error" in result ? result : { data: issuedView(item, false) };
+    return "error" in result ? result : { data: presentIssued(item, false) };
   }
-  return method === "GET" ? { data: issuedView(item, false) } : missing();
+  return method === "GET" ? { data: presentIssued(item, false) } : missing();
 }
 
 function staffIssued(id: string, action: string, method: string, body: unknown, organizationId: string) {
@@ -65,11 +65,11 @@ function staffIssued(id: string, action: string, method: string, body: unknown, 
     return item ? denied() : missing();
   }
   if (method === "GET") {
-    return { data: issuedView(item, true) };
+    return { data: presentIssued(item, true) };
   }
   if (method === "POST" && action === "sign") {
     const result = signIssued(item, body, currentVersion(item));
-    return "error" in result ? result : { data: issuedView(item, true) };
+    return "error" in result ? result : { data: presentIssued(item, true) };
   }
   return missing();
 }
@@ -110,7 +110,7 @@ function templateView(template: FormTemplate, canEdit: boolean) {
   };
 }
 
-function issuedView(item: IssuedForm, staff: boolean) {
+export function presentIssued(item: IssuedForm, staff: boolean) {
   return {
     ...item,
     templateName: templateName(item.templateId),

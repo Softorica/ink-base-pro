@@ -1,5 +1,6 @@
 import { atLocalTime, civilToday, instantDate } from "@/lib/studio-dates";
 import { failure, personName, stamp } from "@/mocks/booking-access";
+import { visitChangeTerms } from "@/mocks/cancellation-policy";
 import { db, saveMockRecords } from "@/mocks/db";
 import { openSlots } from "@/mocks/public-booking-slots";
 import { messageSchema } from "@/schemas/inquiries";
@@ -7,19 +8,6 @@ import { messageSchema } from "@/schemas/inquiries";
 import { ownedBooking, portalClient } from "./portal-access";
 
 const LOCKED = "This visit can no longer be changed.";
-
-function terms(booking: (typeof db.bookings)[number]) {
-  const organization = db.organizations.find((item) => item.id === booking.organizationId);
-  const policy = organization?.cancellationPolicy ?? { noticeHours: 336, feeMinor: 2500 };
-  const hours = (Date.parse(booking.startsAt) - Date.now()) / 3_600_000;
-  const open = booking.status !== "cancelled" && booking.status !== "completed" && hours > 0;
-  const inside = open && hours < policy.noticeHours;
-  return {
-    allowed: open,
-    feeMinor: inside ? policy.feeMinor : 0,
-    depositMinor: inside && booking.depositStatus === "verified" ? booking.depositAmountCents : 0,
-  };
-}
 
 function visit(booking: (typeof db.bookings)[number]) {
   return {
@@ -74,7 +62,7 @@ export function visitDetail(id: string, date: string) {
       artistName: personName(booking.artistId),
       branchName: branch?.name ?? "",
       date: day,
-      ...terms(booking),
+      ...visitChangeTerms(booking),
       depositDueMinor: booking.depositStatus === "verified" ? 0 : booking.depositAmountCents,
       slots,
       messages: booking.messages.map((item) => ({ ...item, author: personName(item.authorId) })),
@@ -91,7 +79,7 @@ export function cancelVisit(id: string) {
   if ("error" in booking) {
     return booking;
   }
-  const rule = terms(booking);
+  const rule = visitChangeTerms(booking);
   if (!rule.allowed) {
     return failure("VALIDATION", LOCKED, { booking: [LOCKED] });
   }
@@ -111,7 +99,7 @@ export function rescheduleVisit(id: string, body: unknown) {
   if ("error" in booking) {
     return booking;
   }
-  const rule = terms(booking);
+  const rule = visitChangeTerms(booking);
   if (!rule.allowed) {
     return failure("VALIDATION", LOCKED, { booking: [LOCKED] });
   }

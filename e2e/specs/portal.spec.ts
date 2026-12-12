@@ -38,8 +38,11 @@ test("Client portal (CLI-01): a studio screen is denied", async ({ page }) => {
 test("Client portal (CLI-01): cancel inside the policy window shows the fee and works", async ({ page }) => {
   await signIn(page, "alex.rivera@example.com");
   await expect(page).toHaveURL(/\/portal\/appointments$/);
-  await page.getByRole("link", { name: "Manage booking" }).click();
+  await page.goto("/portal/bookings/bkg_nl_later");
+  await expect(page.locator("#cancel-fee")).toHaveCount(0);
+  await page.goto("/portal/bookings/bkg_nl_soon");
   await expect(page.getByText("Cancellation fee USD 25.00")).toBeVisible();
+  await expect(page.getByText("This deposit is not returned USD 50.00")).toBeVisible();
   await page.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(page.locator("#booking-status")).toHaveText("Cancelled");
 });

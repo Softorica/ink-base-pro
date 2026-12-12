@@ -1,6 +1,7 @@
 import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime } from "@/lib/studio-dates";
 import { conflict, failure, stamp } from "@/mocks/booking-access";
+import { visitChangeTerms } from "@/mocks/cancellation-policy";
 import { db, saveMockRecords } from "@/mocks/db";
 import { bookingFor, listAvailability, openSlots, presentHold, publishedStudio } from "@/mocks/public-booking-slots";
 import type { ApiErrorBody } from "@/schemas/common";
@@ -170,6 +171,10 @@ function cancel(slug: string, id: string): { data: unknown } | { error: ApiError
   const booking = bookingFor(slug, id);
   if (!booking) {
     return failure("NOT_FOUND", "That booking was not found.", { id: ["Unknown id"] });
+  }
+  const terms = visitChangeTerms(booking);
+  if (!terms.allowed && booking.status !== "cancelled") {
+    return failure("VALIDATION", "This visit can no longer be changed.", { booking: ["locked"] });
   }
   if (booking.status !== "cancelled") {
     booking.status = "cancelled";

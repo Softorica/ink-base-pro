@@ -25,7 +25,7 @@ export const organizationSchema = z.object({
   cancellationPolicy: z.object({
     noticeHours: z.number().int().nonnegative(),
     feeMinor: z.number().int().nonnegative(),
-  }).default({ noticeHours: 336, feeMinor: 2500 }),
+  }).default({ noticeHours: 48, feeMinor: 2500 }),
 });
 
 export const branchSchema = z.object({

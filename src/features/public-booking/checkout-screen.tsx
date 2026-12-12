@@ -11,6 +11,7 @@ import { HoldClock } from "@/features/public-booking/hold-clock";
 import { cancelHold, payHold, verifyHold } from "@/features/public-booking/api";
 import { useHold } from "@/features/public-booking/use-public-booking";
 import { ApiError } from "@/lib/api/client";
+import { formatMinor } from "@/lib/money";
 import type { CheckoutResult } from "@/schemas/public-booking";
 
 export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string }) {
@@ -66,6 +67,7 @@ export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string 
       <p className="text-sm">{hold.artistName} · {hold.branchName} · {hold.date} · {hold.time}</p>
       <p className="text-sm">{t("deposit")}: {hold.depositLabel}</p>
       <p className="text-sm">{hold.policy}</p>
+      {hold.feeMinor > 0 ? <p className="text-sm">{`Cancellation fee ${formatMinor(hold.feeMinor, "USD")}`}</p> : null}
       {hold.status === "hold" && !result ? <HoldClock expiresAt={hold.expiresAt} /> : null}
       {verifying ? <h2 className="text-xl font-semibold">{t("verifying")}</h2> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}

@@ -1,4 +1,5 @@
 import { formatMinor } from "@/lib/money";
+import { cancellationCopy, visitChangeTerms } from "@/mocks/cancellation-policy";
 import { atLocalTime, instantDate, visitFits, weekdayOf } from "@/lib/studio-dates";
 import { artistsFor, conflict, failure, personName, suggestedDate } from "@/mocks/booking-access";
 import { db } from "@/mocks/db";
@@ -80,7 +81,8 @@ export function presentHold(booking: Booking): { data: unknown } | { error: ApiE
       status: booking.status,
       depositStatus: booking.depositStatus,
       depositLabel: formatMinor(depositMinor(service), service.price.currency),
-      policy: `${branch.appointmentPolicy} A cancellation releases the slot.`,
+      policy: cancellationCopy(booking, branch.appointmentPolicy),
+      ...visitChangeTerms(booking),
       expiresAt: booking.holdExpiresAt,
       expired,
       serviceName: service.name,

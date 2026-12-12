@@ -58,6 +58,7 @@ export const inquirySchema = z.object({
   artistId: z.string().default(""),
   assignedArtistId: z.string().default(""),
   clientId: z.string().default(""),
+  projectId: z.string().default(""),
   lostReason: z.string().default(""),
   quote: inquiryQuoteSchema.nullable().default(null),
   messages: z.array(messageSchema).default([]),

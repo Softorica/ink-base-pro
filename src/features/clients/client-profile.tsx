@@ -12,12 +12,13 @@ import { Button } from "@/components/ui/button";
 import { ClientForm } from "@/features/clients/client-form";
 import { ClientForms } from "@/features/forms/client-forms";
 import { ClientProjects } from "@/features/projects/client-projects";
+import { ClientCare } from "@/features/aftercare/client-care";
 import { ClientInvoices } from "@/features/invoices/client-invoices";
 import { useArchiveClient, useClient, useExportClient, useSaveClient } from "@/features/clients/use-clients";
 import { ApiError } from "@/lib/api/client";
 import type { ClientInput, ClientProfile } from "@/schemas/clients";
 
-const TABS = ["overview", "timeline", "forms", "projects", "finance"] as const;
+const TABS = ["overview", "timeline", "forms", "projects", "finance", "aftercare"] as const;
 type Tab = (typeof TABS)[number];
 
 export function ClientProfileScreen({ id }: { id: string }) {
@@ -97,6 +98,7 @@ function ClientRecord({ client }: { client: ClientProfile }) {
       {tab === "forms" ? <ClientForms clientId={client.id} /> : null}
       {tab === "projects" ? <ClientProjects clientId={client.id} /> : null}
       {tab === "finance" ? <ClientInvoices clientId={client.id} /> : null}
+      {tab === "aftercare" ? <ClientCare clientId={client.id} /> : null}
     </div>
   );
 }

@@ -34,6 +34,8 @@ export const holdViewSchema = z.object({
   depositStatus: z.string(),
   depositLabel: z.string(),
   policy: z.string(),
+  feeMinor: z.number().int().nonnegative().default(0),
+  depositMinor: z.number().int().nonnegative().default(0),
   expiresAt: z.string().nullable(),
   expired: z.boolean(),
   serviceName: z.string(),

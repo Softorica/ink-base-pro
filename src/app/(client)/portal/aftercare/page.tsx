@@ -1,10 +1,7 @@
 ﻿"use client";
 
-import { useTranslations } from "next-intl";
-
-import { EmptyState } from "@/components/shared/empty-state";
+import { PortalAftercare } from "@/features/portal/aftercare-screen";
 
 export default function AftercarePage() {
-  const t = useTranslations("portal");
-  return <EmptyState title={t("aftercare")} description={t("availableSoon")} />;
+  return <PortalAftercare />;
 }

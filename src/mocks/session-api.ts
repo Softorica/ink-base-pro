@@ -3,6 +3,7 @@ import { bookingConsent } from "@/mocks/form-status";
 import { denied, failure, owned, personName, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { ensureSession, isToday, queueStatus } from "@/mocks/session-status";
+import { assignAftercare } from "@/mocks/aftercare-api";
 import { consumeLot } from "@/mocks/inventory-api";
 import { clientName, openSession, saveNotes, signedConsent, view } from "@/mocks/session-present";
 import { useSessionStore } from "@/stores/session-store";
@@ -185,6 +186,7 @@ function finish(id: string) {
     session.finishedAt = stamp();
     opened.booking.status = "completed";
     opened.booking.history.push({ at: session.finishedAt, actorId: opened.actorId, action: "completed", reason: "" });
+    assignAftercare(opened.booking, opened.actorId);
     for (const project of db.projects) {
       const link = project.sessions.find((item) => item.bookingId === opened.booking.id);
       if (link && !link.done) {
