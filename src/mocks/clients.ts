@@ -132,10 +132,18 @@ function person(
     notes,
     tags,
     archived: false,
+    userId: "",
   };
 }
 
-export const clients = people;
+const portalUsers: Record<string, string> = {
+  cli_alex: "usr_alex",
+  cli_juniper: "usr_juniper",
+  cli_noah: "usr_noah",
+  cli_kai: "usr_kai",
+};
+
+export const clients = people.map((item) => ({ ...item, userId: portalUsers[item.id] ?? "" }));
 
 export function extraHistoryIds(organizationId: string) {
   return clients.filter((item) => item.organizationId === organizationId && !ORIGINAL.has(item.id)).map((item) => item.id);

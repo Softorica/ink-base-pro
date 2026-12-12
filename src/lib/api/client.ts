@@ -9,6 +9,7 @@ import { handlePayments } from "@/mocks/payment-api";
 import { handleReconciliation } from "@/mocks/reconciliation-api";
 import { handleCommissions, handleDayClose, handleExpenses, handleInsurance } from "@/mocks/finance-api";
 import { handleConnect } from "@/mocks/connect-api";
+import { handlePortal } from "@/mocks/portal-api";
 import { handleInventory } from "@/mocks/inventory-api";
 import { handleSubscription } from "@/mocks/subscription-api";
 import { handleLoyalty } from "@/mocks/loyalty-api";
@@ -69,6 +70,8 @@ function isCheckoutPath(path: string) {
     path.startsWith("/onboarding/webhook") ||
     path.includes("/checkout") ||
     path.includes("/payments/verify") ||
+    path.includes("/portal/payments/checkout") ||
+    path.includes("/portal/payments/") ||
     path.includes("/connect/provider")
   );
 }
@@ -124,6 +127,8 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
     ? handleAuth(path, options?.method ?? "GET", options?.body)
     : path.startsWith("/onboarding")
       ? handleOnboarding(path, options?.method ?? "GET", options?.body)
+      : path.startsWith("/portal")
+        ? handlePortal(path, options?.method ?? "GET", options?.body)
       : path.startsWith("/dashboard")
         ? handleDashboard(path)
         : path.startsWith("/calendar") || path.startsWith("/bookings")

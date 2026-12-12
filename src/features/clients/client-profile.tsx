@@ -115,6 +115,9 @@ function Timeline({ client }: { client: ClientProfile }) {
           </Link>
         </li>
       ))}
+      {client.messages.map((item) => (
+        <li key={item.id} className="rounded-md border border-border px-3 py-2 text-sm">{item.body}</li>
+      ))}
     </ul>
   );
 }

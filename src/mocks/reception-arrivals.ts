@@ -32,6 +32,7 @@ function arrival(
     depositAmountCents: depositAmountCents(services.find((item) => item.id === serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [],
+    messages: [],
     version: 1,
   };
 }

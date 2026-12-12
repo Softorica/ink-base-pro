@@ -5,7 +5,7 @@
 | Path | Put it here when |
 |---|---|
 | `src/app/(group)/` | The file is a route, a route layout, or page metadata. Pages stay thin and call feature or shared components. |
-| `src/features/<module>/` | The code belongs to one product module: components, hooks, API calls, and schemas. Create the folder when the module is built. Phase D modules: `clients`, `inquiries`, `projects`, `designs`, `forms`, `reception`, `sessions`. Phase E modules: `tax`, `quotes`, `invoices`, `payments`, `reconciliation`, `expenses`, `commissions`, `insurance`, `day-close`, `inventory`, `loyalty`, `connect`, `subscription`. |
+| `src/features/<module>/` | The code belongs to one product module: components, hooks, API calls, and schemas. Create the folder when the module is built. Phase D modules: `clients`, `inquiries`, `projects`, `designs`, `forms`, `reception`, `sessions`. Phase E modules: `tax`, `quotes`, `invoices`, `payments`, `reconciliation`, `expenses`, `commissions`, `insurance`, `day-close`, `inventory`, `loyalty`, `connect`, `subscription`. Phase F adds `portal`. |
 | `src/components/ui/` | The file is a shadcn primitive. Add one only when a screen needs it. |
 | `src/components/layout/` | Chrome shared by route groups: sidebar, header, studio/admin/client/kiosk shells. |
 | `src/components/dev/` | Controls that render only when `NODE_ENV` is development. |

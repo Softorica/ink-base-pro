@@ -92,6 +92,7 @@ function createClient(organizationId: string, body: unknown) {
     notes: built.notes,
     tags: built.tags,
     archived: false,
+    userId: "",
   };
   db.clients.push(client);
   saveMockRecords();
@@ -196,5 +197,8 @@ function present(client: Client, role: Parameters<typeof can>[0]) {
         status: item.status,
         startsAt: item.startsAt,
       })),
+    messages: db.bookings
+      .filter((item) => item.clientId === client.id)
+      .flatMap((item) => item.messages.map((message) => ({ id: message.id, body: message.body, at: message.at }))),
   };
 }

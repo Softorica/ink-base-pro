@@ -90,6 +90,7 @@ function createHold(organizationId: string, body: unknown): { data: unknown } | 
       { at: stamp(), actorId: "guest", action: "created", reason: "" },
       { at: stamp(), actorId: "guest", action: "held", reason: "" },
     ],
+    messages: [],
     version: 1,
   };
   if (conflict(booking)) {

@@ -99,6 +99,7 @@ export const clientProfileSchema = z.object({
       startsAt: z.string(),
     }),
   ),
+  messages: z.array(z.object({ id: z.string(), body: z.string(), at: z.string() })).default([]),
 });
 
 export type ClientList = z.infer<typeof clientListSchema>;

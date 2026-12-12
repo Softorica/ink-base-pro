@@ -193,6 +193,7 @@ export function buildBooking(input: {
     depositAmountCents: depositAmountCents(db.services.find((item) => item.id === input.serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [{ at: stamp(), actorId: input.actorId, action: "created", reason: "" }],
+    messages: [],
     version: 1,
   };
 }

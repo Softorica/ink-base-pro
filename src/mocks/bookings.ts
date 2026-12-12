@@ -41,6 +41,7 @@ function booking(
     depositAmountCents: depositAmountCents(services.find((item) => item.id === serviceId) ?? { price: { amountMinor: 0 } }),
     holdExpiresAt: null,
     history: [],
+    messages: [],
     version: 1,
   };
 }
@@ -198,6 +199,7 @@ function guestConfirmation(harbor: (typeof branches)[number], now: Date): Bookin
       depositAmountCents: depositAmountCents(services.find((item) => item.id === "svc_custom") ?? { price: { amountMinor: 0 } }),
       holdExpiresAt: null,
       history: [],
+      messages: [],
       version: 1,
     },
   ];

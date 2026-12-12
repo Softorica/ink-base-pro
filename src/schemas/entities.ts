@@ -4,6 +4,7 @@ import { BOOKING_STATUSES } from "@/lib/constants/booking";
 import { PAYMENT_STATUSES } from "@/lib/constants/payment";
 import { appointmentPolicySchema, hoursSchema } from "@/schemas/branch";
 import { moneySchema, pricingModeSchema, roleIdSchema, utcDateTimeSchema } from "@/schemas/common";
+import { messageSchema } from "@/schemas/inquiries";
 
 export const userSchema = z.object({
   id: z.string().min(1),
@@ -21,6 +22,10 @@ export const organizationSchema = z.object({
   status: z.string().min(1),
   connectStatus: z.enum(["enabled", "not_connected"]).default("not_connected"),
   dualControlBankVerification: z.boolean().default(false),
+  cancellationPolicy: z.object({
+    noticeHours: z.number().int().nonnegative(),
+    feeMinor: z.number().int().nonnegative(),
+  }).default({ noticeHours: 336, feeMinor: 2500 }),
 });
 
 export const branchSchema = z.object({
@@ -118,6 +123,7 @@ export const clientSchema = z.object({
   notes: z.string().default(""),
   tags: z.array(z.string()).default([]),
   archived: z.boolean().default(false),
+  userId: z.string().default(""),
 });
 
 export const bookingHistorySchema = z.object({
@@ -143,6 +149,7 @@ export const bookingSchema = z.object({
   depositAmountCents: z.number().int().nonnegative().default(0),
   holdExpiresAt: utcDateTimeSchema.nullable().default(null),
   history: z.array(bookingHistorySchema).default([]),
+  messages: z.array(messageSchema).default([]),
   version: z.number().int().positive(),
 });
 

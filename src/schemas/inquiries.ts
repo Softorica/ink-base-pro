@@ -16,7 +16,7 @@ const attachmentSchema = z.object({
   size: z.number().int().nonnegative(),
 });
 
-const messageSchema = z.object({
+export const messageSchema = z.object({
   id: z.string().min(1),
   at: utcDateTimeSchema,
   authorId: z.string().min(1),
