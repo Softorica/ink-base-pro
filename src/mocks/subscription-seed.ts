@@ -17,6 +17,8 @@ export const subscriptions = [
     action: "checkout",
     billingEmail: "jordan@harborandco.example",
     renewalOn: day(30),
+    priceMinor: 19900,
+    currency: "USD",
   }),
   subscriptionSchema.parse({
     id: "sub_nl",
@@ -28,6 +30,8 @@ export const subscriptions = [
     action: "checkout",
     billingEmail: "maya@northline.example",
     renewalOn: day(12),
+    priceMinor: 4900,
+    currency: "USD",
   }),
 ];
 

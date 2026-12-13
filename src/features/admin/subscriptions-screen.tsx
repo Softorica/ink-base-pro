@@ -12,6 +12,7 @@ const schema = z.object({
     id: z.string(),
     tenant: z.string(),
     plan: z.string(),
+    price: z.string(),
     status: z.string(),
     renewalOn: z.string(),
     dunning: z.boolean(),
@@ -32,7 +33,7 @@ export function SubscriptionsScreen() {
             <p>{`${t("billing")} ${view.paid} · ${view.paidCount}`}</p>
             <ul className="divide-y divide-border rounded-md border border-border">
               {view.rows.map((row) => (
-                <li key={row.id} className="px-3 py-2 text-sm">{`${row.tenant} · ${row.plan} · ${row.status} · ${row.renewalOn}${row.dunning ? ` · ${t("dunning")}` : ""}`}</li>
+                <li key={row.id} className="px-3 py-2 text-sm">{`${row.tenant} · ${row.plan} · ${row.price} · ${row.status} · ${row.renewalOn}${row.dunning ? ` · ${t("dunning")}` : ""}`}</li>
               ))}
             </ul>
           </>

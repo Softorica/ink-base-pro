@@ -11,6 +11,7 @@ import { handlePayments } from "@/mocks/payment-api";
 import { handleReconciliation } from "@/mocks/reconciliation-api";
 import { handleCommissions, handleDayClose, handleExpenses, handleInsurance } from "@/mocks/finance-api";
 import { handleAdmin } from "@/mocks/admin-api";
+import { flagState } from "@/mocks/governance-api";
 import { handleConnect } from "@/mocks/connect-api";
 import { handlePortal } from "@/mocks/portal-api";
 import { handleInventory } from "@/mocks/inventory-api";
@@ -160,6 +161,8 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                                 ? handleLoyalty(path, options?.method ?? "GET", options?.body)
                                   : path.startsWith("/admin")
                                     ? handleAdmin(path, options?.method ?? "GET", options?.body)
+                                  : path.startsWith("/flags")
+                                    ? flagState(path.split("/")[2] ?? "")
                                   : path.startsWith("/connect")
                                   ? handleConnect(path, options?.method ?? "GET", options?.body)
                                   : path.startsWith("/subscription")

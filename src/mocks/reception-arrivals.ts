@@ -1,5 +1,5 @@
 import { depositAmountCents } from "@/lib/deposit";
-import { atLocalTime, civilToday } from "@/lib/studio-dates";
+import { anchorDay, atLocalTime, civilToday } from "@/lib/studio-dates";
 import { services } from "@/mocks/services";
 import { branches } from "@/mocks/branches";
 import type { Booking } from "@/schemas/entities";
@@ -44,7 +44,7 @@ export function receptionArrivals(now = new Date()): Booking[] {
   if (!northline || !capitol || !ballard) {
     return [];
   }
-  const austin = civilToday(northline.timezone, now);
+  const austin = anchorDay(northline.hours, northline.timezone, now);
   const seattle = civilToday(capitol.timezone, now);
   return [
     arrival("bkg_rx_nl_1", "org_northline", northline.id, "cli_alex", "usr_maya", "svc_flash", austin, "16:00", "Chair 1", northline.timezone),

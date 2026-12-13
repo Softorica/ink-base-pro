@@ -1,3 +1,4 @@
+import { recordAudit } from "@/mocks/audit-log";
 import { db, saveMockRecords } from "@/mocks/db";
 import { subscriptionSchema, type Subscription } from "@/schemas/subscription";
 import { getMockScenario } from "@/stores/mock-scenario-store";
@@ -26,6 +27,11 @@ export function toDraftPlan(row: Subscription) {
   };
 }
 
+function snapshot(planId: string) {
+  const plan = db.plans.find((item) => item.id === planId);
+  return { priceMinor: plan?.monthlyPriceCents ?? 0, currency: plan?.currency ?? "USD" };
+}
+
 export function recordCheckout(input: { userId: string; organizationId: string; planId: string; billingEmail: string; action: "trial" | "checkout"; mode: "choose" | "change" }) {
   const scenario = getMockScenario();
   const result = scenario === "error" ? "failed" : scenario === "slow" ? "pending" : "success";
@@ -38,6 +44,7 @@ export function recordCheckout(input: { userId: string; organizationId: string; 
       planId: input.planId,
       billingEmail: input.billingEmail,
       action: input.action,
+      ...snapshot(input.planId),
     });
     db.subscriptions.push(row);
   }
@@ -46,6 +53,7 @@ export function recordCheckout(input: { userId: string; organizationId: string; 
   row.checkoutResult = result;
   if (input.mode === "choose") {
     row.planId = input.planId;
+    Object.assign(row, snapshot(input.planId));
     row.pendingPlanId = "";
     row.status = result === "pending" ? "pending" : "inactive";
   } else if (result === "failed") {
@@ -63,8 +71,13 @@ export function activateSubscription(userId: string, organizationId = "") {
     return null;
   }
   if (row.pendingPlanId) {
+    const before = row.planId;
     row.planId = row.pendingPlanId;
+    Object.assign(row, snapshot(row.planId));
     row.pendingPlanId = "";
+    if (before !== row.planId) {
+      recordAudit({ tenantId: row.organizationId, action: "plan-change", reason: "Subscription plan changed", before, after: row.planId });
+    }
   }
   row.status = "active";
   row.renewalOn = day(30);

@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions";
+import { recordAudit } from "@/mocks/audit-log";
 import { denied, failure } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { CLIENT_PAGE_SIZE, clientFieldErrors, clientInputSchema, splitTags } from "@/schemas/clients";
@@ -24,7 +25,15 @@ export function handleClients(path: string, method: string, body: unknown): { da
   }
   const client = db.clients.find((item) => item.id === id && item.organizationId === session.organizationId);
   if (!client) {
-    return db.clients.some((item) => item.id === id) ? denied() : failure("NOT_FOUND", "That client was not found.", { id: ["Unknown id"] });
+    const other = db.clients.find((item) => item.id === id);
+    if (other) {
+      const seen = db.auditLog.some((item) => item.action === "cross-tenant" && item.before === id && item.actorId === session.userId);
+      if (!seen) {
+        recordAudit({ tenantId: other.organizationId, action: "cross-tenant", reason: "Cross-studio access denied", before: id, after: "denied" });
+      }
+      return denied();
+    }
+    return failure("NOT_FOUND", "That client was not found.", { id: ["Unknown id"] });
   }
   if (method === "GET" && !action) {
     return { data: present(client, session.role) };
@@ -38,6 +47,7 @@ export function handleClients(path: string, method: string, body: unknown): { da
     if (!can(session.role, "studio.clients.export")) {
       return denied();
     }
+    recordAudit({ tenantId: session.organizationId, action: "client-export", reason: "Client data export", before: "", after: client.id });
     return { data: client };
   }
   if (method === "POST" && !action) {

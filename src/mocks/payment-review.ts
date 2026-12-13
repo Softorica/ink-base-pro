@@ -1,3 +1,4 @@
+import { recordAudit } from "@/mocks/audit-log";
 import { denied, failure } from "@/mocks/booking-access";
 import { bankReview } from "@/mocks/bank-policy";
 import { db, saveMockRecords } from "@/mocks/db";
@@ -52,6 +53,7 @@ function review(id: string, next: "verified" | "failed") {
   }
   payment.status = next;
   payment.verifiedBy = access.userId;
+  recordAudit({ tenantId: access.organizationId, action: next === "verified" ? "bank-verify" : "bank-reject", reason: next === "verified" ? "Bank transfer verified" : "Bank transfer rejected", before: "pending", after: next });
   settle(payment, access.userId);
   return { data: presentPayment(payment, access.role, access.userId) };
 }

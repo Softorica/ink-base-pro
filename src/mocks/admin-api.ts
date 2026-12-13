@@ -1,4 +1,5 @@
 import { addSupportFlag, adjustEntitlement, editPlan, requestSupportAccess, reviewConnect, suspendTenant } from "@/mocks/admin-actions";
+import { auditView, flagList, governanceLists, markReview, monitoring, replyTicket, reviewRequest, saveRetention, supportView, tickRecovery, updateFlag } from "@/mocks/governance-api";
 import { connectQueue, overview, planCatalog, subscriptionList, tenantDetail, tenantList } from "@/mocks/admin-read";
 import { denied, failure } from "@/mocks/booking-access";
 import { can, type Permission } from "@/lib/permissions";
@@ -38,6 +39,49 @@ export function handleAdmin(path: string, method: string, body: unknown) {
   }
   if (area === "connect") {
     return connect(method, id, action, body);
+  }
+  if (area === "flags" || area === "monitoring" || area === "support" || area === "audit") {
+    return govern(area, method, id, action, url, body);
+  }
+  return failure("NOT_FOUND", "That admin action was not found.", { path: ["Unknown resource"] });
+}
+
+function govern(area: string, method: string, id: string, action: string, url: URL, body: unknown) {
+  const permission = area === "flags" ? "admin.flags" : area === "monitoring" ? "admin.monitoring" : area === "support" ? "admin.support" : "admin.audit";
+  const session = gate(permission);
+  if ("error" in session) {
+    return session;
+  }
+  if (area === "flags") {
+    return method === "POST" ? updateFlag(id, body) : { data: flagList() };
+  }
+  if (area === "monitoring") {
+    return { data: monitoring() };
+  }
+  if (area === "support") {
+    if (method === "POST" && action === "reply") {
+      return replyTicket(id, body);
+    }
+    if (method === "POST" && action === "tick") {
+      return tickRecovery(id, body);
+    }
+    return { data: supportView() };
+  }
+  if (method === "GET" && id === "queue") {
+    return { data: governanceLists() };
+  }
+  if (method === "GET") {
+    return auditView(url.searchParams);
+  }
+  if (action === "approve" || action === "reject" || action === "complete") {
+    const next = action === "approve" ? "approved" : action === "reject" ? "rejected" : "completed";
+    return reviewRequest(id, next, body);
+  }
+  if (action === "retention") {
+    return saveRetention(id, body);
+  }
+  if (action === "review") {
+    return markReview(id, body);
   }
   return failure("NOT_FOUND", "That admin action was not found.", { path: ["Unknown resource"] });
 }

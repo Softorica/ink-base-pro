@@ -3,6 +3,7 @@ import { parseMoneyInput } from "@/lib/money-input";
 import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { presentInvoice } from "@/mocks/invoice-present";
+import { recordAudit } from "@/mocks/audit-log";
 import { verifyBank } from "@/mocks/payment-review";
 import { restoreCredit } from "@/mocks/loyalty-api";
 import { presentReconciliation, refundablePayments, statementState } from "@/mocks/reconciliation-present";
@@ -91,6 +92,7 @@ export function refundInvoice(body: { invoiceId?: string; amount?: string }) {
     });
   }
   db.refunds.push(refund);
+  recordAudit({ tenantId: access.organizationId, action: "refund", reason: "Refund issued", before: invoice.number, after: String(amount) });
   saveMockRecords();
   return { data: { ...refund, statuses: shares.map((item) => item.payment.status) } };
 }
@@ -128,6 +130,7 @@ export function issueCreditNote(body: { invoiceId?: string; amount?: string; rea
     issuedOn: new Date().toISOString().slice(0, 10),
   });
   db.creditNotes.push(note);
+  recordAudit({ tenantId: access.organizationId, action: "credit-note", reason: note.reason, before: invoice.number, after: note.number });
   saveMockRecords();
   return { data: { ...note, invoiceNumber: invoice.number } };
 }

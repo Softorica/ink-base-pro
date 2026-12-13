@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions";
+import { recordAudit } from "@/mocks/audit-log";
 import { denied, failure } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { taxInputSchema, taxProfileSchema, type TaxProfile } from "@/schemas/tax";
@@ -50,6 +51,9 @@ function create(organizationId: string, body: unknown) {
     return failure("VALIDATION", OVERLAP, { jurisdiction: ["overlap"] });
   }
   db.taxProfiles.push(profile);
+  if (profile.status === "published") {
+    recordAudit({ tenantId: organizationId, action: "tax-publish", reason: "Tax setting published", before: "", after: "published" });
+  }
   saveMockRecords();
   return { data: { profiles: db.taxProfiles.filter((item) => item.organizationId === organizationId).map(present) } };
 }
@@ -74,6 +78,9 @@ function update(id: string, organizationId: string, body: unknown) {
   });
   if (next.status === "published" && conflicts(next)) {
     return failure("VALIDATION", OVERLAP, { jurisdiction: ["overlap"] });
+  }
+  if (parsed.publish) {
+    recordAudit({ tenantId: organizationId, action: "tax-publish", reason: "Tax setting published", before: current.status, after: "published" });
   }
   replace(next);
   return { data: present(next) };

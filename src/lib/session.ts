@@ -26,6 +26,10 @@ export function branchesFor(organizationId: string, userId: string, role: RoleId
   return branches.filter((item) => item.id === membership.branchScope);
 }
 
+export function membershipStillValid(userId: string, organizationId: string) {
+  return db.memberships.some((item) => item.userId === userId && item.organizationId === organizationId && item.status === "active");
+}
+
 export function organizations(): Organization[] {
   return db.organizations;
 }

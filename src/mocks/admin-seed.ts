@@ -30,10 +30,14 @@ export const summaryOrganizations = rows.map(([id, name, tenantState, , seats, b
   trialEndsOn: tenantState === "trial" ? "2027-01-15" : "",
 }));
 
+const planPrice: Record<string, number> = { plan_solo: 4900, plan_studio: 9900, plan_multi: 19900 };
+
 export const summarySubscriptions = rows.map(([id, , tenantState, planId], index) => subscriptionSchema.parse({
   id: `sub_${id.replace("org_", "")}`,
   organizationId: id,
   planId,
+  priceMinor: planPrice[planId] ?? 0,
+  currency: "USD",
   status: id === "org_oak" ? "past_due" : tenantState === "trial" ? "active" : "active",
   checkoutResult: "success",
   action: tenantState === "trial" ? "trial" : "checkout",

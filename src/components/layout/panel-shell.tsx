@@ -40,7 +40,7 @@ function PanelFrame({ surface, children }: { surface: Surface; children: React.R
   }
   const organization = organizationById(organizationId);
   const suspended = surface === "studio" && organization.tenantState === "suspended";
-  const items = visibleNav(surface, role, organization.ownerType);
+  const items = visibleNav(surface, role, organization.ownerType, organization.id);
 
   return (
     <div className="min-h-full bg-background">

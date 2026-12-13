@@ -11,6 +11,8 @@ export const subscriptionSchema = z.object({
   action: z.enum(["trial", "checkout"]).default("checkout"),
   billingEmail: z.string().default(""),
   renewalOn: z.string().default(""),
+  priceMinor: z.number().int().nonnegative().default(0),
+  currency: z.string().regex(/^[A-Z]{3}$/).default("USD"),
 });
 
 export const platformInvoiceSchema = z.object({

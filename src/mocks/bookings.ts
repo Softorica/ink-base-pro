@@ -140,7 +140,7 @@ export function createBookings(now = new Date()): Booking[] {
   if (!northline || !harbor) {
     return [];
   }
-  return [
+  const scheduled = [
     ...place("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineAnchor, northlineOther, now),
     ...history("bkg_nl", "org_northline", "svc_flash", northline.timezone, northline.hours, northlineOther, now),
     ...place("bkg_hb", "org_harbor", "svc_custom", harbor.timezone, harbor.hours, harborAnchor, harborOther, now),
@@ -149,12 +149,34 @@ export function createBookings(now = new Date()): Booking[] {
     ...pastVisits("bkg_hbp", "org_harbor", "svc_custom", harbor, "usr_casey", extraHistoryIds("org_harbor"), now),
     ...guestConfirmation(harbor, now),
     ...receptionArrivals(now),
-    ...policyVisits(northline, "nl", "cli_alex", "usr_maya", "svc_flash"),
-    ...policyVisits(harbor, "hb", "cli_noah", "usr_jordan", "svc_custom"),
+  ];
+  return [
+    ...scheduled,
+    ...policyVisits(scheduled, northline, "nl", "cli_alex", "usr_maya", "svc_flash"),
+    ...policyVisits(scheduled, harbor, "hb", "cli_noah", "usr_jordan", "svc_custom"),
   ];
 }
 
+function openStart(existing: Booking[], artistId: string, startMs: number, minutes: number) {
+  let start = startMs;
+  for (let step = 0; step < 48; step += 1) {
+    const blocked = existing.some((item) => {
+      if (item.artistId !== artistId || item.status === "cancelled") {
+        return false;
+      }
+      const other = Date.parse(item.startsAt);
+      return other < start + minutes * 60_000 && start < other + item.durationMinutes * 60_000;
+    });
+    if (!blocked) {
+      return start;
+    }
+    start += 15 * 60_000;
+  }
+  return start;
+}
+
 function policyVisits(
+  existing: Booking[],
   branch: (typeof branches)[number],
   prefix: string,
   clientId: string,
@@ -162,12 +184,13 @@ function policyVisits(
   serviceId: string,
 ): Booking[] {
   return [
-    policyVisit(`bkg_${prefix}_soon`, branch, clientId, artistId, serviceId, 20, "verified", 5000),
-    policyVisit(`bkg_${prefix}_later`, branch, clientId, artistId, serviceId, 120, "pending", 0),
+    policyVisit(existing, `bkg_${prefix}_soon`, branch, clientId, artistId, serviceId, 20, "verified", 5000),
+    policyVisit(existing, `bkg_${prefix}_later`, branch, clientId, artistId, serviceId, 120, "pending", 0),
   ];
 }
 
 function policyVisit(
+  existing: Booking[],
   id: string,
   branch: (typeof branches)[number],
   clientId: string,
@@ -177,6 +200,7 @@ function policyVisit(
   depositStatus: "verified" | "pending",
   depositAmountCents: number,
 ): Booking {
+  const start = openStart(existing, artistId, Date.now() + hours * 3_600_000, 30);
   return {
     id,
     organizationId: branch.organizationId,
@@ -184,7 +208,7 @@ function policyVisit(
     clientId,
     serviceId,
     artistId,
-    startsAt: new Date(Date.now() + hours * 3_600_000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    startsAt: new Date(start).toISOString().replace(/\.\d{3}Z$/, "Z"),
     durationMinutes: 30,
     status: "confirmed",
     notes: "",

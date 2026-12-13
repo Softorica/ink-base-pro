@@ -1,5 +1,5 @@
 import { stamp } from "@/mocks/booking-access";
-import { db } from "@/mocks/db";
+import { db, saveMockRecords } from "@/mocks/db";
 import { auditEntrySchema } from "@/schemas/audit";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -16,4 +16,5 @@ export function recordAudit(input: { tenantId: string; action: string; reason: s
     before: input.before,
     after: input.after,
   }));
+  saveMockRecords();
 }

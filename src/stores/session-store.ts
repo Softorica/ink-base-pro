@@ -110,11 +110,17 @@ export const useSessionStore = create<SessionState>()(
           return;
         }
         const next = roleContext(current.organizationId, role, current.branchId);
+        const previous = current.role;
         set({
           role,
           branchId: next.branchId,
           ...(next.userId ? { userId: next.userId } : {}),
         });
+        if (previous !== role) {
+          void import("@/mocks/audit-log").then(({ recordAudit }) => {
+            recordAudit({ tenantId: current.organizationId, action: "role-change", reason: "Role changed", before: previous, after: role });
+          });
+        }
       },
     }),
     {

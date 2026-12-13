@@ -14,6 +14,9 @@ function onDay(date: string, branch: Branch, artistId: string | null) {
     if (item.organizationId !== branch.organizationId || item.branchId !== branch.id) {
       return false;
     }
+    if (item.station === "Policy") {
+      return false;
+    }
     if (instantDate(item.startsAt, branch.timezone) !== date) {
       return false;
     }

@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { appAlert, signIn, signOut, TOTP } from "../helpers/app";
+import { appAlert, signIn, signOut, signPlatform } from "../helpers/app";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -10,14 +10,6 @@ test.beforeEach(async ({ page }) => {
     sessionStorage.removeItem("inkbase-mock-scenario");
   });
 });
-
-async function signPlatform(page: Page) {
-  await signIn(page, "platform@inkbase.example");
-  await expect(page).toHaveURL(/\/two-factor/);
-  await page.getByLabel("Authenticator code").fill(TOTP);
-  await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-}
 
 test("SaaS overview (ADM-01): platform admin sees tenants and no client names", async ({ page }) => {
   await signPlatform(page);
@@ -73,6 +65,8 @@ test("SaaS overview (ADM-01): a plan edit in admin plans shows on pricing", asyn
   await page.goto("/pricing");
   await expect(page.getByText("USD 59.00")).toHaveCount(2);
   await expect(page.getByText("USD 49.00")).toHaveCount(0);
+  await page.goto("/admin/subscriptions");
+  await expect(page.locator("main").locator("li", { hasText: "Northline Ink" })).toContainText("USD 49.00");
 });
 
 test("Stripe account queue (FRD ADM-02): approving a request does not enable the studio", async ({ page }) => {

@@ -51,8 +51,8 @@ export function overview() {
     if (plan) {
       plans.set(plan.name, (plans.get(plan.name) ?? 0) + 1);
     }
-    if (subscription?.status === "active" && plan) {
-      mrrMinor += plan.monthlyPriceCents;
+    if (subscription?.status === "active") {
+      mrrMinor += subscription.priceMinor || plan?.monthlyPriceCents || 0;
     }
   }
   return {
@@ -137,6 +137,7 @@ export function subscriptionList() {
       id: item.id,
       tenant: db.organizations.find((org) => org.id === item.organizationId)?.displayName ?? item.organizationId,
       plan: planFor(item.planId)?.name ?? item.planId,
+      price: formatMinor(item.priceMinor || planFor(item.planId)?.monthlyPriceCents || 0, item.currency || "USD"),
       status: item.status,
       renewalOn: item.renewalOn,
       dunning: item.status === "past_due",

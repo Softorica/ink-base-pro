@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 
 import type { RoleId } from "@/lib/constants/roles";
+import { featureOn } from "@/lib/flags";
 import { can, type Permission } from "@/lib/permissions";
 
 export const SURFACES = ["studio", "admin", "client", "kiosk"] as const;
@@ -149,12 +150,16 @@ export function visibleNav(
   surface: Surface,
   role: RoleId,
   ownerType: "individual" | "business",
+  organizationId = "",
 ): NavItem[] {
   const items = NAV[surface].filter((entry) => canOpen(role, entry, ownerType));
-  if (items.some((entry) => entry.href === "/profile")) {
-    return items.filter((entry) => entry.href !== "/portfolio");
+  const visible = organizationId && !featureOn(organizationId, "loyalty")
+    ? items.filter((entry) => entry.href !== "/loyalty")
+    : items;
+  if (visible.some((entry) => entry.href === "/profile")) {
+    return visible.filter((entry) => entry.href !== "/portfolio");
   }
-  return items;
+  return visible;
 }
 
 export function canOpen(

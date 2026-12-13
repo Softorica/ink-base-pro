@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { summaryConnect, summaryOrganizations, summaryRequests, summarySubscriptions } from "@/mocks/admin-seed";
+import { accessReviews, auditHistory, dataRequests, flags, incidents, recoverySteps, retention, tickets, webhooks } from "@/mocks/governance-seed";
 import { aftercarePlans, careRecords } from "@/mocks/aftercare-seed";
 import { bookings } from "@/mocks/bookings";
 import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
@@ -61,6 +62,7 @@ import { connectAccountSchema, connectRequestSchema, paymentSettingsSchema } fro
 import { platformInvoiceSchema, subscriptionSchema } from "@/schemas/subscription";
 import { aftercarePlanSchema, careRecordSchema } from "@/schemas/aftercare";
 import { auditEntrySchema } from "@/schemas/audit";
+import { accessReviewSchema, dataRequestSchema, flagSchema, incidentSchema, recoveryStepSchema, retentionSchema, ticketSchema, webhookSchema } from "@/schemas/governance";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -120,7 +122,15 @@ export const db = {
   platformInvoices: z.array(platformInvoiceSchema).parse(platformInvoices),
   aftercarePlans: z.array(aftercarePlanSchema).parse(aftercarePlans),
   careRecords: z.array(careRecordSchema).parse(careRecords),
-  auditLog: [] as z.infer<typeof auditEntrySchema>[],
+  auditLog: z.array(auditEntrySchema).parse(auditHistory),
+  flags: z.array(flagSchema).parse(flags),
+  webhooks: z.array(webhookSchema).parse(webhooks),
+  tickets: z.array(ticketSchema).parse(tickets),
+  incidents: z.array(incidentSchema).parse(incidents),
+  recoverySteps: z.array(recoveryStepSchema).parse(recoverySteps),
+  dataRequests: z.array(dataRequestSchema).parse(dataRequests),
+  retention: z.array(retentionSchema).parse(retention),
+  accessReviews: z.array(accessReviewSchema).parse(accessReviews),
 };
 
 const seedRecords = {
@@ -177,6 +187,14 @@ const seedRecords = {
   careRecords: structuredClone(db.careRecords),
   plans: structuredClone(db.plans),
   auditLog: structuredClone(db.auditLog),
+  flags: structuredClone(db.flags),
+  webhooks: structuredClone(db.webhooks),
+  tickets: structuredClone(db.tickets),
+  incidents: structuredClone(db.incidents),
+  recoverySteps: structuredClone(db.recoverySteps),
+  dataRequests: structuredClone(db.dataRequests),
+  retention: structuredClone(db.retention),
+  accessReviews: structuredClone(db.accessReviews),
 };
 
 const stored = readMockEnvelope();
@@ -234,6 +252,14 @@ if (stored) {
   applyRecords(careRecordSchema, db.careRecords, stored.careRecords);
   applyRecords(planSchema, db.plans, stored.plans);
   applyRecords(auditEntrySchema, db.auditLog, stored.auditLog);
+  applyRecords(flagSchema, db.flags, stored.flags);
+  applyRecords(webhookSchema, db.webhooks, stored.webhooks);
+  applyRecords(ticketSchema, db.tickets, stored.tickets);
+  applyRecords(incidentSchema, db.incidents, stored.incidents);
+  applyRecords(recoveryStepSchema, db.recoverySteps, stored.recoverySteps);
+  applyRecords(dataRequestSchema, db.dataRequests, stored.dataRequests);
+  applyRecords(retentionSchema, db.retention, stored.retention);
+  applyRecords(accessReviewSchema, db.accessReviews, stored.accessReviews);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -292,6 +318,14 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     careRecords: changedById(db.careRecords, seedRecords.careRecords),
     plans: changedById(db.plans, seedRecords.plans),
     auditLog: changedById(db.auditLog, seedRecords.auditLog),
+    flags: changedById(db.flags, seedRecords.flags),
+    webhooks: changedById(db.webhooks, seedRecords.webhooks),
+    tickets: changedById(db.tickets, seedRecords.tickets),
+    incidents: changedById(db.incidents, seedRecords.incidents),
+    recoverySteps: changedById(db.recoverySteps, seedRecords.recoverySteps),
+    dataRequests: changedById(db.dataRequests, seedRecords.dataRequests),
+    retention: changedById(db.retention, seedRecords.retention),
+    accessReviews: changedById(db.accessReviews, seedRecords.accessReviews),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

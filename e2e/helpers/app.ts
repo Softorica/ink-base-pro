@@ -99,6 +99,14 @@ export async function openMailLink(page: Page, email: string, purpose: "Verify e
   await closeDev(page);
 }
 
+export async function signPlatform(page: Page) {
+  await signIn(page, "platform@inkbase.example");
+  await expect(page).toHaveURL(/\/two-factor/);
+  await page.getByLabel("Authenticator code").fill(TOTP);
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+}
+
 export async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);

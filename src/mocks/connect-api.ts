@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions";
+import { recordAudit } from "@/mocks/audit-log";
 import { denied, failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { connectRequestSchema } from "@/schemas/connect";
@@ -118,6 +119,7 @@ function providerEvent(organizationId: string, body: unknown) {
     account.payoutsEnabled = true;
   }
   syncOrganization(organizationId, account.status === "enabled");
+  recordAudit({ tenantId: organizationId, action: "connect-status", reason: "Connect status changed", before: kind, after: account.status });
   saveMockRecords();
   return { data: present(organizationId) };
 }
