@@ -83,6 +83,8 @@ const envelopeSchema = z.object({
   platformInvoices: z.array(z.unknown()).default([]),
   aftercarePlans: z.array(z.unknown()).default([]),
   careRecords: z.array(z.unknown()).default([]),
+  plans: z.array(z.unknown()).default([]),
+  auditLog: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

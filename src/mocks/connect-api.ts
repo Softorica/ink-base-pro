@@ -39,7 +39,8 @@ function present(organizationId: string) {
     chargesEnabled: account?.chargesEnabled ?? false,
     payoutsEnabled: account?.payoutsEnabled ?? false,
     remediationUrl: needsLink ? REMEDIATE : "",
-    queued: db.connectRequests.some((item) => item.organizationId === organizationId),
+    remediationMessage: account?.remediationMessage ?? "",
+    queued: db.connectRequests.some((item) => item.organizationId === organizationId && item.status === "queued"),
     settings: db.paymentSettings.find((item) => item.organizationId === organizationId) ?? null,
   };
 }

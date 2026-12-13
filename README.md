@@ -2,7 +2,7 @@
 
 US-first tattoo studio software. This phase is the frontend only. Public marketing and authentication screens are in place. Studio data still comes from the mock API in `src/mocks`.
 
-Phase D adds clients, inquiries, projects and design approval, forms and consent, the reception queue, and session tracking. Phase E adds studio finance: tax, quotes, invoices, payments, refunds, expenses, commissions, insurance, day close, inventory, loyalty, Stripe Connect, payment settings, and the InkBase subscription. Studio client payments and the InkBase subscription use separate records. Phase F adds the client portal, aftercare, and the check-in kiosk. The accounts in the table below cover those screens: Maya and Jordan own a studio, Sam manages Harbor, Riley works reception, Avery and Rowan are artists, and Quinn is finance. Four client logins open the client portal and never the studio screens. Owner, Manager, and Receptionist open the kiosk from reception.
+Phase D adds clients, inquiries, projects and design approval, forms and consent, the reception queue, and session tracking. Phase E adds studio finance: tax, quotes, invoices, payments, refunds, expenses, commissions, insurance, day close, inventory, loyalty, Stripe Connect, payment settings, and the InkBase subscription. Studio client payments and the InkBase subscription use separate records. Phase F adds the client portal, aftercare, and the check-in kiosk. Phase G adds the platform admin overview, tenants, plans, subscriptions, and the Stripe account queue. The accounts in the table below cover those screens: Maya and Jordan own a studio, Sam manages Harbor, Riley works reception, Avery and Rowan are artists, and Quinn is finance. Four client logins open the client portal and never the studio screens. Owner, Manager, and Receptionist open the kiosk from reception.
 
 The Jampack template is a visual reference in `_reference/jampack`. Only the Classic variant and its documentation remain. Do not import it. The app uses the Classic layout's tokens: DM Sans, teal `#007D88`, a 270px sidebar, and a 65px header. See `docs/DESIGN_TOKENS.md`.
 
@@ -36,6 +36,7 @@ Passwords and codes live only in `src/mocks/auth/credentials.ts`. Every account 
 | nova@pending.example | Unverified, no studio yet | — |
 | locked@inkbase.example | Locked | — |
 | blocked@inkbase.example | Blocked | — |
+| platform@inkbase.example | Platform admin, lands on /admin | `123456` |
 
 Seed links in the mock mailbox: `ver_nova_valid`, `ver_nova_expired`, `ver_nova_used`, `rst_maya_valid`, `rst_maya_expired`, `rst_maya_used`. A reset link works once. Forgot-password shows the same confirmation for an unknown email.
 

@@ -1,2 +1,7 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿"use client";
 
+import { PlansScreen } from "@/features/admin/plans-screen";
+
+export default function AdminPlansPage() {
+  return <PlansScreen />;
+}

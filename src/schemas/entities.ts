@@ -26,6 +26,20 @@ export const organizationSchema = z.object({
     noticeHours: z.number().int().nonnegative(),
     feeMinor: z.number().int().nonnegative(),
   }).default({ noticeHours: 48, feeMinor: 2500 }),
+  tenantState: z.enum(["active", "trial", "suspended"]).default("active"),
+  supportFlags: z.array(z.string()).default([]),
+  seatQuota: z.number().int().nonnegative().default(0),
+  branchQuota: z.number().int().nonnegative().default(0),
+  featureOverrides: z.array(z.string()).default([]),
+  trialEndsOn: z.string().default(""),
+  usageClients: z.number().int().nonnegative().default(0),
+  usageBookings: z.number().int().nonnegative().default(0),
+  usageSeats: z.number().int().nonnegative().default(0),
+  usageBranches: z.number().int().nonnegative().default(0),
+  summaryOnly: z.boolean().default(false),
+  platform: z.boolean().default(false),
+  supportAccessUntil: z.string().default(""),
+  supportAccessReason: z.string().default(""),
 });
 
 export const branchSchema = z.object({

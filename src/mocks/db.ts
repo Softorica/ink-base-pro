@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { summaryConnect, summaryOrganizations, summaryRequests, summarySubscriptions } from "@/mocks/admin-seed";
 import { aftercarePlans, careRecords } from "@/mocks/aftercare-seed";
 import { bookings } from "@/mocks/bookings";
 import { claims, commissionPayments, commissionStatements, commissionVisits, dayCloses, expenses, policies } from "@/mocks/finance-ops";
@@ -59,6 +60,7 @@ import { giftCardSchema, loyaltyRuleSchema, promoCreditSchema, promotionSchema, 
 import { connectAccountSchema, connectRequestSchema, paymentSettingsSchema } from "@/schemas/connect";
 import { platformInvoiceSchema, subscriptionSchema } from "@/schemas/subscription";
 import { aftercarePlanSchema, careRecordSchema } from "@/schemas/aftercare";
+import { auditEntrySchema } from "@/schemas/audit";
 import { projectSchema } from "@/schemas/projects";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { planSchema } from "@/schemas/plan";
@@ -66,7 +68,7 @@ import { studioProfileSchema } from "@/schemas/studio-profile";
 
 export const db = {
   users: z.array(userSchema).parse(users),
-  organizations: z.array(organizationSchema).parse(organizations),
+  organizations: z.array(organizationSchema).parse([...organizations, ...summaryOrganizations]),
   branches: z.array(branchSchema).parse(branches),
   memberships: z.array(membershipSchema).parse(memberships),
   roles: z.array(roleSchema).parse(roles),
@@ -111,13 +113,14 @@ export const db = {
   wallets: z.array(walletSchema).parse(wallets),
   loyaltyRules: z.array(loyaltyRuleSchema).parse(loyaltyRules),
   promotions: z.array(promotionSchema).parse(promotions),
-  connectAccounts: z.array(connectAccountSchema).parse(connectAccounts),
-  connectRequests: [] as z.infer<typeof connectRequestSchema>[],
+  connectAccounts: z.array(connectAccountSchema).parse([...connectAccounts, ...summaryConnect]),
+  connectRequests: z.array(connectRequestSchema).parse(summaryRequests),
   paymentSettings: z.array(paymentSettingsSchema).parse(paymentSettings),
-  subscriptions: z.array(subscriptionSchema).parse(subscriptions),
+  subscriptions: z.array(subscriptionSchema).parse([...subscriptions, ...summarySubscriptions]),
   platformInvoices: z.array(platformInvoiceSchema).parse(platformInvoices),
   aftercarePlans: z.array(aftercarePlanSchema).parse(aftercarePlans),
   careRecords: z.array(careRecordSchema).parse(careRecords),
+  auditLog: [] as z.infer<typeof auditEntrySchema>[],
 };
 
 const seedRecords = {
@@ -172,6 +175,8 @@ const seedRecords = {
   platformInvoices: structuredClone(db.platformInvoices),
   aftercarePlans: structuredClone(db.aftercarePlans),
   careRecords: structuredClone(db.careRecords),
+  plans: structuredClone(db.plans),
+  auditLog: structuredClone(db.auditLog),
 };
 
 const stored = readMockEnvelope();
@@ -227,6 +232,8 @@ if (stored) {
   applyRecords(platformInvoiceSchema, db.platformInvoices, stored.platformInvoices);
   applyRecords(aftercarePlanSchema, db.aftercarePlans, stored.aftercarePlans);
   applyRecords(careRecordSchema, db.careRecords, stored.careRecords);
+  applyRecords(planSchema, db.plans, stored.plans);
+  applyRecords(auditEntrySchema, db.auditLog, stored.auditLog);
 }
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
@@ -283,6 +290,8 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     platformInvoices: changedById(db.platformInvoices, seedRecords.platformInvoices),
     aftercarePlans: changedById(db.aftercarePlans, seedRecords.aftercarePlans),
     careRecords: changedById(db.careRecords, seedRecords.careRecords),
+    plans: changedById(db.plans, seedRecords.plans),
+    auditLog: changedById(db.auditLog, seedRecords.auditLog),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

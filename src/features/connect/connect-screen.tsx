@@ -20,6 +20,7 @@ const viewSchema = z.object({
   chargesEnabled: z.boolean(),
   payoutsEnabled: z.boolean(),
   remediationUrl: z.string(),
+  remediationMessage: z.string().default(""),
   queued: z.boolean(),
 });
 
@@ -61,6 +62,7 @@ export function ConnectScreen() {
         <li>{`${t("charges")} ${view.chargesEnabled ? t("yes") : t("no")}`}</li>
         <li>{`${t("payouts")} ${view.payoutsEnabled ? t("yes") : t("no")}`}</li>
       </ul>
+      {view.remediationMessage ? <p>{view.remediationMessage}</p> : null}
       {view.remediationUrl ? <Link href={view.remediationUrl}>{t("remediate")}</Link> : null}
       {view.queued ? <p>{t("queued")}</p> : null}
       <div className="flex flex-wrap gap-2">

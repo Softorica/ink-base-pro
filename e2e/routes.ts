@@ -85,6 +85,7 @@ export const appRoutes = [
   "/onboarding/finish",
   "/admin",
   "/admin/tenants",
+  "/admin/tenants/org_northline",
   "/admin/plans",
   "/admin/subscriptions",
   "/admin/connect",

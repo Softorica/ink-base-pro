@@ -1,2 +1,7 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿"use client";
 
+import { ConnectQueue } from "@/features/admin/connect-queue";
+
+export default function AdminConnectPage() {
+  return <ConnectQueue />;
+}

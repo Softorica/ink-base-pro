@@ -1,2 +1,7 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿"use client";
 
+import { SubscriptionsScreen } from "@/features/admin/subscriptions-screen";
+
+export default function AdminSubscriptionsPage() {
+  return <SubscriptionsScreen />;
+}

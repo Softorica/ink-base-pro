@@ -118,4 +118,13 @@ export const memberships = [
     status: "active",
     commissionRateBps: 0,
   },
+  {
+    id: "mem_platform",
+    userId: "usr_platform",
+    organizationId: "org_platform",
+    role: "platform_admin",
+    branchScope: null,
+    status: "active",
+    commissionRateBps: 0,
+  },
 ] as const satisfies readonly Membership[];

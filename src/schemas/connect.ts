@@ -9,14 +9,22 @@ export const connectAccountSchema = z.object({
   status: z.enum(CONNECT_STATUSES).default("not_started"),
   chargesEnabled: z.boolean().default(false),
   payoutsEnabled: z.boolean().default(false),
+  remediationMessage: z.string().default(""),
 });
 
 export const connectRequestSchema = z.object({
   id: z.string().min(1),
   organizationId: z.string().min(1),
   accountId: z.string().default(""),
-  status: z.enum(["queued"]).default("queued"),
+  status: z.enum(["queued", "approved", "remediation"]).default("queued"),
+  message: z.string().default(""),
   createdAt: z.string().min(1),
+  history: z.array(z.object({
+    at: z.string(),
+    actorId: z.string(),
+    action: z.string(),
+    reason: z.string().default(""),
+  })).default([]),
 });
 
 export const paymentSettingsSchema = z.object({

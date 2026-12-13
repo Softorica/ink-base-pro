@@ -73,7 +73,7 @@ export function LoginForm() {
     } else {
       window.sessionStorage.removeItem(REMEMBER_DEVICE_KEY);
     }
-    const destination = encodeURIComponent(safeNext(next));
+    const destination = next ? encodeURIComponent(safeNext(next)) : "";
     if (result.status === "mfa") {
       router.push(`/two-factor?challenge=${result.challengeId}&next=${destination}`);
       return;

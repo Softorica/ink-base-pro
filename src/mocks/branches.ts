@@ -3,6 +3,21 @@ import type { Branch } from "@/schemas/entities";
 
 export const branches = [
   {
+    id: "br_platform",
+    organizationId: "org_platform",
+    name: "Platform",
+    timezone: "America/Los_Angeles",
+    address: {
+      line1: "1 Market Street",
+      city: "San Francisco",
+      region: "CA",
+      postalCode: "94105",
+      country: "US",
+    },
+    hours: defaultHours(),
+    appointmentPolicy: "Platform operations only.",
+  },
+  {
     id: "br_northline",
     organizationId: "org_northline",
     name: "Northline Studio",

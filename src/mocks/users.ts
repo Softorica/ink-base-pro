@@ -106,4 +106,11 @@ export const users = [
     verifiedAt: "2026-03-01T12:00:00.000Z",
     mfaStatus: "disabled",
   },
+  {
+    id: "usr_platform",
+    email: "platform@inkbase.example",
+    passwordHash: "redacted",
+    verifiedAt: "2026-01-05T15:00:00Z",
+    mfaStatus: "enabled",
+  },
 ] as const satisfies readonly User[];

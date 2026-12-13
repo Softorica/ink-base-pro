@@ -32,6 +32,7 @@ export const secrets = [
   { email: "noah.bennett@example.com", password: MOCK_PASSWORD, ...plain },
   { email: "kai.nguyen@example.com", password: MOCK_PASSWORD, ...plain },
   { email: "nova@pending.example", password: MOCK_PASSWORD, ...plain },
+  { email: "platform@inkbase.example", password: MOCK_PASSWORD, ...plain },
   { email: "locked@inkbase.example", password: MOCK_PASSWORD, ...plain, locked: true },
   { email: "blocked@inkbase.example", password: MOCK_PASSWORD, ...plain, forbidden: true },
 ] as const satisfies readonly Secret[];
