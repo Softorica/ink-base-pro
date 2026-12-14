@@ -11,7 +11,10 @@ import { handlePayments } from "@/mocks/payment-api";
 import { handleReconciliation } from "@/mocks/reconciliation-api";
 import { handleCommissions, handleDayClose, handleExpenses, handleInsurance } from "@/mocks/finance-api";
 import { handleAdmin } from "@/mocks/admin-api";
+import { handleAccount } from "@/mocks/account-api";
+import { handleInvitation } from "@/mocks/invite-api";
 import { handleSettings } from "@/mocks/settings-api";
+import { handleTeam } from "@/mocks/team-api";
 import { flagState } from "@/mocks/governance-api";
 import { handleConnect } from "@/mocks/connect-api";
 import { handlePortal } from "@/mocks/portal-api";
@@ -164,6 +167,12 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                                     ? handleAdmin(path, options?.method ?? "GET", options?.body)
                                     : path.startsWith("/settings")
                                       ? handleSettings(path, options?.method ?? "GET", options?.body)
+                                      : path.startsWith("/team")
+                                        ? handleTeam(path, options?.method ?? "GET", options?.body)
+                                        : path.startsWith("/account")
+                                          ? handleAccount(path, options?.method ?? "GET", options?.body)
+                                          : path.startsWith("/invitations")
+                                            ? handleInvitation(path, options?.method ?? "GET", options?.body)
                                   : path.startsWith("/flags")
                                     ? flagState(path.split("/")[2] ?? "")
                                   : path.startsWith("/connect")

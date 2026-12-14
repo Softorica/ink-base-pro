@@ -14,7 +14,8 @@ import { useMoveBooking } from "@/features/calendar/use-calendar";
 import { STATUS_COLORS } from "@/lib/constants/status-colors";
 import type { BookingStatus } from "@/lib/constants/booking";
 import { ApiError } from "@/lib/api/client";
-import { visitFits, weekdayOf, withinHours } from "@/lib/studio-dates";
+import { closureCovers } from "@/lib/branch-status";
+import { addCivilDays, visitFits, weekdayOf, withinHours } from "@/lib/studio-dates";
 import type { CalendarBooking, CalendarView } from "@/schemas/calendar";
 
 type GridProps = {
@@ -41,7 +42,7 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
     const stamp = start.toISOString();
     const day = stamp.slice(0, 10);
     const time = stamp.slice(11, 16);
-    if (!visitFits(day, time, minutes, view.hours, "UTC")) {
+    if (closureCovers(view.closures, day) || !visitFits(day, time, minutes, view.hours, "UTC")) {
       info.revert();
       onClosed();
       return;
@@ -61,7 +62,7 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
 
   function onDateClick(info: DateClickArg) {
     const stamp = info.date.toISOString();
-    if (!withinHours(stamp.slice(0, 10), stamp.slice(11, 16), view.hours, "UTC")) {
+    if (closureCovers(view.closures, stamp.slice(0, 10)) || !withinHours(stamp.slice(0, 10), stamp.slice(11, 16), view.hours, "UTC")) {
       onClosed();
     }
   }
@@ -81,14 +82,14 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
       nowIndicator
       editable
       height={640}
-      events={events}
+      events={[...events, ...closureBands(view.closures)]}
       eventDrop={onDrop}
       dateClick={onDateClick}
       eventContent={renderEvent}
       eventDidMount={paintEvent}
       dayHeaderContent={(arg) => {
         const iso = arg.date.toISOString().slice(0, 10);
-        const closed = view.hours[weekdayOf(iso, "UTC")].closed;
+        const closed = view.hours[weekdayOf(iso, "UTC")].closed || closureCovers(view.closures, iso);
         return (
           <span>
             {arg.text}
@@ -109,7 +110,21 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
   );
 }
 
+function closureBands(closures: { from: string; to: string }[]) {
+  return closures.map((item) => ({
+    start: item.from,
+    end: addCivilDays(item.to, 1),
+    display: "background" as const,
+    title: "Closed",
+    extendedProps: { closure: true },
+  }));
+}
+
 function paintEvent(info: EventMountArg) {
+  if (info.event.extendedProps.closure) {
+    info.el.style.backgroundColor = "rgba(120, 113, 108, 0.45)";
+    return;
+  }
   const status = info.event.extendedProps.status as BookingStatus | undefined;
   if (!status) {
     return;

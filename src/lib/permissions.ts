@@ -179,6 +179,19 @@ export function isRoleId(value: string): value is RoleId {
   return ROLE_IDS.some((role) => role === value);
 }
 
-export function can(role: RoleId, permission: Permission): boolean {
-  return GRANTS[role].includes(permission);
+type GrantLookup = (organizationId: string, role: RoleId) => readonly Permission[] | undefined;
+
+let grantLookup: GrantLookup = () => undefined;
+
+export function bindGrantLookup(lookup: GrantLookup) {
+  grantLookup = lookup;
+}
+
+export function baseGrants(role: RoleId): readonly Permission[] {
+  return GRANTS[role];
+}
+
+export function can(role: RoleId, permission: Permission, organizationId = ""): boolean {
+  const custom = organizationId ? grantLookup(organizationId, role) : undefined;
+  return (custom ?? GRANTS[role]).includes(permission);
 }

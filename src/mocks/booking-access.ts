@@ -1,4 +1,5 @@
 import { closureCovers } from "@/lib/branch-status";
+import { artistOnLeave } from "@/mocks/eligibility-write";
 import { can } from "@/lib/permissions";
 import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
@@ -74,12 +75,14 @@ function overlaps(start: string, minutes: number, otherStart: string, otherMinut
 
 export function artistsFor(branch: (typeof db.branches)[number]) {
   const seen = new Set<string>();
+  const eligible = new Set(db.eligibility.filter((item) => item.branchId === branch.id && item.eligible).map((item) => item.userId));
   return db.memberships
     .filter(
       (item) =>
         item.organizationId === branch.organizationId &&
+        item.status === "active" &&
         (item.role === "artist" || item.role === "owner") &&
-        (!item.branchScope || item.branchScope === branch.id),
+        (!item.branchScope || item.branchScope === branch.id || eligible.has(item.userId)),
     )
     .flatMap((item) => {
       if (seen.has(item.userId)) {
@@ -114,8 +117,8 @@ export function present(item: Booking) {
   };
 }
 
-export function slotFits(branch: (typeof db.branches)[number], date: string, time: string, minutes: number) {
-  if (branch.status === "disabled" || closureCovers(branch.closures, date)) {
+export function slotFits(branch: (typeof db.branches)[number], date: string, time: string, minutes: number, artistId = "") {
+  if (branch.status === "disabled" || closureCovers(branch.closures, date) || (artistId && artistOnLeave(artistId, date))) {
     return false;
   }
   return visitFits(date, time, minutes, branch.hours, branch.timezone);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { LoadingState } from "@/components/shared/loading-state";
+import type { RoleId } from "@/lib/constants/roles";
 import { featureOn } from "@/lib/flags";
 import { canOpen, findNavItem } from "@/lib/navigation";
 import { membershipStillValid, organizationById } from "@/lib/session";
@@ -20,8 +21,8 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   const item = findNavItem(pathname);
   const organization = organizationById(organizationId);
   const loyaltyOff = pathname.startsWith("/loyalty") && !featureOn(organizationId, "loyalty");
-  const denied = Boolean(ready && ((item && !canOpen(role, item, organization.ownerType)) || loyaltyOff));
-  useMembershipGuard(ready, userId, organizationId, signOut);
+  const denied = Boolean(ready && ((item && !canOpen(role, item, organization.ownerType, organizationId)) || loyaltyOff));
+  useMembershipGuard(ready, userId, organizationId, role, signOut);
 
   return (
     <>
@@ -32,18 +33,23 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   );
 }
 
-function useMembershipGuard(ready: boolean, userId: string, organizationId: string, signOut: () => void) {
+function useMembershipGuard(ready: boolean, userId: string, organizationId: string, role: RoleId, signOut: () => void) {
   const noted = useRef(false);
   useEffect(() => {
-    if (!ready || !organizationId || !userId || membershipStillValid(userId, organizationId) || noted.current) {
-      return;
-    }
-    noted.current = true;
-    void import("@/mocks/audit-log").then(({ recordAudit }) => {
-      recordAudit({ tenantId: organizationId, action: "membership-removed", reason: "Stale membership denied", before: userId, after: "signed-out" });
-      signOut();
-    });
-  }, [ready, userId, organizationId, signOut]);
+    const check = () => {
+      if (!ready || !organizationId || !userId || noted.current || membershipStillValid(userId, organizationId, role)) {
+        return;
+      }
+      noted.current = true;
+      void import("@/mocks/audit-log").then(({ recordAudit }) => {
+        recordAudit({ tenantId: organizationId, action: "membership-removed", reason: "Stale membership denied", before: userId, after: "signed-out" });
+        signOut();
+      });
+    };
+    check();
+    const timer = window.setInterval(check, 1500);
+    return () => window.clearInterval(timer);
+  }, [ready, userId, organizationId, role, signOut]);
 }
 
 function useSessionReady() {

@@ -4,6 +4,7 @@ import { db, saveMockRecords } from "@/mocks/db";
 import { readDraft, writeDraft } from "@/mocks/onboarding/draft-store";
 import { attachSubscription } from "@/mocks/subscription-store";
 import { upsertProfile } from "@/mocks/profile-api";
+import { issueInvitation } from "@/mocks/team-api";
 import { failure, type MockResult } from "@/mocks/auth/result";
 import { branchSchema, membershipSchema, organizationSchema, serviceSchema, userSchema } from "@/schemas/entities";
 import type { OnboardingDraft } from "@/schemas/onboarding";
@@ -91,6 +92,10 @@ export function commitStudio(userId: string): MockResult {
     }),
   );
   attachSubscription(userId, organizationId);
+  for (const invite of draft.invites) {
+    const role = invite.role === "manager" || invite.role === "receptionist" || invite.role === "artist" || invite.role === "finance" ? invite.role : "artist";
+    issueInvitation(organizationId, userId, invite.email.toLowerCase(), role, invite.branchId, new Date(Date.now() + 7 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"));
+  }
   const saved = writeDraft({ ...draft, organizationId, step: "finish" });
   if (draft.profile) {
     upsertProfile(organizationId, draft.profile);

@@ -1,4 +1,5 @@
 import { artistsFor, denied, failure } from "@/mocks/booking-access";
+import { branchOffered } from "@/mocks/eligibility-write";
 import { db, saveMockRecords } from "@/mocks/db";
 import { handlePublicInquiry } from "@/mocks/inquiry-public";
 import { handlePublicBooking } from "@/mocks/public-booking";
@@ -29,7 +30,7 @@ export function presentStudio(organizationId: string): PublicStudioView | null {
   if (!profile || !organization) {
     return null;
   }
-  const branches = db.branches.filter((item) => item.organizationId === organizationId && item.status !== "disabled");
+  const branches = db.branches.filter((item) => item.organizationId === organizationId && item.status !== "disabled" && branchOffered(item.id));
   return {
     slug: profile.slug,
     name: profile.title.trim() || organization.displayName,

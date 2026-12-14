@@ -158,6 +158,7 @@ function UserMenu({ email, role, pathname }: { email: string; role: RoleId; path
         >
           {t("switchWorkspace")}
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => router.push("/account/security")}>{t("security")}</DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>{t("signOut")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

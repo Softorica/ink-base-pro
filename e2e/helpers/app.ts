@@ -86,7 +86,7 @@ export async function expireSession(page: Page) {
   await page.getByRole("button", { name: "Expire session" }).click();
 }
 
-export async function openMailLink(page: Page, email: string, purpose: "Verify email" | "Reset password") {
+export async function openMailLink(page: Page, email: string, purpose: "Verify email" | "Reset password" | "Invitation") {
   await openDev(page);
   await page.getByRole("tab", { name: "Mock emails" }).click();
   const item = page

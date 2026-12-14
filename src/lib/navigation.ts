@@ -152,7 +152,7 @@ export function visibleNav(
   ownerType: "individual" | "business",
   organizationId = "",
 ): NavItem[] {
-  const items = NAV[surface].filter((entry) => canOpen(role, entry, ownerType));
+  const items = NAV[surface].filter((entry) => canOpen(role, entry, ownerType, organizationId));
   const visible = organizationId && !featureOn(organizationId, "loyalty")
     ? items.filter((entry) => entry.href !== "/loyalty")
     : items;
@@ -166,11 +166,12 @@ export function canOpen(
   role: RoleId,
   entry: NavItem,
   ownerType: "individual" | "business",
+  organizationId = "",
 ): boolean {
   if (entry.hideForSolo && ownerType === "individual") {
     return false;
   }
-  return can(role, entry.permission);
+  return can(role, entry.permission, organizationId);
 }
 
 function item(

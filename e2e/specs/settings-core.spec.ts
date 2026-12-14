@@ -107,6 +107,40 @@ test("Branches and hours (SET-02): a closure removes those slots from public boo
   await expect(page.getByRole("radio")).toHaveCount(0);
 });
 
+test("Branches and hours (SET-02): chosen staff and services become bookable at the new branch", async ({ page }) => {
+  await studio(page, "sam@harborandco.example");
+  await page.goto("/settings/branches/new");
+  await expect(page.getByText("No services are eligible yet.")).toBeVisible();
+  await page.getByLabel("Branch name").fill("Fremont");
+  await page.getByLabel("Address").fill("500 North 36th Street");
+  await page.getByLabel("City").fill("Seattle");
+  await page.getByLabel("ZIP").fill("98103");
+  await page.getByRole("checkbox", { name: "Avery" }).check();
+  await page.getByRole("checkbox", { name: "Custom piece" }).check();
+  await page.getByRole("button", { name: "Activate" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.goto("/calendar");
+  await page.getByRole("button", { name: /Branch / }).click();
+  await page.getByRole("menuitem", { name: "Fremont" }).click();
+  await page.getByRole("button", { name: "Day", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Avery", exact: true })).toBeVisible();
+  await page.goto("/public/studios/harbor-and-co/book");
+  await page.getByLabel("Service").selectOption({ label: "Custom piece" });
+  await page.getByLabel("Artist").selectOption({ label: "Avery" });
+  await page.getByLabel("Branch").selectOption({ label: "Fremont" });
+  await page.getByLabel("Date").fill("2026-12-22");
+  await expect(page.getByRole("radio").first()).toBeVisible();
+});
+
+test("Branches and hours (SET-02): a closure shades the calendar and marks the day Closed", async ({ page }) => {
+  await studio(page, "sam@harborandco.example");
+  await page.goto("/calendar?view=week&date=2026-12-24");
+  const christmas = page.getByRole("button", { name: /Dec 24/ });
+  await expect(christmas).toContainText("Closed");
+  await christmas.click();
+  await expect(page.getByText("The studio is closed then.")).toBeVisible();
+});
+
 test("Branches and hours (SET-02): a disabled branch disappears from the calendar lanes", async ({ page }) => {
   await studio(page, "sam@harborandco.example");
   await page.getByRole("button", { name: "Branch Capitol Hill" }).click();

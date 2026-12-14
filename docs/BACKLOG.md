@@ -18,6 +18,8 @@ Deferred work that is outside the current frontend phase.
 
 ## Assumptions
 
+- A new branch with no artist and service selected is kept off public booking by ineligible cells in the existing eligibility matrix.
+- The owner role always keeps dashboard, settings, identity, branch management, and subscription. Approved commission statements keep the rate they were approved with; open statements read the artist’s current rate.
 - Client directory pages show 10 people at a time.
 - A segment is a saved search and tag filter for one organization.
 - Preferences are one text field. Photo permission and outreach stay off unless the matching consent checkbox is checked.

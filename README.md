@@ -38,6 +38,8 @@ Passwords and codes live only in `src/mocks/auth/credentials.ts`. Every account 
 | blocked@inkbase.example | Blocked | — |
 | platform@inkbase.example | Platform admin, lands on /admin | `123456` |
 
+Harbor invitations (not accounts): `lane.artist@example.com` and `desk.guest@example.com` are pending, and `old.guest@example.com` is expired. Accepting an invitation creates the account.
+
 Seed links in the mock mailbox: `ver_nova_valid`, `ver_nova_expired`, `ver_nova_used`, `rst_maya_valid`, `rst_maya_expired`, `rst_maya_used`. A reset link works once. Forgot-password shows the same confirmation for an unknown email.
 
 An individual artist and a registered business use the same tenant. Both start with one default branch and can add more. Checkout still rejects a plan that includes fewer branches than the studio created. The branch picker appears when the signed-in user can access more than one branch. Solo navigation still hides Artists, Inventory, and Reports.

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { CalendarGrid } from "@/features/calendar/calendar-grid";
 import type { CalendarMode } from "@/features/calendar/calendar-params";
+import { closureCovers } from "@/lib/branch-status";
 import { addCivilDays, dayLabel, weekdayOf } from "@/lib/studio-dates";
 import type { BranchHours } from "@/schemas/branch";
 import type { CalendarBooking, CalendarView } from "@/schemas/calendar";
@@ -78,7 +79,7 @@ export function CalendarBoard({
           ))}
         </div>
       </div>
-      {mode === "agenda" ? null : <DayStrip date={date} mode={mode} hours={view.hours} onClosed={onClosed} />}
+      {mode === "agenda" ? null : <DayStrip date={date} mode={mode} hours={view.hours} closures={view.closures} onClosed={onClosed} />}
       {mode === "day" ? (
         <div ref={lanes} className="artist-lanes flex gap-3 overflow-x-auto" role="region" aria-label={t("lanes")}>
           {artists.map((artist) => (
@@ -118,11 +119,13 @@ function DayStrip({
   date,
   mode,
   hours,
+  closures,
   onClosed,
 }: {
   date: string;
   mode: CalendarMode;
   hours: BranchHours;
+  closures: { from: string; to: string }[];
   onClosed: () => void;
 }) {
   const start = mode === "day" ? date : weekStart(date);
@@ -131,7 +134,7 @@ function DayStrip({
   return (
     <div className="grid grid-cols-7 gap-1">
       {days.map((day) => {
-        const closed = hours[weekdayOf(day, "UTC")].closed;
+        const closed = hours[weekdayOf(day, "UTC")].closed || closureCovers(closures, day);
         return (
           <button
             key={day}

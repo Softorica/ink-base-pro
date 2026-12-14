@@ -18,6 +18,15 @@ function session() {
   return useSessionStore.getState();
 }
 
+function withLiveRate<T extends { organizationId: string; artistId: string; status: string; rateBps: number; baseMinor: number; commissionMinor: number }>(item: T) {
+  if (item.status !== "open") {
+    return item;
+  }
+  const member = db.memberships.find((row) => row.organizationId === item.organizationId && row.userId === item.artistId && row.status === "active");
+  const rateBps = member?.commissionRateBps ?? item.rateBps;
+  return { ...item, rateBps, commissionMinor: commissionMinor(item.baseMinor, rateBps) };
+}
+
 function allow(permission: "studio.expenses" | "studio.commissions" | "studio.insurance" | "studio.dayclose") {
   const current = session();
   if (!current.authenticated || !can(current.role, permission)) {
@@ -92,7 +101,7 @@ export function handleCommissions(path: string, method: string) {
     return { data: row };
   }
   const rows = db.commissionStatements.filter((item) => item.organizationId === org && (access.role !== "artist" || item.artistId === access.userId));
-  return { data: { statements: rows.map((item) => ({ ...item, artistName: personName(item.artistId) })), canApprove: can(access.role, "studio.commissions.approve") } };
+  return { data: { statements: rows.map((item) => ({ ...withLiveRate(item), artistName: personName(item.artistId) })), canApprove: can(access.role, "studio.commissions.approve") } };
 }
 
 export function handleInsurance(path: string, method: string, body: unknown) {

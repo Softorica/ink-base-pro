@@ -20,6 +20,7 @@ export function calendarView(branchId: string, artistId: string) {
       timezone: branch.timezone,
       suggestedDate: suggestedDate(branch),
       hours: branch.hours,
+      closures: branch.closures,
       artists: artistOnly ? artists.filter((item) => item.id === session.userId) : artists,
       clients: db.clients
         .filter((item) => item.organizationId === branch.organizationId && !item.archived)

@@ -64,7 +64,10 @@ import { aftercarePlanSchema, careRecordSchema } from "@/schemas/aftercare";
 import { auditEntrySchema } from "@/schemas/audit";
 import { accessReviewSchema, dataRequestSchema, flagSchema, incidentSchema, recoveryStepSchema, retentionSchema, ticketSchema, webhookSchema } from "@/schemas/governance";
 import { projectSchema } from "@/schemas/projects";
+import { installGrants } from "@/lib/role-overrides";
+import { artistProfiles, authSessions, invitations } from "@/mocks/team-seed";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
+import { artistProfileSchema, authSessionSchema, invitationSchema, leaveSchema, roleGrantSchema } from "@/schemas/team";
 import { planSchema } from "@/schemas/plan";
 import { studioProfileSchema } from "@/schemas/studio-profile";
 
@@ -131,6 +134,11 @@ export const db = {
   dataRequests: z.array(dataRequestSchema).parse(dataRequests),
   retention: z.array(retentionSchema).parse(retention),
   accessReviews: z.array(accessReviewSchema).parse(accessReviews),
+  invitations: z.array(invitationSchema).parse(invitations),
+  artistProfiles: z.array(artistProfileSchema).parse(artistProfiles),
+  leaves: [] as z.infer<typeof leaveSchema>[],
+  authSessions: z.array(authSessionSchema).parse(authSessions),
+  roleGrants: [] as z.infer<typeof roleGrantSchema>[],
 };
 
 const seedRecords = {
@@ -195,6 +203,11 @@ const seedRecords = {
   dataRequests: structuredClone(db.dataRequests),
   retention: structuredClone(db.retention),
   accessReviews: structuredClone(db.accessReviews),
+  invitations: structuredClone(db.invitations),
+  artistProfiles: structuredClone(db.artistProfiles),
+  leaves: structuredClone(db.leaves),
+  authSessions: structuredClone(db.authSessions),
+  roleGrants: structuredClone(db.roleGrants),
 };
 
 const stored = readMockEnvelope();
@@ -260,7 +273,14 @@ if (stored) {
   applyRecords(dataRequestSchema, db.dataRequests, stored.dataRequests);
   applyRecords(retentionSchema, db.retention, stored.retention);
   applyRecords(accessReviewSchema, db.accessReviews, stored.accessReviews);
+  applyRecords(invitationSchema, db.invitations, stored.invitations);
+  applyRecords(artistProfileSchema, db.artistProfiles, stored.artistProfiles);
+  applyRecords(leaveSchema, db.leaves, stored.leaves);
+  applyRecords(authSessionSchema, db.authSessions, stored.authSessions);
+  applyRecords(roleGrantSchema, db.roleGrants, stored.roleGrants);
 }
+
+installGrants(db.roleGrants);
 
 export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockToken[] }) {
   const previous = readMockEnvelope();
@@ -326,6 +346,11 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     dataRequests: changedById(db.dataRequests, seedRecords.dataRequests),
     retention: changedById(db.retention, seedRecords.retention),
     accessReviews: changedById(db.accessReviews, seedRecords.accessReviews),
+    invitations: changedById(db.invitations, seedRecords.invitations),
+    artistProfiles: changedById(db.artistProfiles, seedRecords.artistProfiles),
+    leaves: changedById(db.leaves, seedRecords.leaves),
+    authSessions: changedById(db.authSessions, seedRecords.authSessions),
+    roleGrants: changedById(db.roleGrants, seedRecords.roleGrants),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

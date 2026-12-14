@@ -40,6 +40,7 @@ export const calendarSchema = z.object({
   timezone: z.string().min(1),
   suggestedDate: civilDate,
   hours: hoursSchema,
+  closures: z.array(z.object({ from: civilDate, to: civilDate, reason: z.string() })).default([]),
   artists: z.array(optionSchema),
   clients: z.array(optionSchema),
   services: z.array(optionSchema.extend({ durationMinutes: z.number().int().positive() })),

@@ -93,6 +93,11 @@ const envelopeSchema = z.object({
   dataRequests: z.array(z.unknown()).default([]),
   retention: z.array(z.unknown()).default([]),
   accessReviews: z.array(z.unknown()).default([]),
+  invitations: z.array(z.unknown()).default([]),
+  artistProfiles: z.array(z.unknown()).default([]),
+  leaves: z.array(z.unknown()).default([]),
+  authSessions: z.array(z.unknown()).default([]),
+  roleGrants: z.array(z.unknown()).default([]),
   accounts: z.array(accountSchema),
   tokens: z.array(tokenSchema),
 });

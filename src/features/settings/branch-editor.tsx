@@ -84,6 +84,10 @@ export function BranchEditor({ id }: { id?: string }) {
   );
 }
 
+function toggle(ids: string[], id: string) {
+  return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
+}
+
 function Editor({
   id,
   initial,
@@ -99,6 +103,8 @@ function Editor({
   const client = useQueryClient();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [staffIds, setStaffIds] = useState<string[]>([]);
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [summary, setSummary] = useState("");
   const [from, setFrom] = useState("2026-12-24");
   const [to, setTo] = useState("2026-12-24");
@@ -106,7 +112,7 @@ function Editor({
   const save = useMutation({
     mutationFn: (intent: "preview" | "activate" | "save" | "closure") => {
       const path = id ? `/settings/branches/${id}` : "/settings/branches";
-      const body = intent === "closure" ? { intent, from, to, reason } : { intent, ...form };
+      const body = intent === "closure" ? { intent, from, to, reason } : { intent, ...form, staffIds, serviceIds };
       return apiRequest<{ summary?: string; servicesWarning?: boolean }>(path, { method: "POST", body });
     },
     onSuccess: (result, intent) => {
@@ -117,6 +123,7 @@ function Editor({
       }
       setSummary("");
       void client.invalidateQueries({ queryKey: ["settings", "branches"] });
+      void client.invalidateQueries({ queryKey: ["memberships"] });
     },
     onError: (error) => {
       if (error instanceof ApiError) {
@@ -140,7 +147,7 @@ function Editor({
     <div className="mx-auto max-w-xl space-y-3">
       <Link className="text-sm underline" href="/settings/branches">{t("branches")}</Link>
       <h1 className="text-xl font-semibold">{id ? form.name : t("add")}</h1>
-      {services.length === 0 ? <p>{t("noServices")}</p> : null}
+      {!id && (services.length === 0 || staffIds.length === 0 || serviceIds.length === 0) ? <p role="alert">{services.length === 0 ? t("noServices") : t("noneChosen")}</p> : null}
       <FormField id="branch-name" label={t("branchName")} error={errors.name}><Input id="branch-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></FormField>
       <FormField id="branch-address" label={t("address")} error={errors.line1}><Input id="branch-address" value={form.line1} onChange={(event) => setForm({ ...form, line1: event.target.value })} /></FormField>
       <FormField id="branch-city" label={t("city")} error={errors.city}><Input id="branch-city" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} /></FormField>
@@ -165,11 +172,21 @@ function Editor({
       </fieldset>
       <fieldset>
         <legend className="text-sm font-medium">{t("staffLabel")}</legend>
-        {staff.map((person) => <p key={person.id} className="text-sm">{person.name}</p>)}
+        {staff.map((person) => (
+          <label key={person.id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={staffIds.includes(person.id)} onChange={() => setStaffIds(toggle(staffIds, person.id))} />
+            {person.name}
+          </label>
+        ))}
       </fieldset>
       <fieldset>
         <legend className="text-sm font-medium">{t("services")}</legend>
-        {services.map((service) => <p key={service.id} className="text-sm">{service.name}</p>)}
+        {services.map((service) => (
+          <label key={service.id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={serviceIds.includes(service.id)} onChange={() => setServiceIds(toggle(serviceIds, service.id))} />
+            {service.name}
+          </label>
+        ))}
       </fieldset>
       <div className="flex flex-wrap gap-2">
         {!id ? <Button type="button" variant="outline" onClick={() => submit("preview")}>{t("previewAction")}</Button> : null}

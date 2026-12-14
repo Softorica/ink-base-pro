@@ -23,7 +23,7 @@ const AREAS: {
 }[] = [
   { id: "SET-01", title: "identity", summary: "identitySummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/identity" },
   { id: "SET-02", title: "branches", summary: "branchesSummary", who: "ownerManager", scope: "scopeBranch", permission: "studio.branches.manage", href: "/settings/branches" },
-  { id: "SET-03", title: "staff", summary: "staffSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
+  { id: "SET-03", title: "staff", summary: "staffSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/team" },
   { id: "SET-04", title: "notifications", summary: "notificationsSummary", who: "ownerManager", scope: "scopeOrganization", permission: "studio.notifications", href: "" },
   { id: "SET-05", title: "domain", summary: "domainSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
   { id: "SET-06", title: "policies", summary: "policiesSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
@@ -35,9 +35,10 @@ const AREAS: {
 export function SettingsHub() {
   const t = useTranslations("settings");
   const role = useSessionStore((state) => state.role);
+  const organizationId = useSessionStore((state) => state.organizationId);
   const [locale, setLocale] = useState("en");
   const save = useMutation({ mutationFn: () => apiRequest("/settings/locale", { method: "POST", body: { locale } }) });
-  const cards = AREAS.filter((area) => can(role, area.permission) || (area.extra ? can(role, area.extra.permission) : false));
+  const cards = AREAS.filter((area) => can(role, area.permission, organizationId) || (area.extra ? can(role, area.extra.permission, organizationId) : false));
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">{t("title")}</h1>
@@ -50,8 +51,8 @@ export function SettingsHub() {
               <p className="text-sm">{`${t("editedBy")} ${t(area.who)}`}</p>
               <p className="text-sm">{`${t("scope")} ${t(area.scope)}`}</p>
               <div className="flex flex-wrap gap-2">
-                {area.href && can(role, area.permission) ? <Link className="text-sm underline" href={area.href}>{t(area.link ?? "open")}</Link> : null}
-                {area.extra && can(role, area.extra.permission) ? <Link className="text-sm underline" href={area.extra.href}>{t(area.extra.label)}</Link> : null}
+                {area.href && can(role, area.permission, organizationId) ? <Link className="text-sm underline" href={area.href}>{t(area.link ?? "open")}</Link> : null}
+                {area.extra && can(role, area.extra.permission, organizationId) ? <Link className="text-sm underline" href={area.extra.href}>{t(area.extra.label)}</Link> : null}
                 {!area.href ? <p className="text-sm">{t("later")}</p> : null}
               </div>
             </article>

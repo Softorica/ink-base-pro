@@ -1,3 +1,4 @@
+import { writeBranchEligibility } from "@/mocks/eligibility-write";
 import { recordAudit } from "@/mocks/audit-log";
 import { failure, personName } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
@@ -74,16 +75,19 @@ export function createBranch(body: unknown) {
     return failure("VALIDATION", "Check the branch.", zodIssues(parsed.error));
   }
   const organizationId = session.organizationId;
+  const staffIds = stringList(record.staffIds);
+  const serviceIds = stringList(record.serviceIds);
   const services = db.services.filter((item) => item.organizationId === organizationId && item.visibility === "published");
   const summary = `${parsed.data.name} · ${parsed.data.timezone}`;
+  const servicesWarning = services.length === 0 || staffIds.length === 0 || serviceIds.length === 0;
   if (record.intent === "preview") {
-    return { data: { summary, servicesWarning: services.length === 0 } };
+    return { data: { summary, servicesWarning } };
   }
   if (activeCount(organizationId) >= branchLimit(organizationId)) {
     return failure("VALIDATION", "This plan has no room for another branch.", { quota: ["branchLimit"] });
   }
   const id = `br_${crypto.randomUUID().slice(0, 8)}`;
-  db.branches.push(branchSchema.parse({
+  const branch = branchSchema.parse({
     id,
     organizationId,
     name: parsed.data.name,
@@ -91,10 +95,16 @@ export function createBranch(body: unknown) {
     address: { line1: parsed.data.line1, city: parsed.data.city, region: parsed.data.region, postalCode: parsed.data.postalCode, country: "US" },
     hours: parsed.data.hours,
     appointmentPolicy: parsed.data.appointmentPolicy,
-  }));
+  });
+  db.branches.push(branch);
+  const warning = writeBranchEligibility(organizationId, id, branch.hours, staffIds, serviceIds);
   recordAudit({ tenantId: organizationId, action: "settings", reason: "Branch activated", before: "", after: summary });
   saveMockRecords();
-  return { data: { id, summary, servicesWarning: services.length === 0 } };
+  return { data: { id, summary, servicesWarning: warning } };
+}
+
+function stringList(value: unknown) {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
 export function updateBranch(id: string, body: unknown) {

@@ -1,4 +1,5 @@
 import { branchIsBookable, closureCovers } from "@/lib/branch-status";
+import { artistOnLeave, branchOffered } from "@/mocks/eligibility-write";
 import { formatMinor } from "@/lib/money";
 import { cancellationCopy, visitChangeTerms } from "@/mocks/cancellation-policy";
 import { atLocalTime, instantDate, visitFits, weekdayOf } from "@/lib/studio-dates";
@@ -42,7 +43,7 @@ function localTime(iso: string, timeZone: string) {
 }
 
 export function openSlots(branch: (typeof db.branches)[number], service: Service, artistId: string, date: string) {
-  if (!branchIsBookable(branch.status) || closureCovers(branch.closures, date)) {
+  if (!branchIsBookable(branch.status) || !branchOffered(branch.id) || closureCovers(branch.closures, date) || artistOnLeave(artistId, date)) {
     return [];
   }
   const hours = hoursFor(branch, service.id, artistId);
@@ -111,7 +112,7 @@ export function bookingFor(slug: string, id: string) {
 
 export function listAvailability(organizationId: string, query: URLSearchParams): { data: unknown } {
   const services = db.services.filter((item) => item.organizationId === organizationId && item.visibility === "published");
-  const branches = db.branches.filter((item) => item.organizationId === organizationId && branchIsBookable(item.status));
+  const branches = db.branches.filter((item) => item.organizationId === organizationId && branchIsBookable(item.status) && branchOffered(item.id));
   const service = services.find((item) => item.id === query.get("serviceId")) ?? null;
   const artists = new Map<string, { id: string; name: string; branchIds: string[] }>();
   if (service) {
