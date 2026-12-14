@@ -42,7 +42,7 @@ export function handleDashboard(path: string): { data: DashboardView } | { error
     return denied();
   }
   const branches = db.branches.filter((item) => {
-    if (item.organizationId !== organization.id) {
+    if (item.organizationId !== organization.id || item.status === "disabled") {
       return false;
     }
     return membership.branchScope ? item.id === membership.branchScope : true;

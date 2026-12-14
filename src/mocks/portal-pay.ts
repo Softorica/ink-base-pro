@@ -1,6 +1,6 @@
 import { formatMoneyInput } from "@/lib/money-input";
 import { failure, stamp } from "@/mocks/booking-access";
-import { db, saveMockRecords } from "@/mocks/db";
+import { db } from "@/mocks/db";
 import { dueFor, presentPayment } from "@/mocks/payment-present";
 import { settle } from "@/mocks/payment-logic";
 import { cardPaymentsOpen } from "@/mocks/tender-settings";

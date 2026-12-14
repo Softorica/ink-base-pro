@@ -15,7 +15,7 @@ export function userById(userId: string): User | undefined {
 }
 
 export function branchesFor(organizationId: string, userId: string, role: RoleId): Branch[] {
-  const branches = db.branches.filter((item) => item.organizationId === organizationId);
+  const branches = db.branches.filter((item) => item.organizationId === organizationId && item.status !== "disabled");
   const membership = db.memberships.find(
     (item) =>
       item.organizationId === organizationId && item.userId === userId && item.role === role,
@@ -56,7 +56,7 @@ export function ownerContext(organizationId: string) {
   if (!membership) {
     throw new Error("Organization has no owner");
   }
-  const branches = db.branches.filter((item) => item.organizationId === organizationId);
+  const branches = db.branches.filter((item) => item.organizationId === organizationId && item.status !== "disabled");
   return {
     userId: membership.userId,
     role: membership.role,

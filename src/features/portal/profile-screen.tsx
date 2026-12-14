@@ -16,7 +16,6 @@ import { usePortalMutation, usePortalQuery } from "./api";
 type Profile = { displayName: string; email: string; phone: string; photos: boolean; outreach: boolean };
 
 export function ProfileScreen() {
-  const t = useTranslations("portal");
   const query = usePortalQuery<Profile>(["profile"], "/portal/profile");
   if (query.isPending) return <LoadingState />;
   if (query.error instanceof ApiError && query.error.code === "FORBIDDEN") return <PermissionDenied />;

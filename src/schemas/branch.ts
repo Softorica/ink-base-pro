@@ -28,6 +28,15 @@ export const hoursSchema = z.object({
 
 export const appointmentPolicySchema = z.string().trim().min(1).max(500);
 
+export const closureSchema = z.object({
+  id: z.string().min(1),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  reason: z.string().trim().min(1).max(200),
+});
+
+export type Closure = z.infer<typeof closureSchema>;
+
 export type BranchHours = z.infer<typeof hoursSchema>;
 
 export function defaultHours(): BranchHours {

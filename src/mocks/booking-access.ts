@@ -1,3 +1,4 @@
+import { closureCovers } from "@/lib/branch-status";
 import { can } from "@/lib/permissions";
 import { depositAmountCents } from "@/lib/deposit";
 import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
@@ -38,7 +39,7 @@ export function access(branchId: string) {
   const membership = db.memberships.find(
     (item) => item.userId === session.userId && item.organizationId === session.organizationId && item.role === session.role,
   );
-  const branch = db.branches.find((item) => item.id === branchId && item.organizationId === session.organizationId);
+  const branch = db.branches.find((item) => item.id === branchId && item.organizationId === session.organizationId && item.status !== "disabled");
   if (!membership || !branch || (membership.branchScope && membership.branchScope !== branch.id)) {
     return denied();
   }
@@ -114,6 +115,9 @@ export function present(item: Booking) {
 }
 
 export function slotFits(branch: (typeof db.branches)[number], date: string, time: string, minutes: number) {
+  if (branch.status === "disabled" || closureCovers(branch.closures, date)) {
+    return false;
+  }
   return visitFits(date, time, minutes, branch.hours, branch.timezone);
 }
 

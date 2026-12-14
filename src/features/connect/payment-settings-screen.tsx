@@ -19,7 +19,6 @@ function load() {
 }
 
 export function PaymentSettingsScreen() {
-  const t = useTranslations("paymentSettings");
   const branchId = useSessionStore((state) => state.branchId);
   const query = useQuery({ queryKey: ["payment-settings", branchId], queryFn: load, enabled: Boolean(branchId) });
   if (query.isPending) return <LoadingState />;

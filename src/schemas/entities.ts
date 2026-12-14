@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { BOOKING_STATUSES } from "@/lib/constants/booking";
 import { PAYMENT_STATUSES } from "@/lib/constants/payment";
-import { appointmentPolicySchema, hoursSchema } from "@/schemas/branch";
+import { appointmentPolicySchema, closureSchema, hoursSchema } from "@/schemas/branch";
 import { moneySchema, pricingModeSchema, roleIdSchema, utcDateTimeSchema } from "@/schemas/common";
 import { messageSchema } from "@/schemas/inquiries";
 
@@ -40,6 +40,16 @@ export const organizationSchema = z.object({
   platform: z.boolean().default(false),
   supportAccessUntil: z.string().default(""),
   supportAccessReason: z.string().default(""),
+  email: z.string().default(""),
+  phone: z.string().default(""),
+  website: z.string().default(""),
+  line1: z.string().default(""),
+  city: z.string().default(""),
+  region: z.string().default(""),
+  postalCode: z.string().default(""),
+  timezone: z.string().default("America/Los_Angeles"),
+  logoName: z.string().default(""),
+  locale: z.string().default("en"),
 });
 
 export const branchSchema = z.object({
@@ -56,6 +66,8 @@ export const branchSchema = z.object({
   }),
   hours: hoursSchema,
   appointmentPolicy: appointmentPolicySchema,
+  status: z.enum(["active", "disabled"]).default("active"),
+  closures: z.array(closureSchema).default([]),
 });
 
 export const membershipSchema = z.object({

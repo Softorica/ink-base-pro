@@ -29,7 +29,7 @@ export function presentStudio(organizationId: string): PublicStudioView | null {
   if (!profile || !organization) {
     return null;
   }
-  const branches = db.branches.filter((item) => item.organizationId === organizationId);
+  const branches = db.branches.filter((item) => item.organizationId === organizationId && item.status !== "disabled");
   return {
     slug: profile.slug,
     name: profile.title.trim() || organization.displayName,

@@ -24,6 +24,16 @@ export function commitStudio(userId: string): MockResult {
       legalName: draft.identity.legalName || draft.identity.displayName,
       displayName: draft.identity.displayName,
       status: "active",
+      email: draft.identity.email,
+      phone: draft.identity.phone,
+      website: draft.identity.website,
+      line1: draft.identity.line1,
+      city: draft.identity.city,
+      region: draft.identity.region,
+      postalCode: draft.identity.postalCode,
+      timezone: draft.identity.timezone,
+      logoName: draft.identity.logoName,
+      locale: "en",
     }),
   );
   for (const branch of draft.branches) {

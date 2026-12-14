@@ -1,5 +1,13 @@
-import { defaultHours } from "@/schemas/branch";
+import { defaultHours, type BranchHours } from "@/schemas/branch";
 import type { Branch } from "@/schemas/entities";
+
+function weekdayHours(open: string, close: string): BranchHours {
+  const hours = defaultHours();
+  (["mon", "tue", "wed", "thu", "fri", "sat"] as const).forEach((day) => {
+    hours[day] = { closed: false, open, close };
+  });
+  return hours;
+}
 
 export const branches = [
   {
@@ -16,6 +24,8 @@ export const branches = [
     },
     hours: defaultHours(),
     appointmentPolicy: "Platform operations only.",
+    status: "active",
+    closures: [],
   },
   {
     id: "br_northline",
@@ -31,6 +41,8 @@ export const branches = [
     },
     hours: defaultHours(),
     appointmentPolicy: "Deposits are due 48 hours before the session.",
+    status: "active",
+    closures: [],
   },
   {
     id: "br_capitol",
@@ -46,6 +58,8 @@ export const branches = [
     },
     hours: defaultHours(),
     appointmentPolicy: "Booked appointments only. Consultations start on the hour.",
+    status: "active",
+    closures: [{ id: "cls_capitol_christmas", from: "2026-12-24", to: "2026-12-25", reason: "Christmas" }],
   },
   {
     id: "br_ballard",
@@ -59,7 +73,9 @@ export const branches = [
       postalCode: "98107",
       country: "US",
     },
-    hours: defaultHours(),
+    hours: weekdayHours("11:00", "19:00"),
     appointmentPolicy: "Saturday morning consultations can be walk-in until noon.",
+    status: "active",
+    closures: [],
   },
 ] as const satisfies readonly Branch[];

@@ -10,7 +10,7 @@ export function membershipsFor(userId: string): WorkspaceMembership[] {
     if (!organization) {
       return [];
     }
-    const branches = db.branches.filter((item) => item.organizationId === organization.id);
+    const branches = db.branches.filter((item) => item.organizationId === organization.id && item.status !== "disabled");
     const scoped = membership.branchScope
       ? branches.filter((item) => item.id === membership.branchScope)
       : branches;
