@@ -20,16 +20,17 @@ const AREAS: {
   href: string;
   link?: "open" | "tax";
   extra?: { permission: Permission; href: string; label: "payments" };
+  also?: { href: string; label: "receipts" };
 }[] = [
   { id: "SET-01", title: "identity", summary: "identitySummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/identity" },
   { id: "SET-02", title: "branches", summary: "branchesSummary", who: "ownerManager", scope: "scopeBranch", permission: "studio.branches.manage", href: "/settings/branches" },
   { id: "SET-03", title: "staff", summary: "staffSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/team" },
-  { id: "SET-04", title: "notifications", summary: "notificationsSummary", who: "ownerManager", scope: "scopeOrganization", permission: "studio.notifications", href: "" },
-  { id: "SET-05", title: "domain", summary: "domainSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
-  { id: "SET-06", title: "policies", summary: "policiesSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
-  { id: "SET-07", title: "paymentTax", summary: "paymentTaxSummary", who: "financeOwner", scope: "scopeOrganization", permission: "studio.taxes.configure", href: "/tax", link: "tax", extra: { permission: "studio.stripe.connect", href: "/payment-settings", label: "payments" } },
-  { id: "SET-08", title: "integrations", summary: "integrationsSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "" },
-  { id: "SET-09", title: "plan", summary: "planSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.subscription", href: "/subscription" },
+  { id: "SET-04", title: "notifications", summary: "notificationsSummary", who: "ownerManager", scope: "scopeOrganization", permission: "studio.notifications", href: "/settings/notifications" },
+  { id: "SET-05", title: "domain", summary: "domainSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/domain" },
+  { id: "SET-06", title: "policies", summary: "policiesSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/policies" },
+  { id: "SET-07", title: "paymentTax", summary: "paymentTaxSummary", who: "financeOwner", scope: "scopeOrganization", permission: "studio.taxes.configure", href: "/tax", link: "tax", extra: { permission: "studio.stripe.connect", href: "/payment-settings", label: "payments" }, also: { href: "/settings/payments", label: "receipts" } },
+  { id: "SET-08", title: "integrations", summary: "integrationsSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.identity", href: "/settings/integrations" },
+  { id: "SET-09", title: "plan", summary: "planSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.subscription", href: "/settings/plan" },
 ];
 
 export function SettingsHub() {
@@ -53,6 +54,7 @@ export function SettingsHub() {
               <div className="flex flex-wrap gap-2">
                 {area.href && can(role, area.permission, organizationId) ? <Link className="text-sm underline" href={area.href}>{t(area.link ?? "open")}</Link> : null}
                 {area.extra && can(role, area.extra.permission, organizationId) ? <Link className="text-sm underline" href={area.extra.href}>{t(area.extra.label)}</Link> : null}
+                {area.also && can(role, area.permission, organizationId) ? <Link className="text-sm underline" href={area.also.href}>{t(area.also.label)}</Link> : null}
                 {!area.href ? <p className="text-sm">{t("later")}</p> : null}
               </div>
             </article>

@@ -82,7 +82,7 @@ test("Day close (SRS FIN): a closed day cannot be edited and a cash difference n
   await signIn(page, "maya@northline.example");
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/day-close");
-  await expect(page.locator("#expected-cash")).toHaveText("Expected cash USD 0.00");
+  await expect(page.locator("#expected-cash")).toHaveText("Expected cash USD 100.00");
   await page.getByLabel("Counted cash").fill("25.00");
   await page.getByRole("button", { name: "Close" }).click();
   await expect(appAlert(page)).toHaveText("Enter a reason for the cash difference.");

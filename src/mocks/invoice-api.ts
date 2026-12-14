@@ -5,7 +5,7 @@ import { db, saveMockRecords } from "@/mocks/db";
 import { nextInvoiceNumber, presentInvoice } from "@/mocks/invoice-present";
 import { prefillInvoice } from "@/mocks/invoice-prefill";
 import { invoiceSchema, type Invoice, type InvoiceLine } from "@/schemas/invoices";
-import { useMockOutboxStore } from "@/stores/mock-outbox-store";
+import { deliverMail } from "@/mocks/notify";
 import { useSessionStore } from "@/stores/session-store";
 
 const LOCKED = "An issued invoice cannot be changed.";
@@ -128,11 +128,14 @@ function send(id: string, organizationId: string) {
     return failure("VALIDATION", "Issue the invoice before sending it.", { status: ["draft"] });
   }
   const client = db.clients.find((item) => item.id === current.clientId);
-  useMockOutboxStore.getState().add({
+  deliverMail({
+    organizationId,
     to: client?.contact.email ?? "",
     kind: "invoice",
-    state: "valid",
     href: `/invoices/${current.id}`,
+    event: "invoice-sent",
+    transactional: true,
+    clientId: client?.id,
   });
   return { data: presentInvoice(current) };
 }

@@ -4,6 +4,8 @@ import { recordAudit } from "@/mocks/audit-log";
 import { failure } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { createBranch, listBranches, updateBranch } from "@/mocks/settings-branch-api";
+import { handleNotify } from "@/mocks/settings-notify-api";
+import { handlePolicySettings } from "@/mocks/settings-policy-api";
 import { settingsGate, zodIssues } from "@/mocks/settings-gate";
 import { identitySchema } from "@/schemas/onboarding";
 
@@ -49,6 +51,12 @@ export function handleSettings(path: string, method: string, body: unknown) {
   const match = url.pathname.match(/^\/settings\/branches\/([^/]+)$/);
   if (match && method === "POST") {
     return updateBranch(match[1] ?? "", body);
+  }
+  if (url.pathname.startsWith("/settings/notifications") || url.pathname.startsWith("/settings/domain")) {
+    return handleNotify(path, method, body);
+  }
+  if (url.pathname.startsWith("/settings/policies") || url.pathname.startsWith("/settings/privacy") || url.pathname.startsWith("/settings/receipts") || url.pathname.startsWith("/settings/integrations")) {
+    return handlePolicySettings(path, method, body);
   }
   return failure("NOT_FOUND", "That settings page was not found.", { path: ["Unknown path"] });
 }

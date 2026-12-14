@@ -18,6 +18,8 @@ export function DevMailPanel() {
       {emails.map((email) => (
         <li key={email.id} className="rounded-md border border-border p-2">
           <p className="text-xs text-muted-foreground">{email.to}</p>
+          {email.from ? <p className="text-xs">{`From ${email.from}`}</p> : null}
+          {email.body ? <p className="text-sm">{email.body}</p> : null}
           <p className="text-sm">{t(email.kind === "verify" ? "verify" : email.kind === "reset" ? "reset" : email.kind === "invoice" ? "invoiceLink" : email.kind === "invite" ? "invite" : "formLink")}</p>
           <p className="text-xs text-muted-foreground">{t(email.state)}</p>
           <Link href={email.href} className="block break-all text-sm underline-offset-4 hover:underline">

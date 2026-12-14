@@ -18,6 +18,8 @@ Deferred work that is outside the current frontend phase.
 
 ## Assumptions
 
+- Needs client decision: Campaigns, Segment builder, Review requests, and testimonials have no Blueprint screen, so they are not built.
+- A new service uses the studio default deposit percent from payment settings when the service does not set its own deposit.
 - A new branch with no artist and service selected is kept off public booking by ineligible cells in the existing eligibility matrix.
 - The owner role always keeps dashboard, settings, identity, branch management, and subscription. Approved commission statements keep the rate they were approved with; open statements read the artist’s current rate.
 - Client directory pages show 10 people at a time.

@@ -1,7 +1,7 @@
 import { failure, stamp } from "@/mocks/booking-access";
 import { db, saveMockRecords } from "@/mocks/db";
 import { FIELD_PURPOSES, FIELD_TYPES, formTemplateSchema, issuedFormSchema, type FormField, type FormTemplate } from "@/schemas/forms";
-import { useMockOutboxStore } from "@/stores/mock-outbox-store";
+import { deliverMail } from "@/mocks/notify";
 
 const TYPES = new Set<string>(FIELD_TYPES);
 const PURPOSES = new Set<string>(FIELD_PURPOSES);
@@ -120,6 +120,6 @@ export function issueTemplate(template: FormTemplate, body: unknown) {
   });
   db.issuedForms.push(issued);
   saveMockRecords();
-  useMockOutboxStore.getState().add({ to: client.contact.email, kind: "form", state: "valid", href: `/forms/sign/${token}` });
+  deliverMail({ organizationId: template.organizationId, to: client.contact.email, kind: "form", href: `/forms/sign/${token}`, event: "form-request", transactional: true, clientId: client.id });
   return { data: { id: issued.id, href: `/forms/sign/${token}` } };
 }

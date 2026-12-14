@@ -12,6 +12,7 @@ import {
   slotFits,
   stamp,
 } from "@/mocks/booking-access";
+import { runEvent, suppressForBooking } from "@/mocks/automation-api";
 import { db, saveMockRecords } from "@/mocks/db";
 import { offeredArtistIds } from "@/mocks/profile-api";
 import { noteBookingChange } from "@/mocks/project-history";
@@ -84,6 +85,8 @@ export function changeStatus(id: string, status: "confirmed" | "cancelled" | "no
   result.booking.holdExpiresAt = status === "hold" ? stamp(new Date(Date.now() + 2 * 60 * 60 * 1000)) : null;
   result.booking.version += 1;
   result.booking.history.push({ at: stamp(), actorId: result.actorId, action: STATUS_ACTION[status], reason });
+  if (status === "cancelled") suppressForBooking(result.booking);
+  if (status === "confirmed") runEvent(result.booking, "booking-confirmed");
   saveMockRecords();
   return detail(id, offers);
 }

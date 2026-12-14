@@ -53,6 +53,8 @@ export const dataRequestSchema = z.object({
   tenantId: z.string().min(1),
   subject: z.string().min(1),
   status: z.enum(["pending", "approved", "rejected", "completed"]).default("pending"),
+  legalHold: z.boolean().default(false),
+  clientId: z.string().default(""),
 });
 
 export const retentionSchema = z.object({

@@ -66,8 +66,12 @@ import { accessReviewSchema, dataRequestSchema, flagSchema, incidentSchema, reco
 import { projectSchema } from "@/schemas/projects";
 import { installGrants } from "@/lib/role-overrides";
 import { artistProfiles, authSessions, invitations } from "@/mocks/team-seed";
+import { apiKeys, deliveries, hookEndpoints, integrations, mailDomains, messageTemplates, studioPrefs } from "@/mocks/studio-settings-seed";
+import { automationRules, executions } from "@/mocks/automation-seed";
 import { eligibilityCellSchema } from "@/schemas/eligibility";
 import { artistProfileSchema, authSessionSchema, invitationSchema, leaveSchema, roleGrantSchema } from "@/schemas/team";
+import { apiKeySchema, deliverySchema, hookEndpointSchema, integrationSchema, mailDomainSchema, messageTemplateSchema, studioPrefSchema } from "@/schemas/studio-settings";
+import { automationRuleSchema, executionSchema } from "@/schemas/automation";
 import { planSchema } from "@/schemas/plan";
 import { studioProfileSchema } from "@/schemas/studio-profile";
 
@@ -139,6 +143,15 @@ export const db = {
   leaves: [] as z.infer<typeof leaveSchema>[],
   authSessions: z.array(authSessionSchema).parse(authSessions),
   roleGrants: [] as z.infer<typeof roleGrantSchema>[],
+  messageTemplates: z.array(messageTemplateSchema).parse(messageTemplates),
+  mailDomains: z.array(mailDomainSchema).parse(mailDomains),
+  deliveries: z.array(deliverySchema).parse(deliveries),
+  studioPrefs: z.array(studioPrefSchema).parse(studioPrefs),
+  integrations: z.array(integrationSchema).parse(integrations),
+  apiKeys: z.array(apiKeySchema).parse(apiKeys),
+  hookEndpoints: z.array(hookEndpointSchema).parse(hookEndpoints),
+  automationRules: z.array(automationRuleSchema).parse(automationRules),
+  executions: z.array(executionSchema).parse(executions),
 };
 
 const seedRecords = {
@@ -208,6 +221,15 @@ const seedRecords = {
   leaves: structuredClone(db.leaves),
   authSessions: structuredClone(db.authSessions),
   roleGrants: structuredClone(db.roleGrants),
+  messageTemplates: structuredClone(db.messageTemplates),
+  mailDomains: structuredClone(db.mailDomains),
+  deliveries: structuredClone(db.deliveries),
+  studioPrefs: structuredClone(db.studioPrefs),
+  integrations: structuredClone(db.integrations),
+  apiKeys: structuredClone(db.apiKeys),
+  hookEndpoints: structuredClone(db.hookEndpoints),
+  automationRules: structuredClone(db.automationRules),
+  executions: structuredClone(db.executions),
 };
 
 const stored = readMockEnvelope();
@@ -278,6 +300,15 @@ if (stored) {
   applyRecords(leaveSchema, db.leaves, stored.leaves);
   applyRecords(authSessionSchema, db.authSessions, stored.authSessions);
   applyRecords(roleGrantSchema, db.roleGrants, stored.roleGrants);
+  applyRecords(messageTemplateSchema, db.messageTemplates, stored.messageTemplates);
+  applyRecords(mailDomainSchema, db.mailDomains, stored.mailDomains);
+  applyRecords(deliverySchema, db.deliveries, stored.deliveries);
+  applyRecords(studioPrefSchema, db.studioPrefs, stored.studioPrefs);
+  applyRecords(integrationSchema, db.integrations, stored.integrations);
+  applyRecords(apiKeySchema, db.apiKeys, stored.apiKeys);
+  applyRecords(hookEndpointSchema, db.hookEndpoints, stored.hookEndpoints);
+  applyRecords(automationRuleSchema, db.automationRules, stored.automationRules);
+  applyRecords(executionSchema, db.executions, stored.executions);
 }
 
 installGrants(db.roleGrants);
@@ -351,6 +382,15 @@ export function saveMockRecords(auth?: { accounts: MockAccount[]; tokens: MockTo
     leaves: changedById(db.leaves, seedRecords.leaves),
     authSessions: changedById(db.authSessions, seedRecords.authSessions),
     roleGrants: changedById(db.roleGrants, seedRecords.roleGrants),
+    messageTemplates: changedById(db.messageTemplates, seedRecords.messageTemplates),
+    mailDomains: changedById(db.mailDomains, seedRecords.mailDomains),
+    deliveries: changedById(db.deliveries, seedRecords.deliveries),
+    studioPrefs: changedById(db.studioPrefs, seedRecords.studioPrefs),
+    integrations: changedById(db.integrations, seedRecords.integrations),
+    apiKeys: changedById(db.apiKeys, seedRecords.apiKeys),
+    hookEndpoints: changedById(db.hookEndpoints, seedRecords.hookEndpoints),
+    automationRules: changedById(db.automationRules, seedRecords.automationRules),
+    executions: changedById(db.executions, seedRecords.executions),
     accounts: auth?.accounts ?? previous?.accounts ?? [],
     tokens: auth?.tokens ?? previous?.tokens ?? [],
   });

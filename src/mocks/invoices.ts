@@ -18,6 +18,7 @@ function studio(
   rateMinor: number,
   description: string,
   bookingId: string,
+  branchId: string,
 ): { invoices: Invoice[]; payments: Payment[] } {
   const invoices: Invoice[] = [];
   const payments: Payment[] = [];
@@ -57,15 +58,16 @@ function studio(
       }],
     });
     if (status === "partial") {
-      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: 5000, status: "verified", tender: "cash", createdOn: day(0) }));
+      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, branchId, invoiceId: id, amountMinor: 5000, status: "verified", tender: "cash", createdOn: day(0) }));
     }
     if (status === "paid") {
-      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, invoiceId: id, amountMinor: total - depositMinor, status: "verified", tender: "cash", createdOn: day(-2) }));
+      payments.push(paymentSchema.parse({ id: `pay_${id}`, organizationId, branchId, invoiceId: id, amountMinor: total - depositMinor, status: "verified", tender: "cash", createdOn: day(-2) }));
     }
     if (index === 1) {
       payments.push(paymentSchema.parse({
         id: `pay_${id}_pending`,
         organizationId,
+        branchId,
         invoiceId: id,
         bookingId,
         amountMinor: 2000,
@@ -83,8 +85,8 @@ function studio(
   return { invoices, payments };
 }
 
-const northline = studio("org_northline", "nl", ["cli_alex", "cli_juniper", "cli_miles", "cli_sloane"], "tax_nl_sales", 15000, "Flash tattoo", "bkg_nl_h1");
-const harbor = studio("org_harbor", "hb", ["cli_noah", "cli_harper", "cli_eden", "cli_kai"], "tax_hb_sales", 40000, "Custom piece", "bkg_hb_h1");
+const northline = studio("org_northline", "nl", ["cli_alex", "cli_juniper", "cli_miles", "cli_sloane"], "tax_nl_sales", 15000, "Flash tattoo", "bkg_nl_h1", "br_northline");
+const harbor = studio("org_harbor", "hb", ["cli_noah", "cli_harper", "cli_eden", "cli_kai"], "tax_hb_sales", 40000, "Custom piece", "bkg_hb_h1", "");
 
 export const invoices: Invoice[] = [...northline.invoices, ...harbor.invoices];
 export const payments: Payment[] = [...northline.payments, ...harbor.payments];

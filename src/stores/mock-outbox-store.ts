@@ -10,6 +10,8 @@ export type MockEmail = {
   kind: MockEmailKind;
   state: MockMailState;
   href: string;
+  from?: string;
+  body?: string;
 };
 
 type MockOutboxState = {

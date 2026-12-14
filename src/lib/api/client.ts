@@ -24,7 +24,9 @@ import { handleLoyalty } from "@/mocks/loyalty-api";
 import { handleTax } from "@/mocks/tax-api";
 import { handleProjects } from "@/mocks/project-api";
 import { handleBookings } from "@/mocks/booking-api";
+import { handleAutomation } from "@/mocks/automation-api";
 import { handleDashboard } from "@/mocks/dashboard";
+import { handleReports } from "@/mocks/reports-api";
 import { handlePortfolio } from "@/mocks/portfolio-api";
 import { handleProfile } from "@/mocks/profile-api";
 import { handleEmbed, routePublic } from "@/mocks/public-api";
@@ -173,6 +175,10 @@ export async function apiRequest<T>(path: string, options?: RequestOptions): Pro
                                           ? handleAccount(path, options?.method ?? "GET", options?.body)
                                           : path.startsWith("/invitations")
                                             ? handleInvitation(path, options?.method ?? "GET", options?.body)
+                                  : path.startsWith("/reports")
+                                    ? handleReports(path)
+                                    : path.startsWith("/automation")
+                                      ? handleAutomation(path, options?.method ?? "GET", options?.body)
                                   : path.startsWith("/flags")
                                     ? flagState(path.split("/")[2] ?? "")
                                   : path.startsWith("/connect")

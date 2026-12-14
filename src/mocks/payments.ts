@@ -20,7 +20,7 @@ const EXTRAS = [
   { status: "initiated", tender: "card", amountMinor: 2200 },
 ] as const;
 
-function extras(organizationId: string, prefix: string): Payment[] {
+function extras(organizationId: string, prefix: string, branchId: string): Payment[] {
   const invoiceId = `inv_${prefix}_5`;
   const settledId = `inv_${prefix}_4`;
   const owner = invoices.some((item) => item.id === invoiceId && item.organizationId === organizationId);
@@ -30,6 +30,7 @@ function extras(organizationId: string, prefix: string): Payment[] {
   return EXTRAS.map((item, index) => paymentSchema.parse({
     id: `pay_${prefix}_x${index + 1}`,
     organizationId,
+    branchId,
     invoiceId: item.status === "refunded" || item.status === "partially_refunded" ? settledId : invoiceId,
     amountMinor: item.amountMinor,
     status: item.status,
@@ -47,8 +48,8 @@ function extras(organizationId: string, prefix: string): Payment[] {
 
 export const payments: Payment[] = [
   ...invoicePayments,
-  ...extras("org_northline", "nl"),
-  ...extras("org_harbor", "hb"),
+  ...extras("org_northline", "nl", "br_northline"),
+  ...extras("org_harbor", "hb", ""),
 ];
 
 function entry(payment: Payment, amountMinor: number, memo: string, suffix: string): LedgerEntry {

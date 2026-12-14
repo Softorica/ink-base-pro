@@ -30,9 +30,11 @@ export function dayMetrics(date: string, branch: Branch, artistId: string | null
   const openMinutes = hours.closed ? 0 : minutesBetween(hours.open, hours.close);
   const active = rows.filter((item) => item.status !== "cancelled");
   const booked = active.reduce((total, item) => total + item.durationMinutes, 0);
-  const revenueMinor = active.reduce((total, item) => {
-    const service = db.services.find((entry) => entry.id === item.serviceId);
-    return total + (service?.price.amountMinor ?? 0);
+  const revenueMinor = db.payments.reduce((total, item) => {
+    if (item.organizationId !== branch.organizationId || item.branchId !== branch.id || item.status !== "verified" || item.createdOn !== date) {
+      return total;
+    }
+    return total + item.amountMinor;
   }, 0);
   return {
     utilization: openMinutes === 0 ? null : Math.round((booked / openMinutes) * 100),

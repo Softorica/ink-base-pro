@@ -1,2 +1,5 @@
-﻿export { default } from "@/components/layout/nav-placeholder";
+﻿import { AutomationScreen } from "@/features/automation/automation-screen";
 
+export default function MarketingPage() {
+  return <AutomationScreen />;
+}

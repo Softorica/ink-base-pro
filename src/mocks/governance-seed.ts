@@ -30,7 +30,9 @@ export const recoverySteps = [
 
 export const dataRequests = [
   dataRequestSchema.parse({ id: "dr_export", source: "studio", kind: "export", tenantId: "org_northline", subject: "Northline Ink studio export", status: "pending" }),
-  dataRequestSchema.parse({ id: "dr_delete", source: "client", kind: "delete", tenantId: "org_harbor", subject: "Client deletion request", status: "pending" }),
+  dataRequestSchema.parse({ id: "dr_delete", source: "client", kind: "delete", tenantId: "org_harbor", subject: "Client deletion request", status: "pending", clientId: "cli_noah" }),
+  dataRequestSchema.parse({ id: "dr_hold", source: "client", kind: "delete", tenantId: "org_northline", subject: "Juniper Cole deletion", status: "pending", clientId: "cli_juniper", legalHold: true }),
+  dataRequestSchema.parse({ id: "dr_delete_nl", source: "client", kind: "delete", tenantId: "org_northline", subject: "Alex Rivera deletion", status: "pending", clientId: "cli_alex" }),
 ];
 
 export const retention = [
