@@ -20,9 +20,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </Link>
         <ThemeMenu />
       </header>
-      <div className="flex flex-1 items-start justify-center px-4 pb-20 sm:items-center">
+      <main id="content" tabIndex={-1} className="flex flex-1 items-start justify-center px-4 pb-20 sm:items-center">
         <div className="w-full max-w-md">{children}</div>
-      </div>
+      </main>
     </div>
   );
 }

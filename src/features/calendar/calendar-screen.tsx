@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { ErrorState } from "@/components/shared/error-state";
@@ -22,6 +22,18 @@ export function CalendarScreen() {
   const [creating, setCreating] = useState(queryState.prefill);
   const [waiting, setWaiting] = useState(false);
   const [notice, setNotice] = useState("");
+  const newBookingRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!creating && !waiting) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setCreating(false);
+      setWaiting(false);
+      newBookingRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [creating, waiting]);
   const query = useCalendar(queryState.artistId);
   const bookings = useMemo(() => {
     return (query.data?.bookings ?? []).filter(
@@ -59,7 +71,7 @@ export function CalendarScreen() {
               onStatus={(status) => queryState.replace({ status })}
             />
             <Button type="button" variant="outline" onClick={() => setWaiting(true)}>{t("addWaitlist")}</Button>
-            <Button type="button" onClick={() => setCreating(true)}>{t("newBooking")}</Button>
+            <Button ref={newBookingRef} type="button" onClick={() => setCreating(true)}>{t("newBooking")}</Button>
           </div>
         }
       />

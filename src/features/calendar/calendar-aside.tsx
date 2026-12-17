@@ -31,6 +31,7 @@ export function CalendarAside({ date, bookings, timeZone, onDate }: { date: stri
 }
 
 function MiniMonth({ date, onDate }: { date: string; onDate: (date: string) => void }) {
+  const t = useTranslations("calendar");
   const [year, month] = date.split("-").map(Number);
   const first = new Date(Date.UTC(year, month - 1, 1));
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -40,9 +41,9 @@ function MiniMonth({ date, onDate }: { date: string; onDate: (date: string) => v
   return (
     <div>
       <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-wide">
-        <button type="button" className="rounded-md px-2 py-1 hover:bg-muted" onClick={() => onDate(shiftMonth(date, -1))} aria-label="Previous month">‹</button>
+        <button type="button" className="rounded-md px-2 py-1 hover:bg-muted" onClick={() => onDate(shiftMonth(date, -1))} aria-label={t("previousMonth")}>‹</button>
         <span>{title.toUpperCase()}</span>
-        <button type="button" className="rounded-md px-2 py-1 hover:bg-muted" onClick={() => onDate(shiftMonth(date, 1))} aria-label="Next month">›</button>
+        <button type="button" className="rounded-md px-2 py-1 hover:bg-muted" onClick={() => onDate(shiftMonth(date, 1))} aria-label={t("nextMonth")}>›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
         {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => <span key={`${day}${index}`}>{day}</span>)}

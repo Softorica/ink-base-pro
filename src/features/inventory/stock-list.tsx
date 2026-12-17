@@ -74,9 +74,11 @@ function Supply({ data }: { data: Awaited<ReturnType<typeof fetchStock>> }) {
           <option value="">{t("supplier")}</option>
           {data.suppliers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
+        <Label htmlFor="po-item">{t("item")}</Label>
         <select id="po-item" className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={itemId} onChange={(event) => setItemId(event.target.value)}>
           {data.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
+        <Label htmlFor="po-units">{t("units")}</Label>
         <Input id="po-units" value={units} onChange={(event) => setUnits(event.target.value)} />
         <Button type="button" onClick={() => order.mutate({ supplierId, itemId, units })}>{t("createOrder")}</Button>
         <ul className="text-sm">{data.orders.map((item) => <li key={item.id}>{item.status} <Button type="button" variant="outline" disabled={item.status !== "open" || goods.isPending} onClick={() => goods.mutate(item.id)}>{t("receiveGoods")}</Button></li>)}</ul>

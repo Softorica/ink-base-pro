@@ -4,12 +4,12 @@ import type { PaymentStatus } from "@/lib/constants/payment";
 
 const PAYMENT_TONE: Record<PaymentStatus, string> = {
   draft: "bg-muted text-foreground",
-  initiated: "bg-chart-3/20 text-foreground",
-  pending: "bg-chart-4/25 text-foreground",
-  verified: "bg-chart-2/20 text-foreground",
-  failed: "bg-chart-5/15 text-foreground",
-  refunded: "bg-chart-3/20 text-foreground",
-  partially_refunded: "bg-chart-4/25 text-foreground",
+  initiated: "bg-muted text-foreground",
+  pending: "bg-muted text-foreground",
+  verified: "bg-muted text-foreground",
+  failed: "bg-muted text-foreground",
+  refunded: "bg-muted text-foreground",
+  partially_refunded: "bg-muted text-foreground",
 };
 
 export function StatusBadge({ status, label }: { status: BookingStatus; label: string }) {

@@ -129,7 +129,7 @@ function Switcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-36 shrink px-2 sm:max-w-56 sm:px-3" aria-label={`${label} ${value}`}>
+        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-36 shrink px-2 sm:max-w-56 sm:px-3">
           <span className="sr-only">{label}</span>
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden="true" />
@@ -155,10 +155,11 @@ function UserMenu({ email, role, pathname }: { email: string; role: RoleId; path
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="px-2 sm:max-w-56 sm:px-3" aria-label={email}>
+        <Button type="button" variant="outline" size="sm" className="px-2 sm:max-w-56 sm:px-3">
           <Avatar size="sm">
             <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">{displayName(email).slice(0, 1)}</AvatarFallback>
           </Avatar>
+          <span className="sr-only">{email}</span>
           <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
             <span className="truncate text-sm">{displayName(email)}</span>
             <span className="text-[11px] text-muted-foreground">{ROLE_LABELS[role]}</span>

@@ -1,13 +1,8 @@
 # Design tokens
 
-Extracted from Jampack Classic (`_reference/jampack/next-jampack/classic`). The product name is InkBase Pro. The palette is not redesigned.
+These tokens were derived from Jampack Classic. The product name is InkBase Pro. The palette is not redesigned. The Jampack source is not part of this repository.
 
-Sources:
-
-- `src/styles/scss/variables.scss` — colors, type, radius, shadow, dark theme
-- `src/app/layout.js` — DM Sans 400 / 500 / 700, default `data-bs-theme="dark"`
-- `src/styles/scss/vertical-classic-menu.scss` — sidebar width `270px`
-- `src/styles/scss/header.scss` — header height `65px`
+The values below were taken from Jampack Classic (`variables.scss`, `layout.js`, `vertical-classic-menu.scss`, and `header.scss`) before that reference tree was removed.
 
 Sass `mix()` weights were resolved to hex. `mix(black, $color, 20%)` means 20% black and 80% `$color`.
 

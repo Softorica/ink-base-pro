@@ -27,11 +27,11 @@ export function HostedScreen({ remediate = false }: { remediate?: boolean }) {
     }
   }
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-6">
+    <section className="mx-auto max-w-xl space-y-4 p-6">
       <h1 className="text-xl font-semibold">{t("hosted")}</h1>
       <p className="text-sm">{remediate ? t("remediateBody") : t("hostedBody")}</p>
       {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
       <Button type="button" onClick={() => void finish()}>{t("return")}</Button>
-    </main>
+    </section>
   );
 }

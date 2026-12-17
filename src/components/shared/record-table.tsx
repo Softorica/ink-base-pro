@@ -25,5 +25,5 @@ export function RecordTable({ headers, template, children }: { headers: string[]
 }
 
 export function StatusPill({ children }: { children: ReactNode }) {
-  return <span className="inline-flex w-fit rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary">{children}</span>;
+  return <span className="inline-flex w-fit rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">{children}</span>;
 }

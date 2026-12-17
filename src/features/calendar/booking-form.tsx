@@ -49,6 +49,8 @@ export function BookingForm({
 
   return (
     <form
+      role="dialog"
+      aria-modal="true"
       aria-label={t("newBooking")}
       className="grid gap-3 rounded-md border border-border bg-muted/40 p-3 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) => {

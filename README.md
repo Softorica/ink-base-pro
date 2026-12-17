@@ -4,7 +4,7 @@ US-first tattoo studio software. This phase is the frontend only. Public marketi
 
 Phase D adds clients, inquiries, projects and design approval, forms and consent, the reception queue, and session tracking. Phase E adds studio finance: tax, quotes, invoices, payments, refunds, expenses, commissions, insurance, day close, inventory, loyalty, Stripe Connect, payment settings, and the InkBase subscription. Studio client payments and the InkBase subscription use separate records. Phase F adds the client portal, aftercare, and the check-in kiosk. Phase G adds the platform admin: overview, tenants, plans, subscriptions, the Stripe account queue, feature flags, provider health, support, and audit. The platform admin is `platform@inkbase.example`. The accounts in the table below cover those screens: Maya and Jordan own a studio, Sam manages Harbor, Riley works reception, Avery and Rowan are artists, and Quinn is finance. Four client logins open the client portal and never the studio screens. Owner, Manager, and Receptionist open the kiosk from reception.
 
-The Jampack template is a visual reference in `_reference/jampack`. Only the Classic variant and its documentation remain. Do not import it. The app uses the Classic layout's tokens: DM Sans, teal `#007D88`, a 270px sidebar, and a 65px header. See `docs/DESIGN_TOKENS.md`.
+The app uses tokens derived from Jampack Classic: DM Sans, teal `#007D88`, a 270px sidebar, and a 65px header. See `docs/DESIGN_TOKENS.md`.
 
 ## Run
 
@@ -89,7 +89,6 @@ src/schemas/              shared Zod schemas and inferred types
 src/stores/               Zustand UI state
 src/types/                type barrel
 docs/                     product requirements and design tokens
-_reference/jampack/       Jampack source, excluded from TypeScript, ESLint, and the app build
 public/                   static files
 ```
 

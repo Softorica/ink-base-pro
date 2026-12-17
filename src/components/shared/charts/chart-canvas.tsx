@@ -130,7 +130,7 @@ export function ChartCanvas({
     );
   return (
     <div role="img" aria-label={label} className="h-full w-full" style={{ minHeight: 220 }}>
-      <div aria-hidden="true" className="h-full w-full">
+      <div inert className="h-full w-full">
         <ResponsiveContainer width="100%" height="100%">
           {chart}
         </ResponsiveContainer>

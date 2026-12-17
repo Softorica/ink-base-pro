@@ -64,7 +64,7 @@ function KioskFrame({ children }: { children: React.ReactNode }) {
         <p id="kiosk-countdown" className="text-lg font-medium">{left <= WARN_MS ? t("resetting", { seconds: Math.max(0, Math.ceil(left / 1000)) }) : ""}</p>
         <Button type="button" variant="outline" className="h-12 px-4 text-base" onClick={() => { reset(); router.push("/reception"); }}>{t("exit")}</Button>
       </header>
-      {offline ? <p role="alert" className="px-4 text-lg">{t("offline")}</p> : null}
+      {offline ? <p id="kiosk-offline" role="alert" className="mx-4 rounded-md border border-border bg-card px-4 py-3 text-lg">{t("offline")}</p> : null}
       <main className="px-4 py-6">
         {organizationId ? <RouteGuard key={resetTick}>{children}</RouteGuard> : <div key={resetTick}>{children}</div>}
       </main>

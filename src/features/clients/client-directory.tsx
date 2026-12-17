@@ -80,7 +80,7 @@ export function ClientDirectory() {
           {view.clients.map((item) => (
             <li key={item.id} className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto]">
               <span className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">{item.displayName.slice(0, 1)}</span>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">{item.displayName.slice(0, 1)}</span>
                 <Link href={`/clients/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.displayName}</Link>
               </span>
               <span className="text-sm text-muted-foreground">{item.email} · {item.phone}{item.tags.length > 0 ? ` · ${item.tags.join(", ")}` : ""}</span>

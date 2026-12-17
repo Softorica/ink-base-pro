@@ -40,7 +40,7 @@ export function MetricCards({
             <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{card.label}</h3>
             <p className="text-3xl font-semibold tracking-tight">{card.value}</p>
             {card.delta ? (
-              <p className={card.delta.up ? "inline-flex rounded-full bg-chart-2/15 px-2 py-0.5 text-xs font-medium text-chart-2" : "inline-flex rounded-full bg-chart-5/15 px-2 py-0.5 text-xs font-medium text-chart-5"}>
+              <p className="inline-flex rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
                 {card.delta.label}
               </p>
             ) : null}

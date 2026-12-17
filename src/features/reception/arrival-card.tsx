@@ -29,8 +29,8 @@ export function ArrivalCard({ arrival, stations }: { arrival: Arrival; stations:
         </div>
         <QueueBadge status={arrival.status} label={t(arrival.status)} />
       </div>
-      {arrival.consent === "pending" ? <p className="w-fit rounded-full bg-chart-4/20 px-2.5 py-0.5 text-xs font-medium">{t("consentPending")}</p> : null}
-      {arrival.consent === "outdated" ? <p className="w-fit rounded-full bg-destructive/15 px-2.5 py-0.5 text-xs font-medium text-destructive">{t("consentOutdated")}</p> : null}
+      {arrival.consent === "pending" ? <p className="w-fit rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">{t("consentPending")}</p> : null}
+      {arrival.consent === "outdated" ? <p className="w-fit rounded-full bg-destructive/15 px-2.5 py-0.5 text-xs font-medium text-foreground">{t("consentOutdated")}</p> : null}
       {arrival.status === "expected" ? (
         <Button type="button" disabled={checkIn.isPending} onClick={() => checkIn.mutate(arrival.bookingId)}>
           {t("checkIn")}

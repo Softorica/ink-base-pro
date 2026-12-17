@@ -22,7 +22,7 @@ export function ThemeMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm" className="px-2 sm:px-3" aria-label={t(theme)}>
-          <span className="hidden sm:inline">{t(theme)}</span>
+          <span className="hidden text-foreground sm:inline">{t(theme)}</span>
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

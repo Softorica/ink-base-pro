@@ -46,7 +46,7 @@ export function PaymentList() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("title")} description={t("summary")} actions={<Button asChild><Link href="/payments/new">{t("collect")}</Link></Button>} />
-      <p className="w-fit rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">{query.data.dualControl ? t("dualOn") : t("dualOff")}</p>
+      <p className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">{query.data.dualControl ? t("dualOn") : t("dualOff")}</p>
       <div className="flex flex-wrap gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
         <Filter id="payment-status" label={t("status")} value={status} onChange={setStatus}>
           <option value="all">{t("all")}</option>

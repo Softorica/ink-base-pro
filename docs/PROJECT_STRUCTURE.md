@@ -17,7 +17,7 @@
 | `src/hooks/` | A hook used by more than one feature. |
 | `src/i18n/` | Locale messages and the next-intl request config. |
 | `src/types/` | Re-exports of shared types. Do not define a second copy of a schema type. |
-| `_reference/jampack/` | Nothing. It is read-only design reference and is excluded from `tsconfig`, ESLint, and the Next build. |
+| `docs/DESIGN_TOKENS.md` | Color, type, and layout tokens derived from Jampack Classic. |
 | `e2e/helpers/` | Shared Playwright helpers. Specs must not copy them. |
 | `e2e/routes.ts` | Every route the 360px overflow check visits. Append new screens here. |
 | `e2e/specs/` | End-to-end specs. A test title starts with its screen or case id. `npm run test:e2e` runs desktop and the 360px project. `npm run test:e2e:quick -- <spec>` runs one spec on desktop. |
