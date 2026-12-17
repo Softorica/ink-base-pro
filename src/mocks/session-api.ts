@@ -110,12 +110,21 @@ function start(id: string) {
   if ("error" in result) {
     return result;
   }
+  if (runningClash(result.booking)) {
+    return failure("CONFLICT", "That artist or station already has a session.", { session: ["overlap"] });
+  }
   if (!result.booking.station.trim()) {
     return failure("VALIDATION", NO_STATION, { station: ["missing"] });
   }
   const consent = bookingConsent(result.booking.organizationId, result.booking.id);
   if (consent === "outdated") {
     return failure("VALIDATION", OUTDATED, { consent: ["outdated"] });
+  }
+  if (consent === "revoked") {
+    return failure("VALIDATION", "Consent was revoked.", { consent: ["revoked"] });
+  }
+  if (consent === "expired") {
+    return failure("VALIDATION", "This form has expired.", { consent: ["expired"] });
   }
   if (consent !== "signed") {
     return failure("VALIDATION", MISSING, { consent: ["missing"] });
@@ -197,5 +206,20 @@ function finish(id: string) {
     saveMockRecords();
   }
   return view(id);
+}
+
+function runningClash(booking: { id: string; artistId: string; branchId: string; station: string }) {
+  return db.sessions.some((session) => {
+    if (session.bookingId === booking.id || (session.status !== "running" && session.status !== "paused")) {
+      return false;
+    }
+    const other = db.bookings.find((item) => item.id === session.bookingId);
+    if (!other) {
+      return false;
+    }
+    const sameArtist = session.artistId === booking.artistId || other.artistId === booking.artistId;
+    const sameStation = other.branchId === booking.branchId && other.station === booking.station && booking.station.trim() !== "";
+    return sameArtist || sameStation;
+  });
 }
 

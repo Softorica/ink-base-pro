@@ -81,6 +81,8 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
       allDaySlot={false}
       nowIndicator
       editable
+      slotEventOverlap={false}
+      eventMinHeight={28}
       height={640}
       events={[...events, ...closureBands(view.closures)]}
       eventDrop={onDrop}

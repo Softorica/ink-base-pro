@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable } from "@/components/shared/record-table";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -26,11 +28,11 @@ export function CommissionList() {
   const message = [approve.error, paid.error].find((item) => item instanceof ApiError)?.message ?? "";
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
-      <ul className="space-y-2">
+      <RecordTable headers={[t("title"), t("base"), t("commission"), t("open")]} template="md:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
         {query.data.statements.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-md border border-border p-3 text-sm">
+          <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
             <span>{item.artistName}</span>
             <span>{item.period}</span>
             <span>{`${t("base")} ${formatMinor(item.baseMinor, "USD")}`}</span>
@@ -41,7 +43,7 @@ export function CommissionList() {
             {query.data.canApprove && item.status === "approved" && !item.paidOn ? <Button type="button" variant="outline" disabled={paid.isPending} onClick={() => paid.mutate(item.id)}>{t("markPaid")}</Button> : null}
           </li>
         ))}
-      </ul>
+      </RecordTable>
     </div>
   );
 }

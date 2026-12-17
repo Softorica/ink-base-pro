@@ -36,6 +36,7 @@ export const serviceDetailSchema = z.object({
     taxBehavior: z.enum(TAX_BEHAVIORS),
     depositPolicy: z.enum(DEPOSIT_POLICIES),
     bufferText: z.string(),
+    noticeText: z.string().default("0"),
     percentText: z.string(),
   }),
   addons: z.array(addonSchema),

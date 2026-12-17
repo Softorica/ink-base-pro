@@ -53,7 +53,7 @@ function Editor({ view }: { view: View }) {
     onError: (reason) => setMessage(reason instanceof ApiError ? reason.message : ""),
   });
   return (
-    <div className="mx-auto max-w-xl space-y-3">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("policies")}</h1>
       <FormField id="policy-hours" label={t("noticeHours")}><Input id="policy-hours" value={hours} onChange={(event) => setHours(event.target.value)} /></FormField>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={keep} onChange={(event) => setKeep(event.target.checked)} /> {t("keepDeposit")}</label>

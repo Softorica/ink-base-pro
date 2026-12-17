@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip, StatusPill } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -31,39 +33,43 @@ export function InquiryPipeline() {
   const items = query.data.inquiries;
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button type="button" variant={mode === "list" ? "default" : "outline"} onClick={() => setMode("list")}>{t("list")}</Button>
-          <Button type="button" variant={mode === "board" ? "default" : "outline"} onClick={() => setMode("board")}>{t("board")}</Button>
-        </div>
-      </header>
+      <PageHeader
+        title={t("title")}
+        description={t("summary")}
+        actions={(
+          <div className="flex gap-2">
+            <Button type="button" variant={mode === "list" ? "default" : "outline"} onClick={() => setMode("list")}>{t("list")}</Button>
+            <Button type="button" variant={mode === "board" ? "default" : "outline"} onClick={() => setMode("board")}>{t("board")}</Button>
+          </div>
+        )}
+      />
+      <StatStrip items={[
+        { label: t("title"), value: String(items.length) },
+        { label: t("new"), value: String(items.filter((item) => item.stage === "new").length) },
+        { label: t("booked"), value: String(items.filter((item) => item.stage === "booked").length) },
+      ]} />
       {items.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
-      {mode === "list" ? (
-        <ul className="space-y-2">
+      {mode === "list" && items.length > 0 ? (
+        <RecordTable headers={[t("name"), t("email"), t("stage")]} template="md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
           {items.map((item) => (
-            <li key={item.id} className="rounded-md border border-border p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Link href={`/inquiries/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.name}</Link>
-                <span className="text-sm">{t(item.stage)}</span>
-              </div>
-              <p className="break-all text-sm text-muted-foreground">{item.email} · {item.source}</p>
+            <li key={item.id} className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+              <Link href={`/inquiries/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.name}</Link>
+              <span className="break-all text-sm text-muted-foreground">{item.email} · {item.source}</span>
+              <StatusPill>{t(item.stage)}</StatusPill>
             </li>
           ))}
-        </ul>
-      ) : (
+        </RecordTable>
+      ) : null}
+      {mode === "board" ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {LEAD_STAGES.map((stage) => (
-            <section key={stage} aria-label={t(stage)} className="space-y-2 rounded-md border border-border p-3">
+            <section key={stage} aria-label={t(stage)} className="space-y-2 rounded-lg border border-border bg-card p-3 shadow-sm">
               <h2 className="text-sm font-semibold">{t(stage)}</h2>
               <StageItems stage={stage} items={items} />
             </section>
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

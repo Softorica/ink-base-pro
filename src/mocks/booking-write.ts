@@ -45,7 +45,7 @@ export function createBooking(body: unknown) {
   if (!offered.includes(parsed.data.artistId)) {
     return failure("VALIDATION", "That artist is not eligible for this service.", { artistId: ["required"] });
   }
-  if (!slotFits(opened.branch, parsed.data.date, parsed.data.time, service.durationMinutes, parsed.data.artistId)) {
+  if (!slotFits(opened.branch, parsed.data.date, parsed.data.time, service.durationMinutes, parsed.data.artistId, pad(service))) {
     return failure("CLOSED", CLOSED, { time: [CLOSED] });
   }
   const booking = buildBooking({
@@ -103,7 +103,7 @@ export function reschedule(id: string, body: unknown) {
   if (result.booking.status === "cancelled" || result.booking.status === "no_show") {
     return failure("VALIDATION", "This booking cannot be moved.", { status: [result.booking.status] });
   }
-  if (!slotFits(result.branch, parsed.data.date, parsed.data.time, result.booking.durationMinutes, parsed.data.artistId ?? result.booking.artistId)) {
+  if (!slotFits(result.branch, parsed.data.date, parsed.data.time, result.booking.durationMinutes, parsed.data.artistId ?? result.booking.artistId, pad(db.services.find((item) => item.id === result.booking.serviceId)))) {
     return failure("CLOSED", CLOSED, { time: [CLOSED] });
   }
   const previousArtistId = result.booking.artistId;
@@ -120,6 +120,11 @@ export function reschedule(id: string, body: unknown) {
   noteBookingChange(result.booking, result.actorId, parsed.data.reason, previousArtistId);
   saveMockRecords();
   return detail(id);
+}
+
+function pad(service: { bufferMinutes: number; noticeHours: number } | undefined) {
+  const before = service?.bufferMinutes ?? 0;
+  return { before, after: before, noticeHours: service?.noticeHours ?? 0 };
 }
 
 function markBooked(id: string) {

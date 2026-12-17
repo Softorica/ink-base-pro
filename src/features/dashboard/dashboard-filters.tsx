@@ -21,10 +21,10 @@ export function DashboardFilters({
   const setBranch = useSessionStore((state) => state.setBranch);
 
   return (
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="flex flex-wrap items-end gap-3">
       {branches.length > 1 ? (
         <div className="space-y-1.5">
-          <Label htmlFor="dashboard-branch">{t("branch")}</Label>
+          <Label htmlFor="dashboard-branch" className="text-xs tracking-wide uppercase">{t("branch")}</Label>
           <select
             id="dashboard-branch"
             className="h-9 rounded-md border border-input bg-background px-2 text-sm"
@@ -40,7 +40,7 @@ export function DashboardFilters({
         </div>
       ) : null}
       <div className="space-y-1.5">
-        <Label htmlFor="dashboard-date">{t("date")}</Label>
+        <Label htmlFor="dashboard-date" className="text-xs tracking-wide uppercase">{t("date")}</Label>
         <input
           id="dashboard-date"
           type="date"

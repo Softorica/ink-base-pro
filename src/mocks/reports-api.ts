@@ -10,7 +10,7 @@ export function handleReports(path: string) {
   const session = useSessionStore.getState();
   if (!session.authenticated || !session.organizationId) return denied();
   const financial = can(session.role, "studio.reports", session.organizationId);
-  const scoped = session.role === "artist" || session.role === "receptionist";
+  const scoped = session.role === "artist" || session.role === "receptionist" || session.role === "manager";
   if (!financial && !scoped) return denied();
   const url = new URL(path, "http://mock.local");
   const from = url.searchParams.get("from") || "2026-11-01";
@@ -71,7 +71,7 @@ export function handleReports(path: string) {
       previousVerified: showMoney ? formatMinor(previousVerified, "USD") : "",
       counts,
       noShows: counts.no_show ?? 0,
-      artists: [...artists.values()].map((item) => ({ ...item, commissionMinor: showMoney || session.role === "artist" ? item.commissionMinor : 0 })),
+      artists: [...artists.values()].map((item) => ({ ...item, commissionMinor: showMoney || session.role === "artist" ? item.commissionMinor : -1 })),
       inquiries: inquiries.length,
       booked,
       hidden: session.role === "receptionist" ? "Financial figures are hidden." : "",

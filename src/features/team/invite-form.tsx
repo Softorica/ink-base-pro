@@ -39,7 +39,7 @@ function Form({ view }: { view: View }) {
   });
   if (view.used >= view.limit) {
     return (
-      <div className="space-y-3">
+      <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
         <h1 className="text-xl font-semibold">{t("invite")}</h1>
         <p role="alert">{t("quota")}</p>
         <Link className="underline" href="/subscription">{t("upgrade")}</Link>
@@ -47,7 +47,7 @@ function Form({ view }: { view: View }) {
     );
   }
   return (
-    <form className="mx-auto max-w-md space-y-3" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
+    <form className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
       <Link className="text-sm underline" href="/settings/team">{t("title")}</Link>
       <h1 className="text-xl font-semibold">{t("invite")}</h1>
       <FormField id="invite-email" label={t("email")}><Input id="invite-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></FormField>

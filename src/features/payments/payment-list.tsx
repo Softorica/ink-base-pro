@@ -5,6 +5,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -43,15 +45,9 @@ export function PaymentList() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-          <p className="text-sm">{query.data.dualControl ? t("dualOn") : t("dualOff")}</p>
-        </div>
-        <Button asChild><Link href="/payments/new">{t("collect")}</Link></Button>
-      </header>
-      <div className="flex flex-wrap gap-3">
+      <PageHeader title={t("title")} description={t("summary")} actions={<Button asChild><Link href="/payments/new">{t("collect")}</Link></Button>} />
+      <p className="w-fit rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">{query.data.dualControl ? t("dualOn") : t("dualOff")}</p>
+      <div className="flex flex-wrap gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
         <Filter id="payment-status" label={t("status")} value={status} onChange={setStatus}>
           <option value="all">{t("all")}</option>
           {PAYMENT_STATUSES.map((item) => <option key={item} value={item}>{t(item)}</option>)}
@@ -65,17 +61,25 @@ export function PaymentList() {
           <Input id="payment-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         </div>
       </div>
+      <StatStrip items={[
+        { label: t("title"), value: String(visible.length) },
+        { label: t("amount"), value: formatMinor(visible.reduce((sum, item) => sum + item.amountMinor, 0), visible[0]?.currency ?? "USD") },
+        { label: t("verified"), value: String(visible.filter((item) => item.status === "verified").length) },
+      ]} />
       {visible.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : (
-        <ul className="space-y-2">
+        <RecordTable headers={[t("title"), t("tender"), t("amount"), t("date"), t("status")]} template="md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto_auto]">
           {visible.map((payment) => (
             <li key={payment.id}>
-              <Link href={`/payments/${payment.id}`} className="flex items-center justify-between gap-3 rounded-md border border-border p-3 text-sm">
-                <span>{`${payment.clientName || t("title")} · ${t(payment.tender === "bank" ? "bankTransfer" : payment.tender)} · ${formatMinor(payment.amountMinor, payment.currency)} · ${payment.createdOn}`}</span>
+              <Link href={`/payments/${payment.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto_auto]">
+                <span className="font-medium">{payment.clientName || t("title")}</span>
+                <span className="text-muted-foreground">{t(payment.tender === "bank" ? "bankTransfer" : payment.tender)}</span>
+                <span className="font-semibold">{formatMinor(payment.amountMinor, payment.currency)}</span>
+                <span className="text-muted-foreground">{payment.createdOn}</span>
                 <PaymentBadge status={payment.status} label={t(payment.status)} />
               </Link>
             </li>
           ))}
-        </ul>
+        </RecordTable>
       )}
     </div>
   );

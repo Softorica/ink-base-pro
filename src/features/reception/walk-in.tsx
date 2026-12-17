@@ -41,7 +41,7 @@ export function WalkIn() {
   }
 
   return (
-    <section aria-label={t("walkIn")} className="space-y-3">
+    <section aria-label={t("walkIn")} className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <h2 className="text-base font-semibold">{t("walkIn")}</h2>
       {alert ? <p role="alert" className="text-sm text-destructive">{alert}</p> : null}
       {bookingId ? (
@@ -51,7 +51,7 @@ export function WalkIn() {
         </p>
       ) : null}
       {!clientId ? (
-        <form aria-label={t("walkIn")} className="grid gap-3 sm:grid-cols-2" onSubmit={(event) => void onSubmit(event)}>
+        <form aria-label={t("walkIn")} className="grid gap-3 border-0 bg-transparent p-0 shadow-none sm:grid-cols-2" onSubmit={(event) => void onSubmit(event)}>
           <Field id="walk-in-name" label={t("clientName")} value={name} onChange={setName} />
           <Field id="walk-in-email" label={t("email")} type="email" value={email} onChange={setEmail} />
           <Field id="walk-in-phone" label={t("phone")} value={phone} onChange={setPhone} />

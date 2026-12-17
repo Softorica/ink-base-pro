@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { archiveService, duplicateService, fetchEligibility, fetchService, fetchServices, removeAddon, restoreService, saveAddon, saveEligibility, savePriceRule, saveService } from "@/features/services/api";
 import type { AddonInput, CatalogSave } from "@/schemas/catalog";
 import type { EligibilityView } from "@/schemas/eligibility";
+import { notifySaved } from "@/lib/feedback";
 import { useMockScenarioStore } from "@/stores/mock-scenario-store";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -37,6 +38,7 @@ export function useSaveService(id: string | null) {
   return useMutation({
     mutationFn: (input: CatalogSave) => saveService(id, input),
     onSuccess: () => {
+      notifySaved("Saved");
       void client.invalidateQueries({ queryKey: ["services"] });
       void client.invalidateQueries({ queryKey: ["service"] });
       void client.invalidateQueries({ queryKey: ["calendar"] });

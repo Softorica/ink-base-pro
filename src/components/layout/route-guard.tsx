@@ -21,7 +21,7 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   const item = findNavItem(pathname);
   const organization = organizationById(organizationId);
   const loyaltyOff = pathname.startsWith("/loyalty") && !featureOn(organizationId, "loyalty");
-  const scopedReport = pathname.startsWith("/reports") && (role === "artist" || role === "receptionist");
+  const scopedReport = pathname.startsWith("/reports") && (role === "artist" || role === "receptionist" || role === "manager");
   const denied = Boolean(ready && !scopedReport && ((item && !canOpen(role, item, organization.ownerType, organizationId)) || loyaltyOff));
   useMembershipGuard(ready, userId, organizationId, role, signOut);
 

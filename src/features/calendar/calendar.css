@@ -1,5 +1,5 @@
 .studio-calendar {
-  --fc-border-color: var(--border);
+  --fc-border-color: color-mix(in srgb, var(--foreground) 28%, transparent);
   --fc-page-bg-color: var(--card);
   --fc-neutral-bg-color: var(--muted);
   --fc-today-bg-color: color-mix(in srgb, var(--primary) 12%, transparent);
@@ -53,7 +53,8 @@
 }
 
 .studio-calendar .fc-button-primary:not(:disabled).fc-button-active,
-.studio-calendar .fc-button-primary:not(:disabled):active {
+.studio-calendar .fc-button-primary:not(:disabled):active,
+.studio-calendar .fc-button[aria-pressed="true"] {
   background: var(--primary);
   color: var(--primary-foreground);
   border-color: var(--primary);
@@ -68,7 +69,7 @@
 .studio-calendar .fc-scrollgrid,
 .studio-calendar .fc-theme-standard td,
 .studio-calendar .fc-theme-standard th {
-  border: 1px solid var(--border);
+  border: 1px solid #5c656e;
 }
 
 .studio-calendar table {
@@ -85,8 +86,30 @@
   padding: 0.35rem;
 }
 
-.studio-calendar .fc-timegrid-slot {
-  height: 1.6em;
+.studio-calendar .fc .fc-timegrid-slot {
+  height: 1.7rem;
+  border-bottom: 0;
+  border-top: 1px solid #5c656e;
+}
+
+.studio-calendar .fc .fc-timegrid-slot-label-cushion {
+  padding: 0 0.35rem;
+}
+
+.studio-calendar .fc .fc-timegrid-slot-minor {
+  border-top: 0 none;
+}
+
+.studio-calendar .fc .fc-timegrid-now-indicator-line {
+  border-color: #18ddef;
+  border-width: 2px 0 0;
+  border-style: solid;
+}
+
+.studio-calendar .fc .fc-timegrid-now-indicator-arrow {
+  border-color: #18ddef;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
 }
 
 .studio-calendar .fc-scrollgrid-section-header .fc-scroller {
@@ -122,17 +145,12 @@
   position: relative;
 }
 
-.studio-calendar .fc-timegrid-event-harness,
-.studio-calendar .fc-daygrid-event-harness {
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
 .studio-calendar .fc-event {
   display: block;
+  overflow: hidden;
   border: 0;
-  border-radius: 0.25rem;
+  border-left: 3px solid #18ddef;
+  border-radius: 0.5rem;
   padding: 0.1rem 0.35rem;
   font-size: 0.75rem;
 }

@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip } from "@/components/shared/record-table";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -40,17 +42,18 @@ export function ExpenseList() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p id="expense-total" className="text-sm">{`${t("total")} ${formatMinor(total, "USD")}`}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={exportCsv}>{t("export")}</Button>
-          <Button asChild><Link href="/expenses/new">{t("add")}</Link></Button>
-        </div>
-      </header>
-      <div className="flex flex-wrap gap-3">
+      <PageHeader
+        title={t("title")}
+        description={`${t("total")} ${formatMinor(total, "USD")}`}
+        actions={(
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" onClick={exportCsv}>{t("export")}</Button>
+            <Button asChild><Link href="/expenses/new">{t("add")}</Link></Button>
+          </div>
+        )}
+      />
+      <p id="expense-total" className="sr-only">{`${t("total")} ${formatMinor(total, "USD")}`}</p>
+      <div className="flex flex-wrap gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
         <div className="space-y-1.5 text-sm"><Label htmlFor="expense-category">{t("category")}</Label>
           <select id="expense-category" className="h-9 rounded-md border border-input bg-card px-2" value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="all">{t("all")}</option>
@@ -64,11 +67,19 @@ export function ExpenseList() {
           </select>
         </div>
       </div>
-      <ul className="space-y-2 text-sm">
+      <StatStrip items={[{ label: t("title"), value: String(rows.length) }, { label: t("total"), value: formatMinor(total, "USD") }, { label: t("category"), value: String(query.data.categories.length) }]} />
+      <RecordTable headers={[t("vendor"), t("category"), t("total"), t("date")]} template="md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto]">
         {rows.map((item) => (
-          <li key={item.id}><Link href={`/expenses/${item.id}`} className="block rounded-md border border-border p-3">{`${item.vendor} · ${t(item.category)} · ${formatMinor(item.amountMinor, "USD")} · ${item.spentOn}`}</Link></li>
+          <li key={item.id}>
+            <Link href={`/expenses/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto]">
+              <span className="font-medium">{item.vendor}</span>
+              <span className="text-muted-foreground">{t(item.category)}</span>
+              <span className="font-semibold">{formatMinor(item.amountMinor, "USD")}</span>
+              <span className="text-muted-foreground">{item.spentOn}</span>
+            </Link>
+          </li>
         ))}
-      </ul>
+      </RecordTable>
     </div>
   );
 }

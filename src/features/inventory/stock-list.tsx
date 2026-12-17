@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip } from "@/components/shared/record-table";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -25,14 +27,21 @@ export function StockList() {
   const data = query.data;
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       {data.items.filter((item) => item.alert).map((item) => <p key={item.id} role="alert">{`${t("reorder")} ${item.name}`}</p>)}
       {data.items.length === 0 ? <p>{t("empty")}</p> : null}
-      <ul className="space-y-2 text-sm">
+      <StatStrip items={[{ label: t("title"), value: String(data.items.length) }, { label: t("reorder"), value: String(data.items.filter((item) => item.alert).length) }, { label: t("suppliers"), value: String(data.suppliers.length) }]} />
+      <RecordTable headers={[t("sku"), t("title"), t("units")]} template="md:grid-cols-[8rem_minmax(0,1fr)_auto]">
         {data.items.map((item) => (
-          <li key={item.id}><Link href={`/inventory/${item.id}`} className="block rounded-md border border-border p-3">{`${item.sku} · ${item.name} · ${item.units}`}</Link></li>
+          <li key={item.id}>
+            <Link href={`/inventory/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[8rem_minmax(0,1fr)_auto]">
+              <span className="font-medium">{item.sku}</span>
+              <span>{item.name}</span>
+              <span className="font-semibold">{item.units}</span>
+            </Link>
+          </li>
         ))}
-      </ul>
+      </RecordTable>
       <Supply data={data} />
     </div>
   );
@@ -53,11 +62,11 @@ function Supply({ data }: { data: Awaited<ReturnType<typeof fetchStock>> }) {
   const message = [order.error, goods.error, hygiene.error].find((item) => item instanceof ApiError)?.message ?? "";
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <section aria-label={t("suppliers")} className="space-y-2 text-sm">
+      <section aria-label={t("suppliers")} className="space-y-2 rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
         <h2 className="font-semibold">{t("suppliers")}</h2>
         <ul>{data.suppliers.map((item) => <li key={item.id}>{item.name}</li>)}</ul>
       </section>
-      <form className="space-y-2" aria-label={t("orders")} onSubmit={(event) => event.preventDefault()}>
+      <form className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm" aria-label={t("orders")} onSubmit={(event) => event.preventDefault()}>
         <h2 className="font-semibold">{t("orders")}</h2>
         {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
         <Label htmlFor="po-supplier">{t("supplier")}</Label>
@@ -72,7 +81,7 @@ function Supply({ data }: { data: Awaited<ReturnType<typeof fetchStock>> }) {
         <Button type="button" onClick={() => order.mutate({ supplierId, itemId, units })}>{t("createOrder")}</Button>
         <ul className="text-sm">{data.orders.map((item) => <li key={item.id}>{item.status} <Button type="button" variant="outline" disabled={item.status !== "open" || goods.isPending} onClick={() => goods.mutate(item.id)}>{t("receiveGoods")}</Button></li>)}</ul>
       </form>
-      <form className="space-y-2" aria-label={t("hygiene")} onSubmit={(event) => event.preventDefault()}>
+      <form className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm" aria-label={t("hygiene")} onSubmit={(event) => event.preventDefault()}>
         <h2 className="font-semibold">{t("hygiene")}</h2>
         <Label htmlFor="hygiene-session">{t("session")}</Label>
         <Input id="hygiene-session" value={sessionId} onChange={(event) => setSessionId(event.target.value)} />

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -29,7 +31,7 @@ export function AppointmentsScreen() {
   const next = query.data.upcoming[0];
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("appointments")}</h1>
+      <PageHeader title={t("appointments")} />
       {next ? (
         <article className="rounded-md border border-border p-4">
           <h2 className="font-medium">{next.serviceName}</h2>
@@ -47,11 +49,16 @@ export function AppointmentsScreen() {
       <section>
         <h2 className="mb-2 text-sm font-semibold">{t("past")}</h2>
         {query.data.past.length === 0 ? <p className="text-sm text-muted-foreground">{t("noVisits")}</p> : (
-          <ul className="space-y-2">
+          <RecordTable headers={[t("past"), t("appointments")]} template="md:grid-cols-[minmax(0,1fr)_auto]">
             {query.data.past.map((item) => (
-              <li key={item.id}><Link href={`/portal/bookings/${item.id}`}>{`${item.serviceName} · ${t(item.status)}`}</Link></li>
+              <li key={item.id}>
+                <Link href={`/portal/bookings/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto]">
+                  <span className="font-medium">{item.serviceName}</span>
+                  <span className="text-muted-foreground">{t(item.status)}</span>
+                </Link>
+              </li>
             ))}
-          </ul>
+          </RecordTable>
         )}
       </section>
     </div>

@@ -133,7 +133,6 @@ const GRANTS: Record<RoleId, readonly Permission[]> = {
     "studio.calendar",
     "studio.clients",
     "studio.projects",
-    "studio.marketing",
     "studio.portfolio",
     "studio.commissions",
   ],

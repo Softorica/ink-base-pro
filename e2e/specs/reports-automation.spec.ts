@@ -52,6 +52,13 @@ test("Artist performance (RPT-02): an artist sees only their own numbers and a r
   await page.goto("/reports");
   await expect(page.getByText("Financial figures are hidden.")).toBeVisible();
   await expect(page.getByText("Verified revenue")).toHaveCount(0);
+  await signOut(page, "riley@harborandco.example");
+  await signIn(page, "sam@harborandco.example");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/reports");
+  await expect(page.getByRole("tab", { name: "Artist performance" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("listitem").filter({ hasText: "Avery" })).toBeVisible();
+  await expect(page.getByText("USD")).toHaveCount(0);
 });
 
 test("Client funnel (RPT-03): inquiry to booking conversion is shown for the owner", async ({ page }) => {

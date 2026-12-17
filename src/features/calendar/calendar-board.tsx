@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 
+import { CalendarAside } from "@/features/calendar/calendar-aside";
+import "./calendar.css";
 import { CalendarGrid } from "@/features/calendar/calendar-grid";
 import type { CalendarMode } from "@/features/calendar/calendar-params";
 import { closureCovers } from "@/lib/branch-status";
@@ -57,7 +59,7 @@ export function CalendarBoard({
   }, [mode, date, artists, bookings]);
 
   return (
-    <div className="studio-calendar space-y-3">
+    <div className="studio-calendar space-y-3 rounded-md border border-border bg-card p-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <button type="button" className="fc-button" onClick={() => onDate(addCivilDays(date, -step))}>
@@ -70,15 +72,18 @@ export function CalendarBoard({
             {mode === "day" ? t("nextDay") : t("nextWeek")}
           </button>
         </div>
-        <h2 className="text-base font-semibold">{titleFor(date, mode)}</h2>
-        <div className="flex gap-2">
+        <h2 className="text-xl font-semibold tracking-tight">{titleFor(date, mode)}</h2>
+        <div className="flex gap-1 rounded-md bg-muted p-1">
           {(["day", "week", "agenda"] as const).map((item) => (
-            <button key={item} type="button" className="fc-button" aria-pressed={mode === item} onClick={() => onMode(item)}>
+            <button key={item} type="button" className="fc-button" aria-pressed={mode === item} data-active={mode === item} onClick={() => onMode(item)}>
               {t(item)}
             </button>
           ))}
         </div>
       </div>
+      <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <CalendarAside date={date} bookings={bookings} timeZone={view.timezone} onDate={onDate} />
+      <div className="min-w-0 space-y-3">
       {mode === "agenda" ? null : <DayStrip date={date} mode={mode} hours={view.hours} closures={view.closures} onClosed={onClosed} />}
       {mode === "day" ? (
         <div ref={lanes} className="artist-lanes flex gap-3 overflow-x-auto" role="region" aria-label={t("lanes")}>
@@ -99,6 +104,8 @@ export function CalendarBoard({
       ) : (
         <CalendarGrid view={view} bookings={bookings} date={date} mode={GRID[mode]} returnQuery={returnQuery} onClosed={onClosed} />
       )}
+      </div>
+      </div>
     </div>
   );
 }
@@ -139,7 +146,7 @@ function DayStrip({
           <button
             key={day}
             type="button"
-            className={`rounded-md border border-border px-1 py-1 text-xs ${closed ? "bg-muted text-foreground" : "bg-card"}`}
+            className={`rounded-full border px-1 py-1 text-xs ${day === date ? "border-primary bg-primary text-primary-foreground" : closed ? "border-border bg-muted text-foreground" : "border-border bg-background"}`}
             onClick={() => {
               if (closed) {
                 onClosed();

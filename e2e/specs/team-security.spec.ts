@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { closeDev, expectStudioNav, openDev, resetMock, signIn, signOut, TOTP } from "../helpers/app";
 
-const ARTIST_NAV = ["Dashboard", "Calendar", "Portfolio", "Clients", "Projects", "Marketing"];
+const ARTIST_NAV = ["Dashboard", "Calendar", "Portfolio", "Clients", "Projects"];
 
 test.beforeEach(async ({ page }) => {
   await resetMock(page);
@@ -51,7 +51,7 @@ test("Staff and roles (SET-03): a role edit changes the signed-in artist nav and
   await owner(page);
   await page.goto("/settings/team/roles");
   const artist = page.getByRole("region", { name: "Artist" });
-  await artist.getByRole("checkbox", { name: "Marketing" }).uncheck();
+  await artist.getByRole("checkbox", { name: "Portfolio" }).uncheck();
   await artist.getByRole("button", { name: "Save Artist" }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.goto("/settings/team");
@@ -62,7 +62,7 @@ test("Staff and roles (SET-03): a role edit changes the signed-in artist nav and
   await signOut(page, "jordan@harborandco.example");
   await signIn(page, "avery@harborandco.example");
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expectStudioNav(page, ARTIST_NAV.filter((item) => item !== "Marketing"));
+  await expectStudioNav(page, ARTIST_NAV.filter((item) => item !== "Portfolio"));
 });
 
 test("Staff and roles (SET-03): approved leave removes that artist's public slots and a manager cannot open roles", async ({ page }) => {

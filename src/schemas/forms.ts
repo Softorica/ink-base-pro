@@ -56,6 +56,8 @@ export const issuedFormSchema = z.object({
   answers: z.array(formAnswerSchema).default([]),
   signature: formSignatureSchema.nullable().default(null),
   signedAt: utcDateTimeSchema.nullable().default(null),
+  revokedAt: utcDateTimeSchema.nullable().default(null),
+  expiresAt: utcDateTimeSchema.nullable().default(null),
 });
 
 const optionSchema = z.object({ id: z.string(), name: z.string() });

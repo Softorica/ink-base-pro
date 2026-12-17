@@ -2,11 +2,16 @@
 
 import { useTranslations } from "next-intl";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/lib/api/client";
+import { notifySaved } from "@/lib/feedback";
 import type { IssuedView } from "@/schemas/forms";
 
 export function FormRecord({ form }: { form: IssuedView }) {
   const t = useTranslations("consent");
+  const [revoked, setRevoked] = useState(Boolean(form.revokedAt));
   const values = new Map(form.answers.map((item) => [item.fieldId, item.value]));
   return (
     <article className="max-w-full space-y-3">
@@ -16,6 +21,11 @@ export function FormRecord({ form }: { form: IssuedView }) {
           <p className="text-sm text-muted-foreground">{form.clientName} · {t(form.status)} · {t("version", { number: form.versionNumber })}</p>
         </div>
         {form.canPrint ? <Button type="button" variant="outline" onClick={() => window.print()}>{t("print")}</Button> : null}
+        {form.canPrint && !revoked ? (
+          <Button type="button" variant="outline" onClick={() => void apiRequest(`/forms/issued/${form.id}/revoke`, { method: "POST" }).then(() => { setRevoked(true); notifySaved(t("revoked")); })}>
+            {t("revoke")}
+          </Button>
+        ) : null}
       </header>
       <p className="text-sm">{form.consentText}</p>
       <dl className="space-y-2 text-sm">

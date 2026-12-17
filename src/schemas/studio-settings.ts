@@ -45,6 +45,7 @@ export const studioPrefSchema = z.object({
   keepDeposit: z.boolean().default(true),
   requiredTemplateIds: z.array(z.string()).default([]),
   paymentRetentionMonths: z.number().int().positive().default(84),
+  notificationsEnabled: z.boolean().default(false),
 });
 
 export const integrationSchema = z.object({

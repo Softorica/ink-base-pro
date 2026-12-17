@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 
+import { FormSection } from "@/components/shared/form-section";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { can, type Permission } from "@/lib/permissions";
@@ -42,11 +44,11 @@ export function SettingsHub() {
   const cards = AREAS.filter((area) => can(role, area.permission, organizationId) || (area.extra ? can(role, area.extra.permission, organizationId) : false));
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <PageHeader title={t("title")} description={t("hubSummary")} />
       <ul className="grid gap-3 md:grid-cols-2">
         {cards.map((area) => (
           <li key={area.id}>
-            <article className="h-full space-y-2 rounded-md border border-border p-3">
+            <article className="h-full space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm">
               <h2 className="font-medium">{t(area.title)}</h2>
               <p className="text-sm text-muted-foreground">{t(area.summary)}</p>
               <p className="text-sm">{`${t("editedBy")} ${t(area.who)}`}</p>
@@ -61,6 +63,7 @@ export function SettingsHub() {
           </li>
         ))}
       </ul>
+      <FormSection title={t("language")} description={t("languageHelp")}>
       <form className="max-w-sm space-y-2" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
         <label className="block text-sm" htmlFor="settings-language">{t("language")}</label>
         <select id="settings-language" className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" value={locale} onChange={(event) => setLocale(event.target.value)}>
@@ -70,6 +73,7 @@ export function SettingsHub() {
         {save.isSuccess ? <p>{t("saved")}</p> : null}
         {save.error instanceof ApiError ? <p role="alert">{save.error.message}</p> : null}
       </form>
+      </FormSection>
     </div>
   );
 }

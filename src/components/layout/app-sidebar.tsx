@@ -89,12 +89,15 @@ function Brand({ collapsed }: { collapsed: boolean }) {
   const t = useTranslations("product");
 
   return (
-    <div className="flex h-header shrink-0 items-center border-b border-sidebar-border px-4">
+    <div className="flex h-header shrink-0 items-center border-b border-sidebar-border px-3">
       <Link
         href="/dashboard"
-        className="truncate text-lg font-medium text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {collapsed ? t("mark") : t("name")}
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground">
+          {t("mark")}
+        </span>
+        {collapsed ? null : <span className="truncate text-base font-semibold text-sidebar-foreground">{t("name")}</span>}
       </Link>
     </div>
   );
@@ -116,7 +119,7 @@ function SidebarNav({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label={label} className={`flex flex-col gap-1 p-2 ${className ?? ""}`}>
+    <nav aria-label={label} className={`flex flex-col gap-0.5 px-4 py-4 ${className ?? ""}`}>
       {items.map((item, index) => {
         if (item.group !== "finance") {
           return (

@@ -40,6 +40,7 @@ function presentTemplates(organizationId: string) {
     deliveries: db.deliveries.filter((item) => item.organizationId === organizationId),
     clients: db.clients.filter((item) => item.organizationId === organizationId && !item.archived).slice(0, 12).map((item) => ({ id: item.id, name: item.displayName, email: item.contact.email })),
     preview: renderTemplate(organizationId, "booking-confirmed", { "studio.name": studio?.displayName ?? "", "client.first_name": "Alex" }),
+    notificationsEnabled: db.studioPrefs.find((item) => item.organizationId === organizationId)?.notificationsEnabled ?? false,
   };
 }
 
@@ -66,6 +67,10 @@ function saveTemplate(organizationId: string, record: Record<string, unknown>) {
     db.messageTemplates[index] = next;
   } else {
     db.messageTemplates.push(next);
+  }
+  const pref = db.studioPrefs.find((item) => item.organizationId === organizationId);
+  if (pref && record.enableNotifications === true) {
+    pref.notificationsEnabled = true;
   }
   recordAudit({ tenantId: organizationId, action: "settings", reason: record.publish === true ? "Template published" : "Template saved", before: String(current?.version ?? 0), after: next.body });
   saveMockRecords();

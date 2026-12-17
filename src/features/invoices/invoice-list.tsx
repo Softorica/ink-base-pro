@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip, StatusPill } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -39,14 +41,8 @@ export function InvoiceList() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-        </div>
-        <Button asChild><Link href="/invoices/new">{t("newInvoice")}</Link></Button>
-      </header>
-      <div className="flex flex-wrap gap-3">
+      <PageHeader title={t("title")} description={t("summary")} actions={<Button asChild><Link href="/invoices/new">{t("newInvoice")}</Link></Button>} />
+      <div className="flex flex-wrap gap-3 rounded-lg border border-border bg-card p-3 shadow-sm">
         <div className="space-y-1.5">
           <Label htmlFor="invoice-search">{t("search")}</Label>
           <Input id="invoice-search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -59,17 +55,27 @@ export function InvoiceList() {
           </select>
         </div>
       </div>
+      <StatStrip items={[
+        { label: t("title"), value: String(visible.length) },
+        { label: t("total"), value: formatMinor(visible.reduce((sum, item) => sum + item.total, 0), visible[0]?.currency ?? "USD") },
+        { label: t("due"), value: String(visible.filter((item) => item.displayStatus !== "paid" && item.displayStatus !== "void").length) },
+      ]} />
       {visible.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : (
-        <ul className="space-y-2">
+        <RecordTable headers={[t("draft"), t("customer"), t("status"), t("total")]} template="md:grid-cols-[7rem_minmax(0,1fr)_auto_auto]">
           {visible.map((invoice) => (
             <li key={invoice.id}>
-              <Link href={`/invoices/${invoice.id}`} className="block rounded-md border border-border p-3 text-sm">
-                <span className="font-medium">{invoice.number || t("draft")}</span>
-                <span className="text-muted-foreground">{` · ${invoice.clientName} · ${t(invoice.displayStatus)} · ${formatMinor(invoice.total, invoice.currency)} · ${invoice.dueDate}`}</span>
+              <Link href={`/invoices/${invoice.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[7rem_minmax(0,1fr)_auto_auto]">
+                <span className="font-semibold">{invoice.number || t("draft")}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{invoice.clientName}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{invoice.dueDate}</span>
+                </span>
+                <StatusPill>{t(invoice.displayStatus)}</StatusPill>
+                <span className="text-base font-semibold">{formatMinor(invoice.total, invoice.currency)}</span>
               </Link>
             </li>
           ))}
-        </ul>
+        </RecordTable>
       )}
     </div>
   );

@@ -1,13 +1,8 @@
 "use client";
 
-import { Banknote, CalendarClock, CalendarX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { LucideIcon } from "lucide-react";
 
-import { ChartFrame } from "@/components/shared/charts/chart-frame";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { formatChartValue } from "@/lib/chart-format";
 import { formatMinor } from "@/lib/money";
 import type { DashboardView } from "@/schemas/dashboard";
 
@@ -28,61 +23,46 @@ export function MetricCards({
       : t("closed")
     : t("percent", { value: view.utilization ?? 0 });
   const nextOpen = view.nextOpenDate;
-  const trend = view.trend.map((point) => ({
-    label: point.label,
-    utilization: point.utilization,
-    revenueMinor: point.revenueMinor,
-    cancellations: point.cancellations,
-  }));
-  const cards: { label: string; value: string; caption: string; icon: LucideIcon; trend: string; key: string }[] = [
-    { label: t("utilization"), value: utilization, caption: t("utilizationCaption"), icon: CalendarClock, trend: t("utilizationTrend"), key: "utilization" },
-    { label: t("revenue"), value: formatMinor(view.revenue.amountMinor, view.revenue.currency), caption: t("revenueCaption"), icon: Banknote, trend: t("revenueTrend"), key: "revenueMinor" },
-    { label: t("cancellations"), value: String(view.cancellations), caption: t("cancellationsCaption"), icon: CalendarX, trend: t("cancellationsTrend"), key: "cancellations" },
+  const previous = view.trend.at(-2);
+  const cards = [
+    { label: t("utilization"), value: utilization, caption: t("utilizationCaption"), delta: pointDelta(view.utilization, previous?.utilization ?? null, (value) => t("percent", { value })) },
+    { label: t("revenue"), value: formatMinor(view.revenue.amountMinor, view.revenue.currency), caption: t("revenueCaption"), delta: pointDelta(view.revenue.amountMinor, previous?.revenueMinor ?? null, (value) => formatMinor(value, view.revenue.currency)) },
+    { label: t("cancellations"), value: String(view.cancellations), caption: t("cancellationsCaption"), delta: pointDelta(view.cancellations, previous?.cancellations ?? null, (value) => String(value)) },
   ];
   return (
-    <section aria-labelledby="dashboard-metrics" className="space-y-3">
-      <h2 id="dashboard-metrics" className="text-base font-semibold">
+    <section aria-labelledby="dashboard-metrics" className="px-5 py-4">
+      <h2 id="dashboard-metrics" className="mb-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {t("metrics")}
       </h2>
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:[&>li:last-child]:col-span-2 lg:grid-cols-3 lg:[&>li:last-child]:col-span-1">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <li key={card.label}>
-              <Card className="h-full gap-2 py-4">
-                <CardContent className="space-y-3">
-                  <div className="flex gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <div className="min-w-0 space-y-1">
-                      <h3 className="text-sm font-medium text-muted-foreground">{card.label}</h3>
-                      <p className="text-2xl font-semibold leading-none">{card.value}</p>
-                      <p className="text-xs text-muted-foreground">{card.caption}</p>
-                    </div>
-                  </div>
-                  <ChartFrame
-                    compact
-                    label={card.trend}
-                    data={trend}
-                    xKey="label"
-                    series={[{ key: card.key, label: card.label }]}
-                    kind={card.key === "revenueMinor" ? "area" : "bar"}
-                    height={40}
-                    formatCell={(key, value) => formatChartValue(key, value, t("closed"), (amount) => t("percent", { value: amount }))}
-                  />
-                  {card.key === "utilization" && nextOpen ? (
-                    <Button type="button" variant="link" className="h-auto px-0 text-xs" onClick={() => onOpenDay(nextOpen)}>
-                      {t("nextOpenDay")}
-                    </Button>
-                  ) : null}
-                </CardContent>
-              </Card>
-            </li>
-          );
-        })}
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {cards.map((card) => (
+          <li key={card.label} className="min-w-0 space-y-1">
+            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{card.label}</h3>
+            <p className="text-3xl font-semibold tracking-tight">{card.value}</p>
+            {card.delta ? (
+              <p className={card.delta.up ? "inline-flex rounded-full bg-chart-2/15 px-2 py-0.5 text-xs font-medium text-chart-2" : "inline-flex rounded-full bg-chart-5/15 px-2 py-0.5 text-xs font-medium text-chart-5"}>
+                {card.delta.label}
+              </p>
+            ) : null}
+            <p className="text-xs text-muted-foreground">{card.caption}</p>
+            {card.label === t("utilization") && nextOpen ? (
+              <Button type="button" variant="link" className="h-auto px-0 text-xs" onClick={() => onOpenDay(nextOpen)}>
+                {t("nextOpenDay")}
+              </Button>
+            ) : null}
+          </li>
+        ))}
       </ul>
     </section>
   );
+}
+
+function pointDelta(current: number | null, previous: number | null, format: (value: number) => string) {
+  if (current == null || previous == null) {
+    return null;
+  }
+  const diff = current - previous;
+  const label = `${diff > 0 ? "+" : ""}${format(diff)}`;
+  return { label, up: diff >= 0 };
 }
 

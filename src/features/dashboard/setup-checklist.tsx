@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -15,7 +16,7 @@ const ITEMS = [
   "enableNotifications",
 ] as const;
 
-export function SetupChecklist({ items }: { items: { id: string; done: boolean }[] }) {
+export function SetupChecklist({ items }: { items: { id: string; done: boolean; href: string }[] }) {
   const t = useTranslations("dashboard");
   return (
     <DashboardSection id="dashboard-checklist" title={t("checklist")}>
@@ -28,8 +29,8 @@ export function SetupChecklist({ items }: { items: { id: string; done: boolean }
             {ITEMS.map((id) => {
               const item = items.find((entry) => entry.id === id);
               return (
-                <li key={id} className="flex items-center justify-between text-sm">
-                  <span>{t(`checks.${id}`)}</span>
+                <li key={id} className="flex items-center justify-between gap-3 text-sm">
+                  <Link href={item?.href ?? "/dashboard"} className="underline-offset-4 hover:underline">{t(`checks.${id}`)}</Link>
                   <span>{item?.done ? t("done") : t("open")}</span>
                 </li>
               );

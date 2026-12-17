@@ -1,6 +1,16 @@
 import { db } from "@/mocks/db";
 import type { IssuedForm } from "@/schemas/forms";
 
+function consentExpired(item: IssuedForm) {
+  if (item.expiresAt) {
+    return Date.parse(item.expiresAt) <= Date.now();
+  }
+  if (!item.signedAt) {
+    return false;
+  }
+  return Date.now() - Date.parse(item.signedAt) > 365 * 24 * 60 * 60 * 1000;
+}
+
 export function formStatus(item: IssuedForm, currentVersion: number) {
   if (item.versionNumber < currentVersion) {
     return "outdated" as const;
@@ -15,6 +25,12 @@ export function bookingConsent(organizationId: string, bookingId: string) {
     const template = db.formTemplates.find((entry) => entry.id === templateId);
     const current = template?.currentVersion ?? 0;
     const group = issued.filter((item) => item.templateId === templateId);
+    if (group.some((item) => item.versionNumber === current && item.revokedAt)) {
+      return "revoked" as const;
+    }
+    if (group.some((item) => item.versionNumber === current && item.signedAt && consentExpired(item))) {
+      return "expired" as const;
+    }
     if (group.some((item) => item.versionNumber === current && item.signedAt)) {
       return "signed" as const;
     }
@@ -23,6 +39,12 @@ export function bookingConsent(organizationId: string, bookingId: string) {
     }
     return "pending" as const;
   });
+  if (statuses.includes("revoked")) {
+    return "revoked" as const;
+  }
+  if (statuses.includes("expired")) {
+    return "expired" as const;
+  }
   if (statuses.includes("outdated")) {
     return "outdated" as const;
   }

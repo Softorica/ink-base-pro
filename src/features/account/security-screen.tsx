@@ -75,7 +75,7 @@ function Security({ view }: { view: View }) {
     onError: fail,
   });
   return (
-    <div className="mx-auto max-w-lg space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("title")}</h1>
       {error ? <p role="alert">{error}</p> : null}
       {notice ? <p>{notice}</p> : null}

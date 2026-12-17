@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable } from "@/components/shared/record-table";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -26,14 +28,21 @@ export function InsuranceScreen({ policyId = "" }: { policyId?: string }) {
   if (policyId && policy) return <CoverageEditor policy={policy} claims={query.data.claims.filter((item) => item.policyId === policy.id)} />;
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <section aria-label={t("reminders")}>
+      <PageHeader title={t("title")} />
+      <section aria-label={t("reminders")} className="rounded-lg border border-border bg-card p-4 shadow-sm">
         <h2 className="text-base font-semibold">{t("reminders")}</h2>
-        <ul className="text-sm">{query.data.reminders.map((item) => <li key={item.id}>{`${item.carrier} · ${item.coverage} · ${item.expiresOn}`}</li>)}</ul>
+        <ul className="mt-2 divide-y divide-border text-sm">{query.data.reminders.map((item) => <li key={item.id} className="py-2">{`${item.carrier} · ${item.coverage} · ${item.expiresOn}`}</li>)}</ul>
       </section>
-      <ul className="space-y-2 text-sm">
-        {query.data.policies.map((item) => <li key={item.id}><Link href={`/insurance/${item.id}`} className="block rounded-md border border-border p-3">{`${item.carrier} · ${item.policyNumber} · ${item.coverage}`}</Link></li>)}
-      </ul>
+      <RecordTable headers={[t("title"), t("coverage")]} template="md:grid-cols-[minmax(0,1fr)_auto]">
+        {query.data.policies.map((item) => (
+          <li key={item.id}>
+            <Link href={`/insurance/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto]">
+              <span className="font-medium">{`${item.carrier} · ${item.policyNumber}`}</span>
+              <span className="text-muted-foreground">{item.coverage}</span>
+            </Link>
+          </li>
+        ))}
+      </RecordTable>
     </div>
   );
 }

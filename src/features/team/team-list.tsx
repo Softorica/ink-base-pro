@@ -47,7 +47,7 @@ function List({ view }: { view: ReturnType<typeof viewSchema.parse> }) {
     onError: (reason) => setError(reason instanceof ApiError ? reason.message : ""),
   });
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
         <div className="flex gap-3 text-sm">
@@ -87,7 +87,7 @@ function MemberRow({
   const [role, setRole] = useState(member.role);
   const [branchId, setBranchId] = useState("");
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-md border border-border p-2 text-sm">
+    <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-background p-3 text-sm">
       <Link className="underline" href={`/settings/team/${member.userId}`}>{member.name}</Link>
       <span>{member.status}</span>
       <span>{member.branchName}</span>

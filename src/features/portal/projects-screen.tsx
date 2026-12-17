@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -26,13 +28,13 @@ export function ProjectsScreen() {
   if (query.isError || !query.data) return <ErrorState onRetry={() => void query.refetch()} />;
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("projects")}</h1>
+      <PageHeader title={t("projects")} />
       {query.data.projects.length === 0 ? <EmptyState title={t("projects")} description={t("noProjects")} /> : (
-        <ul className="space-y-2">
+        <RecordTable headers={[t("projects")]} template="grid-cols-1">
           {query.data.projects.map((item) => (
-            <li key={item.id}><Link href={`/portal/projects/${item.id}`}>{`${item.style} · ${item.placement}`}</Link></li>
+            <li key={item.id}><Link href={`/portal/projects/${item.id}`} className="block px-4 py-3 text-sm font-medium">{`${item.style} · ${item.placement}`}</Link></li>
           ))}
-        </ul>
+        </RecordTable>
       )}
     </div>
   );

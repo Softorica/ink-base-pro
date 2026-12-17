@@ -65,6 +65,7 @@ function present(service: Service) {
       taxBehavior: service.taxBehavior,
       depositPolicy: service.depositPolicy,
       bufferText: String(service.bufferMinutes),
+      noticeText: String(service.noticeHours),
       percentText: String(service.depositPercent),
     },
     addons: service.addons,
@@ -127,6 +128,8 @@ function apply(current: Service | null, organizationId: string, userId: string, 
     depositPolicy: input.depositPolicy,
     depositPercent: input.depositPercent,
     bufferMinutes: input.bufferMinutes,
+    noticeHours: input.noticeHours,
+    sortIndex: current?.sortIndex ?? db.services.filter((item) => item.organizationId === organizationId).length,
     addons: current?.addons ?? [],
     priceRules: current?.priceRules ?? [],
     priceHistory: current?.priceHistory ?? [],
@@ -143,7 +146,9 @@ export function handleServices(path: string, method: string, body: unknown): { d
     return gate;
   }
   if (path === "/services" && method === "GET") {
-    const services = db.services.filter((item) => item.organizationId === gate.organizationId);
+    const services = db.services
+      .filter((item) => item.organizationId === gate.organizationId)
+      .sort((left, right) => left.sortIndex - right.sortIndex || left.name.localeCompare(right.name));
     return {
       data: {
         categories: [...new Set(services.map((item) => item.category))].sort(),
@@ -158,6 +163,15 @@ export function handleServices(path: string, method: string, body: unknown): { d
         })),
       },
     };
+  }
+  if (path === "/services/reorder" && method === "POST") {
+    const ids = body && typeof body === "object" && "ids" in body && Array.isArray(body.ids) ? body.ids.map(String) : [];
+    ids.forEach((serviceId, index) => {
+      const service = db.services.find((item) => item.id === serviceId && item.organizationId === gate.organizationId);
+      if (service) service.sortIndex = index;
+    });
+    saveMockRecords();
+    return handleServices("/services", "GET", null);
   }
   if (path === "/services" && method === "POST") {
     const parsed = catalogSaveSchema.safeParse(body);

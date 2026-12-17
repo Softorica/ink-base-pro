@@ -38,7 +38,7 @@ function Editor({ view }: { view: View }) {
     },
   });
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("integrations")}</h1>
       <ul className="space-y-2">
         {view.integrations.map((item) => (

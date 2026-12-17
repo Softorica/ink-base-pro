@@ -30,6 +30,7 @@ export function PanelShell({
 
 function PanelFrame({ surface, children }: { surface: Surface; children: React.ReactNode }) {
   const t = useTranslations("admin");
+  const product = useTranslations("product");
   const [menuOpen, setMenuOpen] = useState(false);
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
@@ -52,10 +53,11 @@ function PanelFrame({ surface, children }: { surface: Surface; children: React.R
         onToggleCollapsed={toggleSidebar}
       />
       <div className={collapsed ? "min-h-full md:pl-16" : "min-h-full md:pl-sidebar"}>
-        <AppHeader onMenu={() => setMenuOpen(true)} />
-        <main className="px-4 py-6 pb-16 md:px-6">
+        <AppHeader items={items} onMenu={() => setMenuOpen(true)} />
+        <main className="px-4 py-6 pb-10 md:px-8">
           <WorkspaceStatus />
           {suspended ? <p role="status">{t("suspendedBanner")}</p> : <RouteGuard>{children}</RouteGuard>}
+          <footer className="mt-8 border-t border-border pt-4 text-xs text-muted-foreground">{product("footer")}</footer>
         </main>
       </div>
     </div>

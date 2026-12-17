@@ -66,7 +66,7 @@ function Profile({ userId, view }: { userId: string; view: View }) {
     onSuccess: refresh,
   });
   return (
-    <div className="mx-auto max-w-xl space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{view.name}</h1>
       {error ? <p role="alert">{error}</p> : null}
       <FormField id="artist-bio" label={t("bio")}><Input id="artist-bio" value={bio} onChange={(event) => setBio(event.target.value)} /></FormField>

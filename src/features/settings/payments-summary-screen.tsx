@@ -31,7 +31,7 @@ function Editor({ view }: { view: View }) {
   const [deposit, setDeposit] = useState(String(view.defaultDepositPercent));
   const save = useMutation({ mutationFn: () => apiRequest("/settings/receipts", { method: "POST", body: { header, footer, defaultDepositPercent: Number(deposit) } }) });
   return (
-    <div className="mx-auto max-w-xl space-y-3">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("paymentTax")}</h1>
       <div className="flex gap-3 text-sm">
         <Link className="underline" href="/tax">{t("tax")}</Link>

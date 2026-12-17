@@ -1,5 +1,8 @@
 "use client";
 
+"use client";
+
+import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -19,6 +22,7 @@ import {
 import type { ChartRow, ChartScale, ChartSeries } from "@/components/shared/charts/chart-frame";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const SHADE = ["#0c6e78", "#18ddef", "#b7f4ee", "#00d67f", "#7d8b99"];
 type ChartKind = "bar" | "area" | "line";
 
 export function ChartCanvas({
@@ -53,7 +57,9 @@ export function ChartCanvas({
     }
     return next;
   });
-  const axis = axisFor(scale);
+  const shadeId = useId().replace(/:/g, "");
+  const peak = Math.max(0, ...plotted.flatMap((row) => series.map((item) => Number(row[item.key]) || 0)));
+  const axis = axisFor(scale, peak);
   const tick = { fill: "var(--card-foreground)", fontSize: 12 };
   const axes = compact ? null : (
     <>
@@ -81,9 +87,15 @@ export function ChartCanvas({
   const chart =
     kind === "area" ? (
       <AreaChart data={plotted} margin={margin}>
+        <defs>
+          <linearGradient id={`${shadeId}-area`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#18ddef" stopOpacity={0.55} />
+            <stop offset="100%" stopColor="#18ddef" stopOpacity={0.02} />
+          </linearGradient>
+        </defs>
         {axes}
         {marks.map((item) => (
-          <Area key={item.key} type="monotone" dataKey={item.key} name={item.label} stroke={item.color} fill={item.color} fillOpacity={0.18} strokeWidth={2} />
+          <Area key={item.key} type="linear" dataKey={item.key} name={item.label} stroke="#18ddef" fill={marks.length === 1 ? `url(#${shadeId}-area)` : item.color} fillOpacity={marks.length === 1 ? 1 : 0.18} strokeWidth={2} />
         ))}
       </AreaChart>
     ) : kind === "line" ? (
@@ -95,14 +107,21 @@ export function ChartCanvas({
       </LineChart>
     ) : (
       <BarChart data={plotted} margin={margin}>
+        <defs>
+          <linearGradient id={`${shadeId}-bar`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#0c6e78" />
+            <stop offset="48%" stopColor="#1498a3" />
+            <stop offset="100%" stopColor="#d9f7fb" />
+          </linearGradient>
+        </defs>
         {axes}
-        {marks.map((item) => (
+        {marks.map((item, index) => (
           <Bar
             key={item.key}
             dataKey={item.key}
             name={item.label}
-            fill={item.color}
-            maxBarSize={28}
+            fill={marks.length === 1 ? `url(#${shadeId}-bar)` : SHADE[index % SHADE.length]}
+            maxBarSize={42}
             background={{ fill: "transparent" }}
             shape={<ClosedBar />}
           />
@@ -110,7 +129,7 @@ export function ChartCanvas({
       </BarChart>
     );
   return (
-    <div role="img" aria-label={label} className="h-full w-full" style={{ minHeight: "12rem" }}>
+    <div role="img" aria-label={label} className="h-full w-full" style={{ minHeight: 220 }}>
       <div aria-hidden="true" className="h-full w-full">
         <ResponsiveContainer width="100%" height="100%">
           {chart}
@@ -120,14 +139,14 @@ export function ChartCanvas({
   );
 }
 
-function axisFor(scale: ChartScale): {
+function axisFor(scale: ChartScale, peak: number): {
   width: number;
   allowDecimals: boolean;
   domain?: [number, number];
   tickFormatter?: (value: number) => string;
 } {
   if (scale === "currency") {
-    return { width: 64, allowDecimals: false, tickFormatter: (value) => `$${Math.round(value / 100)}` };
+    return { width: 64, allowDecimals: false, domain: peak === 0 ? [0, 10000] : undefined, tickFormatter: (value) => `$${Math.round(value / 100)}` };
   }
   if (scale === "percent") {
     return { width: 48, allowDecimals: false, domain: [0, 100], tickFormatter: (value) => `${value}%` };

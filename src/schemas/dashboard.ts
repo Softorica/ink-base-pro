@@ -42,7 +42,8 @@ export const dashboardSchema = z.object({
   branchComparison: z.array(dashboardBranchPointSchema).nullable(),
   tasks: z.array(dashboardBookingSchema),
   timeline: z.array(dashboardBookingSchema),
-  checklist: z.array(z.object({ id: z.string().min(1), done: z.boolean() })).nullable(),
+  lightweight: z.boolean().default(false),
+  checklist: z.array(z.object({ id: z.string().min(1), done: z.boolean(), href: z.string().min(1) })).nullable(),
 });
 
 export type DashboardBooking = z.infer<typeof dashboardBookingSchema>;

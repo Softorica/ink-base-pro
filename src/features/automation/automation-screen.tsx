@@ -51,7 +51,7 @@ function Editor({ view }: { view: View }) {
     onError: (reason) => setError(reason instanceof ApiError ? reason.message : ""),
   });
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">Automation</h1>
       <section>
         <h2 className="font-medium">Automation list</h2>

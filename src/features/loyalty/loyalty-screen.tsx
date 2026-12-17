@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -51,9 +52,9 @@ export function LoyaltyScreen() {
   const credit = view.credits.find((item) => item.code.toLowerCase() === code.trim().toLowerCase());
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
-      <p id="gift-liability">{`${t("liability")} ${formatMinor(view.liabilityMinor, "USD")}`}</p>
+      <p id="gift-liability" className="w-fit rounded-lg border border-border bg-card px-4 py-3 text-lg font-semibold shadow-sm">{`${t("liability")} ${formatMinor(view.liabilityMinor, "USD")}`}</p>
       <form className="grid max-w-xl gap-2" aria-label={t("rules")} onSubmit={(event) => event.preventDefault()}>
         <h2 className="font-semibold">{t("rules")}</h2>
         <Label htmlFor="earn-points">{t("earn")}</Label>
@@ -64,11 +65,11 @@ export function LoyaltyScreen() {
       </form>
       <section aria-label={t("wallet")}>
         <h2 className="font-semibold">{t("wallet")}</h2>
-        <ul className="text-sm">{view.wallets.map((item) => <li key={item.id}>{`${item.clientName} · ${item.points}`}</li>)}</ul>
+        <ul className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-sm shadow-sm">{view.wallets.map((item) => <li key={item.id} className="px-4 py-3">{`${item.clientName} · ${item.points}`}</li>)}</ul>
       </section>
       <section aria-label={t("cards")}>
         <h2 className="font-semibold">{t("cards")}</h2>
-        <ul className="text-sm">{view.cards.map((item) => <li key={item.id} id={`card-${item.code}`}>{`${item.code} · ${formatMinor(item.balanceMinor, "USD")}`}</li>)}</ul>
+        <ul className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-sm shadow-sm">{view.cards.map((item) => <li key={item.id} id={`card-${item.code}`} className="px-4 py-3">{`${item.code} · ${formatMinor(item.balanceMinor, "USD")}`}</li>)}</ul>
         <div className="mt-2 grid max-w-xl gap-2">
           <Label htmlFor="gift-code">{t("code")}</Label>
           <Input id="gift-code" value={code} onChange={(event) => setCode(event.target.value)} />

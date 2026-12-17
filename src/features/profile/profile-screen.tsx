@@ -65,6 +65,7 @@ function ProfileForm({ view }: { view: ProfileView }) {
     <div className="space-y-4">
       <WebsiteTabs active="profile" slug={view.profile.slug} published={view.profile.published} />
       {notice ? <p className="text-sm">{notice}</p> : null}
+      <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm">
       <FormField id="profile-title" label={t("studioTitle")} error={errors.title}>
         <Input id="profile-title" value={value.title} onChange={(event) => setValue({ ...value, title: event.target.value })} />
       </FormField>
@@ -95,6 +96,7 @@ function ProfileForm({ view }: { view: ProfileView }) {
         }} />
       </FormField>
       <p className="text-sm text-muted-foreground">{t("imageNote")}</p>
+      </div>
       <ProfilePreview value={value} preview={view.preview} />
       <PortfolioEditor value={value} onChange={persist} />
       <div className="flex flex-wrap gap-2">

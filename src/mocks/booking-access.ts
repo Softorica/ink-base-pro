@@ -2,7 +2,8 @@ import { closureCovers } from "@/lib/branch-status";
 import { artistOnLeave } from "@/mocks/eligibility-write";
 import { can } from "@/lib/permissions";
 import { depositAmountCents } from "@/lib/deposit";
-import { atLocalTime, civilToday, instantDate, nextOpenDay, visitFits, weekdayOf } from "@/lib/studio-dates";
+import { visitWindow } from "@/lib/booking-window";
+import { atLocalTime, civilToday, instantDate, nextOpenDay, weekdayOf } from "@/lib/studio-dates";
 import { bookingConsent } from "@/mocks/form-status";
 import { queueStatus } from "@/mocks/session-status";
 import { db } from "@/mocks/db";
@@ -61,8 +62,7 @@ export function conflict(candidate: Pick<Booking, "id" | "artistId" | "branchId"
     (item) =>
       item.id !== candidate.id &&
       blocksSlot(item) &&
-      item.branchId === candidate.branchId &&
-      (item.artistId === candidate.artistId || item.station === candidate.station) &&
+      (item.artistId === candidate.artistId || (item.branchId === candidate.branchId && item.station === candidate.station)) &&
       overlaps(candidate.startsAt, candidate.durationMinutes, item.startsAt, item.durationMinutes),
   );
 }
@@ -117,11 +117,18 @@ export function present(item: Booking) {
   };
 }
 
-export function slotFits(branch: (typeof db.branches)[number], date: string, time: string, minutes: number, artistId = "") {
+export function slotFits(
+  branch: (typeof db.branches)[number],
+  date: string,
+  time: string,
+  minutes: number,
+  artistId = "",
+  rules: { before: number; after: number; noticeHours: number } = { before: 0, after: 0, noticeHours: 0 },
+) {
   if (branch.status === "disabled" || closureCovers(branch.closures, date) || (artistId && artistOnLeave(artistId, date))) {
     return false;
   }
-  return visitFits(date, time, minutes, branch.hours, branch.timezone);
+  return visitWindow(date, time, minutes, branch.hours, branch.timezone, rules.before, rules.after, rules.noticeHours);
 }
 
 export function owned(id: string) {

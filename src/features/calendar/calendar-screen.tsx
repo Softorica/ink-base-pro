@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
@@ -43,24 +44,24 @@ export function CalendarScreen() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={() => setWaiting(true)}>{t("addWaitlist")}</Button>
-          <Button type="button" onClick={() => setCreating(true)}>{t("newBooking")}</Button>
-        </div>
-      </header>
-      <CalendarFilters
-        view={view}
-        artistId={queryState.artistId}
-        station={queryState.station}
-        status={queryState.status}
-        onArtist={(artist) => queryState.replace({ artist })}
-        onStation={(station) => queryState.replace({ station })}
-        onStatus={(status) => queryState.replace({ status })}
+      <PageHeader
+        title={t("title")}
+        description={t("summary")}
+        actions={
+          <div className="flex flex-wrap items-end gap-3">
+            <CalendarFilters
+              view={view}
+              artistId={queryState.artistId}
+              station={queryState.station}
+              status={queryState.status}
+              onArtist={(artist) => queryState.replace({ artist })}
+              onStation={(station) => queryState.replace({ station })}
+              onStatus={(status) => queryState.replace({ status })}
+            />
+            <Button type="button" variant="outline" onClick={() => setWaiting(true)}>{t("addWaitlist")}</Button>
+            <Button type="button" onClick={() => setCreating(true)}>{t("newBooking")}</Button>
+          </div>
+        }
       />
       {notice ? <p role="alert" className="text-sm text-destructive">{notice}</p> : null}
       {creating ? (

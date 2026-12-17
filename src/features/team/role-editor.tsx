@@ -40,7 +40,7 @@ function Editor({ roles }: { roles: RoleView[] }) {
     onSuccess: () => void client.invalidateQueries({ queryKey: ["team", "roles"] }),
   });
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("roles")}</h1>
       {draft.map((item) => (
         <section key={item.role} aria-label={label(item.role)} className="space-y-2 rounded-md border border-border p-3">

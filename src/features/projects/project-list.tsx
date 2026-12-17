@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip, StatusPill } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -35,14 +37,8 @@ export function ProjectList() {
   const view = query.data;
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-        </div>
-        <Button asChild><Link href="/projects/new">{t("create")}</Link></Button>
-      </header>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <PageHeader title={t("title")} description={t("summary")} actions={<Button asChild><Link href="/projects/new">{t("create")}</Link></Button>} />
+      <div className="grid gap-3 rounded-lg border border-border bg-card p-3 shadow-sm sm:grid-cols-3">
         <div className="space-y-1.5 sm:col-span-3">
           <Label htmlFor="project-search">{t("search")}</Label>
           <Input id="project-search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -62,20 +58,26 @@ export function ProjectList() {
           </select>
         </div>
       </div>
+      {view ? <StatStrip items={[{ label: t("title"), value: String(view.projects.length) }, { label: t("artist"), value: String(view.artists.length) }, { label: t("noSession"), value: String(view.projects.filter((item) => !item.nextSession).length) }]} /> : null}
       {!view && query.isLoading ? <LoadingState /> : null}
       {view && view.projects.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
-      <ul className="space-y-2">
-        {(view?.projects ?? []).map((item) => (
-          <li key={item.id} className="rounded-md border border-border p-3 text-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <Link href={`/projects/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.style} · {item.placement}</Link>
-              <span>{t(item.status as ProjectStatus)}</span>
-            </div>
-            <p className="text-muted-foreground">{item.clientName} · {item.artistName} · {item.size}</p>
-            <p className="text-muted-foreground">{item.nextSession ? item.nextSession.slice(0, 16).replace("T", " ") : t("noSession")}</p>
-          </li>
-        ))}
-      </ul>
+      {view && view.projects.length > 0 ? (
+        <RecordTable headers={[t("title"), t("artist"), t("status")]} template="md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+          {view.projects.map((item) => (
+            <li key={item.id} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+              <span>
+                <Link href={`/projects/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.style} · {item.placement}</Link>
+                <span className="block text-muted-foreground">{item.clientName} · {item.size}</span>
+              </span>
+              <span className="text-muted-foreground">{item.artistName}</span>
+              <span className="text-right">
+                <StatusPill>{t(item.status as ProjectStatus)}</StatusPill>
+                <span className="mt-1 block text-xs text-muted-foreground">{item.nextSession ? item.nextSession.slice(0, 16).replace("T", " ") : t("noSession")}</span>
+              </span>
+            </li>
+          ))}
+        </RecordTable>
+      ) : null}
     </div>
   );
 }

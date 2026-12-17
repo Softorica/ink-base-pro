@@ -116,6 +116,8 @@ export const serviceSchema = z.object({
   depositPolicy: z.enum(["none", "fixed", "percentage"]).default("none"),
   depositPercent: z.number().int().min(0).max(100).default(0),
   bufferMinutes: z.number().int().nonnegative().default(0),
+  noticeHours: z.number().int().nonnegative().default(0),
+  sortIndex: z.number().int().nonnegative().default(0),
   addons: z.array(serviceAddonSchema).default([]),
   history: z.array(serviceAuditSchema).default([]),
   priceRules: z.array(z.object({

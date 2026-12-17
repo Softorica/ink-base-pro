@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { RecordTable, StatStrip } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -30,32 +32,27 @@ export function FormList() {
   }
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("summary")}</p>
-        </div>
-        <Link href="/forms/new" className="text-sm text-primary">{t("newTemplate")}</Link>
-      </header>
+      <PageHeader title={t("title")} description={t("summary")} actions={<Link href="/forms/new" className="text-sm font-medium text-primary">{t("newTemplate")}</Link>} />
       {can(role, "studio.consent.edit") ? (
         <div role="tablist" aria-label={t("title")} className="flex gap-2">
-          <button type="button" role="tab" aria-selected={tab === "templates"} className="rounded-md border border-border px-3 py-1.5 text-sm" onClick={() => setTab("templates")}>{t("templates")}</button>
-          <button type="button" role="tab" aria-selected={tab === "plans"} className="rounded-md border border-border px-3 py-1.5 text-sm" onClick={() => setTab("plans")}>{t("plans")}</button>
+          <button type="button" role="tab" aria-selected={tab === "templates"} className={`rounded-md px-3 py-1.5 text-sm ${tab === "templates" ? "bg-primary text-primary-foreground" : "border border-border"}`} onClick={() => setTab("templates")}>{t("templates")}</button>
+          <button type="button" role="tab" aria-selected={tab === "plans"} className={`rounded-md px-3 py-1.5 text-sm ${tab === "plans" ? "bg-primary text-primary-foreground" : "border border-border"}`} onClick={() => setTab("plans")}>{t("plans")}</button>
         </div>
       ) : null}
       {tab === "plans" ? <PlansPanel /> : null}
+      {tab === "templates" ? <StatStrip items={[{ label: t("templates"), value: String(query.data.templates.length) }, { label: t("issued"), value: String(query.data.issued.length) }, { label: t("signed"), value: String(query.data.issued.filter((item) => item.status === "signed").length) }]} /> : null}
       {tab === "templates" && query.data.templates.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
       {tab === "templates" && query.data.templates.length > 0 ? (
-        <ul className="space-y-2">
+        <RecordTable headers={[t("name"), t("templates")]} template="md:grid-cols-[minmax(0,1fr)_auto]">
           {query.data.templates.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto]">
               <Link href={`/forms/${item.id}`} className="text-sm font-medium underline-offset-4 hover:underline">{item.name}</Link>
-              <span className="text-sm text-muted-foreground">{` · ${t("version", { number: item.currentVersion })}`}</span>
+              <span className="text-sm text-muted-foreground">{t("version", { number: item.currentVersion })}</span>
             </li>
           ))}
-        </ul>
+        </RecordTable>
       ) : null}
-      {tab === "templates" ? <section className="space-y-2" aria-label={t("issued")}>
+      {tab === "templates" ? <section className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm" aria-label={t("issued")}>
         <h2 className="text-sm font-semibold">{t("issued")}</h2>
         <IssuedRows rows={query.data.issued} />
       </section> : null}
@@ -71,7 +68,7 @@ export function IssuedRows({ rows }: { rows: { id: string; templateName: string;
   return (
     <ul className="space-y-2">
       {rows.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} className="rounded-md bg-muted/40 px-3 py-2">
           <Link href={`/forms/issued/${item.id}`} className="text-sm underline-offset-4 hover:underline">{item.templateName}</Link>
           <span className="text-sm text-muted-foreground">{` · ${item.clientName} · ${t(item.status)} · ${t("version", { number: item.versionNumber })}`}</span>
         </li>

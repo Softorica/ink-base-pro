@@ -74,7 +74,6 @@ function buildView(
   });
   const day = branch.hours[weekdayOf(date, branch.timezone)];
   const metrics = dayMetrics(date, branch, artistId);
-  const orgBookings = db.bookings.filter((item) => item.organizationId === branch.organizationId);
   const rows = scoped
     .slice()
     .sort((left, right) => left.startsAt.localeCompare(right.startsAt))
@@ -104,19 +103,24 @@ function buildView(
     branchComparison: compare ? buildBranchSeries(date, branches) : null,
     tasks: rows.filter((item) => item.status === "pending"),
     timeline: rows,
-    checklist: orgBookings.length === 0 ? checklist(branch.organizationId) : null,
+    lightweight: ownerType === "individual",
+    checklist: checklist(branch.organizationId),
   };
 }
 
 function checklist(organizationId: string) {
-  const hasService = db.services.some((item) => item.organizationId === organizationId);
-  return [
-    { id: "publishProfile", done: false },
-    { id: "addService", done: hasService },
-    { id: "configureCalendar", done: false },
-    { id: "setTaxes", done: false },
-    { id: "connectPayments", done: false },
-    { id: "testBooking", done: false },
-    { id: "enableNotifications", done: false },
+  const organization = db.organizations.find((item) => item.id === organizationId);
+  const hoursOpen = db.branches.some(
+    (item) => item.organizationId === organizationId && Object.values(item.hours).some((day) => !day.closed),
+  );
+  const items = [
+    { id: "publishProfile", done: db.profiles.some((item) => item.organizationId === organizationId && item.published), href: "/profile" },
+    { id: "addService", done: db.services.some((item) => item.organizationId === organizationId && item.visibility !== "archived"), href: "/services" },
+    { id: "configureCalendar", done: hoursOpen, href: "/settings/branches" },
+    { id: "setTaxes", done: db.taxProfiles.some((item) => item.organizationId === organizationId && item.status === "published"), href: "/tax" },
+    { id: "connectPayments", done: organization?.connectStatus === "enabled", href: "/connect" },
+    { id: "testBooking", done: db.bookings.some((item) => item.organizationId === organizationId), href: "/calendar" },
+    { id: "enableNotifications", done: db.studioPrefs.some((item) => item.organizationId === organizationId && item.notificationsEnabled), href: "/settings/notifications" },
   ];
+  return items.every((item) => item.done) ? null : items;
 }

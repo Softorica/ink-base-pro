@@ -6,11 +6,6 @@ Deferred work that is outside the current frontend phase.
 |---|---|
 | Missed check-in reminders | Notifications |
 | Testimonials. The docs do not define Reviews. | Needs a client decision |
-| Eligibility buffers and notice period | Final polish |
-| DST handling | Final polish |
-| Cancellation-fee rules | Final polish |
-| Service reorder and pagination | Final polish |
-| FRD success toasts | Final polish |
 | Audit entries | Backend phase |
 | HTTP 404 for an unknown public slug | Backend phase |
 | Automated contrast scan with axe | Final polish |
@@ -61,11 +56,11 @@ Deferred work that is outside the current frontend phase.
 - A date-of-birth answer under 18 requires guardian name and relationship. That is the only conditional question in this phase.
 - An issued form is Outdated when a newer template version is published. The booking then shows Consent outdated, re-sign required.
 - Artist has no Forms permission in navigation, so those screens stay closed. Receptionist can issue and capture. Owner and Manager publish templates.
-- Consent revoked and form-expiry timers are not built. A signed copy is printed in the browser by authorized staff.
+- A signed consent expires 365 days after it is signed, or sooner when expiresAt is set. Revoke stores revokedAt and blocks session start. A signed copy is printed in the browser by authorized staff.
 - Reception queue statuses are Expected, Checked-in, In session, Completed, and No-show. `studio.reception` is Owner, Manager, and Receptionist because the docs do not name that permission.
 - Starting a session without a station shows No assigned workstation. Missing or outdated consent blocks start. Session materials keep a free-text note, and a tracked lot can be consumed from the same screen. Finishing a session does not require a hygiene checklist.
 - Walk-in cash collection opens Collect payment for the new booking. Missed-check-in reminders stay in Notifications.
-- The full offline kiosk shell arrives in the polish phase. Kiosk lookup uses the booking reference plus the last 4 phone digits. A QR code was not added; the reference is shown on the booking confirmation and in the client portal. Three wrong attempts wait 60 seconds and return one generic message. The kiosk session lasts 5 minutes, resets 15 seconds after Done and after 60 seconds idle, and does not store personal data. Session-overlap blocking is still open.
+- The full offline kiosk shell arrives in the polish phase. Kiosk lookup uses the booking reference plus the last 4 phone digits. A QR code was not added; the reference is shown on the booking confirmation and in the client portal. Three wrong attempts wait 60 seconds and return one generic message. The kiosk session lasts 5 minutes, resets 15 seconds after Done and after 60 seconds idle, and does not store personal data. An artist cannot start a second session while one of theirs is running or paused, and a station cannot host two of those sessions at once.
 - Expense categories are Supplies, Rent, Utilities, Marketing, and Other. A receipt is stored as a file name and size. Expenses and day close are Owner and Finance. Insurance records are Owner and Manager. The revenue report stays with Reports.
 - A commission period is the UTC month of the completed booking. The base is verified and partially refunded payments on those bookings, minus the refunded amount. The rate is commissionRateBps on the staff membership. An artist sees only their own statements. Owner and Finance approve and can mark a payout date. Approving locks the stored base and commission.
 - Renewal reminders list policies that expire within 60 days. A day close compares counted cash with verified cash payments and cash refunds for that branch and day. A non-zero difference needs a reason, and closing locks the day.
@@ -80,4 +75,10 @@ Deferred work that is outside the current frontend phase.
 - Cancellation window, fee and deposit-retention rules are sample values; the client must approve the real policy. The sample is 48 hours and a USD 25.00 fee, stored once on the organization and used by the client portal and public booking. A visit that has started, finished, or was already cancelled cannot be changed. Inside the window the client sees the fee and any verified deposit that will be kept. The Settings phase edits this later.
 - The InkBase subscription is a separate record from studio invoices. A plan change stays inactive until the verified billing event. Slow checkout stays pending. The card challenge is a simulated 3DS step on Manage plan. A downgrade is blocked when branches or seats in use exceed the plan. Platform invoices use PINV numbers and never enter the studio ledger.
 - Language preferences offer English (United States) only. More locales need translated messages before they can be selected.
+- Reports: Owner sees Business reporting, Artist performance, and Client funnel. Finance sees Business reporting. A Manager can open /reports and sees Artist performance without business totals, because Blueprint RPT-02 names the Manager and FRD 2.24 names Owner/Finance for the business report. Receptionist sees no money. An artist sees only their own row.
+- Automation: the artist has no Marketing nav item and cannot create, edit, enable, or pause rules. Owner and Manager keep Marketing. Manager is treated as admin for FRD 2.19.
+- Service buffer minutes apply before and after the visit. Minimum notice is stored in hours on the service. Both remove public slots and reject a calendar booking. The same local time is stored through the branch timezone, including across a DST change. The service list moves with the keyboard and pages at 8 rows.
+- The cancellation fee on the public confirmation and in the client portal already reads the organization policy (sample USD 25.00).
+- A solo studio (individual owner) keeps the business metrics and adds the lightweight links: Today, Requests, Calendar, Clients, Services, and Payments. The setup checklist stays until every item is true in the stores, and each item links to its screen.
+- Save, publish, reorder, and consent revoke use one sonner helper. Several older settings and finance actions still show only inline text.
 - Dashboard utilization and revenue omit the cancellation-policy sample visits (station Policy) so the clock offset does not change the day totals. Those visits start about 20 hours and 120 hours ahead, then shift in 15-minute steps until they miss the artist's other bookings, and the 20-hour visit stays inside 48 hours. Northline reception arrivals sit on the anchor open day, the same day the dashboard opens, so a closed Sunday still shows them with the scheduled sessions. Harbor arrivals stay on the current Seattle day.

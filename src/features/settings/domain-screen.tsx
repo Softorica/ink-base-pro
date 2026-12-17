@@ -40,7 +40,7 @@ function Editor({ view }: { view: View }) {
     onSuccess: (result) => setFrom(result.data.from),
   });
   return (
-    <div className="mx-auto max-w-xl space-y-3">
+    <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
       <h1 className="text-xl font-semibold">{t("domain")}</h1>
       <FormField id="mail-domain" label={t("sendingDomain")}><Input id="mail-domain" value={domain} onChange={(event) => setDomain(event.target.value)} /></FormField>
       <FormField id="mail-from" label={t("fromAddress")}><Input id="mail-from" value={fromAddress} onChange={(event) => setFromAddress(event.target.value)} /></FormField>

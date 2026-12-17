@@ -4,7 +4,9 @@ import { ChevronDown, Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import { HeaderSearch } from "@/components/layout/header-search";
 import { ThemeMenu } from "@/components/layout/theme-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,7 +21,7 @@ import { useMemberships } from "@/features/auth/use-memberships";
 import { useSignOut } from "@/features/auth/use-sign-out";
 import { ROLE_LABELS, type RoleId } from "@/lib/constants/roles";
 import { homeFor } from "@/lib/home";
-import { canOpen, findNavItem } from "@/lib/navigation";
+import { canOpen, findNavItem, type NavItem } from "@/lib/navigation";
 import { organizationById, userById } from "@/lib/session";
 import type { WorkspaceMembership } from "@/schemas/workspace";
 import { useSessionStore } from "@/stores/session-store";
@@ -27,9 +29,10 @@ import { useSessionStore } from "@/stores/session-store";
 type AppHeaderProps = {
   onMenu?: () => void;
   showMenu?: boolean;
+  items?: NavItem[];
 };
 
-export function AppHeader({ onMenu, showMenu = true }: AppHeaderProps) {
+export function AppHeader({ onMenu, showMenu = true, items = [] }: AppHeaderProps) {
   const t = useTranslations("header");
   const pathname = usePathname();
   const router = useRouter();
@@ -55,7 +58,7 @@ export function AppHeader({ onMenu, showMenu = true }: AppHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-header min-w-0 items-center gap-1 border-b border-border bg-card px-2 sm:gap-2 sm:px-4">
+    <header className="sticky top-0 z-20 flex h-header min-w-0 items-center gap-1 border-b border-border bg-background px-2 sm:gap-2 sm:px-4">
       {showMenu ? (
         <Button type="button" variant="ghost" size="icon" className="md:hidden" aria-label={t("openMenu")} onClick={onMenu}>
           <Menu />
@@ -92,12 +95,19 @@ export function AppHeader({ onMenu, showMenu = true }: AppHeaderProps) {
           {branch.name}
         </p>
       ) : null}
+      <HeaderSearch items={items} />
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeMenu />
         <UserMenu email={user?.email ?? ""} role={role} pathname={pathname} />
       </div>
     </header>
   );
+}
+
+function displayName(email: string) {
+  const local = email.split("@")[0] ?? email;
+  const word = local.split(".")[0] ?? local;
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 function optionLabel(membership: WorkspaceMembership, all: WorkspaceMembership[]) {
@@ -119,7 +129,7 @@ function Switcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-24 shrink px-2 sm:max-w-44 sm:px-3" aria-label={`${label} ${value}`}>
+        <Button type="button" variant="outline" size="sm" className="min-w-0 max-w-36 shrink px-2 sm:max-w-56 sm:px-3" aria-label={`${label} ${value}`}>
           <span className="sr-only">{label}</span>
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden="true" />
@@ -146,7 +156,13 @@ function UserMenu({ email, role, pathname }: { email: string; role: RoleId; path
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm" className="px-2 sm:max-w-56 sm:px-3" aria-label={email}>
-          <span className="hidden truncate sm:inline">{email}</span>
+          <Avatar size="sm">
+            <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">{displayName(email).slice(0, 1)}</AvatarFallback>
+          </Avatar>
+          <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
+            <span className="truncate text-sm">{displayName(email)}</span>
+            <span className="text-[11px] text-muted-foreground">{ROLE_LABELS[role]}</span>
+          </span>
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

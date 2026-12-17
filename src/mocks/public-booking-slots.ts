@@ -2,7 +2,8 @@ import { branchIsBookable, closureCovers } from "@/lib/branch-status";
 import { artistOnLeave, branchOffered } from "@/mocks/eligibility-write";
 import { formatMinor } from "@/lib/money";
 import { cancellationCopy, visitChangeTerms } from "@/mocks/cancellation-policy";
-import { atLocalTime, instantDate, visitFits, weekdayOf } from "@/lib/studio-dates";
+import { visitWindow } from "@/lib/booking-window";
+import { atLocalTime, instantDate, weekdayOf } from "@/lib/studio-dates";
 import { artistsFor, conflict, failure, personName, suggestedDate } from "@/mocks/booking-access";
 import { db } from "@/mocks/db";
 import { tenderSettings } from "@/mocks/tender-settings";
@@ -60,7 +61,7 @@ export function openSlots(branch: (typeof db.branches)[number], service: Service
   const slots: { date: string; time: string }[] = [];
   for (let minute = openHour * 60 + openMinute; minute + service.durationMinutes <= closeHour * 60 + closeMinute; minute += 30) {
     const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-    if (!visitFits(date, time, service.durationMinutes, hours, branch.timezone)) {
+    if (!visitWindow(date, time, service.durationMinutes, hours, branch.timezone, service.bufferMinutes, service.bufferMinutes, service.noticeHours)) {
       continue;
     }
     const startsAt = atLocalTime(date, time, branch.timezone);

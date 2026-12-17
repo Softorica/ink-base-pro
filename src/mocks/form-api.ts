@@ -67,6 +67,14 @@ function staffIssued(id: string, action: string, method: string, body: unknown, 
   if (method === "GET") {
     return { data: presentIssued(item, true) };
   }
+  if (method === "POST" && action === "revoke") {
+    if (!item.signedAt || item.revokedAt) {
+      return failure("VALIDATION", "Consent was revoked.", { consent: ["revoked"] });
+    }
+    item.revokedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    saveMockRecords();
+    return { data: presentIssued(item, true) };
+  }
   if (method === "POST" && action === "sign") {
     const result = signIssued(item, body, currentVersion(item));
     return "error" in result ? result : { data: presentIssued(item, true) };

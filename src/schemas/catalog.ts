@@ -16,6 +16,7 @@ const catalogExtraSchema = z.object({
   taxBehavior: z.enum(TAX_BEHAVIORS),
   depositPolicy: z.enum(DEPOSIT_POLICIES),
   bufferText: z.string().trim(),
+  noticeText: z.string().trim(),
   percentText: z.string().trim(),
 });
 
@@ -34,6 +35,7 @@ export const emptyCatalog: CatalogDraft = {
   taxBehavior: "taxable",
   depositPolicy: "fixed",
   bufferText: "0",
+  noticeText: "0",
   percentText: "0",
 };
 
@@ -50,6 +52,7 @@ export const catalogSaveSchema = z
     taxBehavior: z.enum(TAX_BEHAVIORS),
     depositPolicy: z.enum(DEPOSIT_POLICIES),
     bufferMinutes: z.number().int().nonnegative(),
+    noticeHours: z.number().int().nonnegative(),
     depositPercent: z.number().int().min(0).max(100),
   })
   .superRefine((value, context) => {
@@ -92,6 +95,10 @@ export function parseCatalog(value: CatalogDraft): { ok: true; data: CatalogSave
   if (!Number.isInteger(buffer) || buffer < 0) {
     issues.bufferText = issues.bufferText ?? "duration";
   }
+  const notice = value.noticeText === "" ? 0 : Number(value.noticeText);
+  if (!Number.isInteger(notice) || notice < 0) {
+    issues.noticeText = issues.noticeText ?? "duration";
+  }
   const typedDeposit = parseMoneyInput(value.depositText || "0");
   if (value.depositPolicy === "none" && typedDeposit !== 0) {
     issues.depositText = issues.depositText ?? "deposit";
@@ -117,6 +124,7 @@ export function parseCatalog(value: CatalogDraft): { ok: true; data: CatalogSave
     taxBehavior: value.taxBehavior,
     depositPolicy: value.depositPolicy,
     bufferMinutes: buffer,
+    noticeHours: notice,
     depositPercent: value.depositPolicy === "percentage" ? Number(value.percentText || "0") : 0,
   });
   if (!saved.success) {

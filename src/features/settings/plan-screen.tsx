@@ -21,7 +21,7 @@ export function PlanScreen() {
   return (
     <AdminQuery query={query}>
       {(view) => (
-        <div className="mx-auto max-w-xl space-y-3">
+        <div className="mx-auto max-w-3xl space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
           <h1 className="text-xl font-semibold">{t("plan")}</h1>
           <p>{`${view.planName} · ${view.status}`}</p>
           <p>{`${t("seats")} ${view.seatsUsed} / ${view.seatQuota}`}</p>

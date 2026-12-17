@@ -37,7 +37,7 @@ type View = {
 export function ReportsScreen() {
   const role = useSessionStore((state) => state.role);
   const organizationId = useSessionStore((state) => state.organizationId);
-  const allowed = can(role, "studio.reports", organizationId) || role === "artist" || role === "receptionist";
+  const allowed = can(role, "studio.reports", organizationId) || role === "artist" || role === "receptionist" || role === "manager";
   const [from, setFrom] = useState("2026-11-01");
   const [to, setTo] = useState("2026-12-31");
   const [branchId, setBranchId] = useState("");
@@ -45,7 +45,7 @@ export function ReportsScreen() {
   const [staffId, setStaffId] = useState("");
   const [status, setStatus] = useState("");
   const [compare, setCompare] = useState(false);
-  const [tab, setTab] = useState("business");
+  const [tab, setTab] = useState(role === "manager" || role === "artist" ? "artists" : "business");
   const query = useQuery({
     queryKey: ["reports", from, to, branchId, serviceId, staffId, status],
     queryFn: () => apiRequest<View>(`/reports?from=${from}&to=${to}&branchId=${branchId}&serviceId=${serviceId}&staffId=${staffId}&status=${status}`).then((result) => result.data),
@@ -54,7 +54,7 @@ export function ReportsScreen() {
   return (
     <AdminQuery query={query}>
       {(view) => (
-        <div className="space-y-4">
+        <div className="space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
           <h1 className="text-xl font-semibold">Reports</h1>
           <div role="tablist" aria-label="Reports" className="flex flex-wrap gap-2">
             <button type="button" role="tab" aria-selected={tab === "business"} onClick={() => setTab("business")}>Business reporting</button>
@@ -95,7 +95,7 @@ function Business({ view, compare }: { view: View; compare: boolean }) {
 function Artists({ view }: { view: View }) {
   return (
     <ul>
-      {view.artists.map((item) => <li key={item.name}>{`${item.name} · ${item.minutes} min · ${formatMinor(item.commissionMinor, "USD")}`}</li>)}
+      {view.artists.map((item) => <li key={item.name}>{`${item.name} · ${item.minutes} min${item.commissionMinor >= 0 ? ` · ${formatMinor(item.commissionMinor, "USD")}` : ""}`}</li>)}
     </ul>
   );
 }

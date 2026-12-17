@@ -31,7 +31,7 @@ export function CalendarFilters({
   const stations = [...new Set([...BOOKING_STATIONS, ...view.bookings.map((item) => item.station)])];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="flex flex-wrap items-end gap-3">
       <Filter id="artist-filter" label={t("artist")} value={artistId} onChange={onArtist}>
         {view.artists.length > 1 ? <option value="">{t("allArtists")}</option> : null}
         {view.artists.map((artist) => (
@@ -75,7 +75,7 @@ function Filter({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className="text-xs tracking-wide uppercase">{label}</Label>
       <select id={id} className={fieldClass} value={value} onChange={(event) => onChange(event.target.value)}>
         {children}
       </select>

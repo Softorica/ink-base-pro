@@ -1,7 +1,8 @@
 {
   "product": {
     "name": "InkBase Pro",
-    "mark": "IB"
+    "mark": "IB",
+    "footer": "InkBase Pro"
   },
   "nav": {
     "label": "Primary",
@@ -18,7 +19,9 @@
     "branch": "Branch",
     "switchWorkspace": "Switch workspace",
     "security": "My security",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "findPage": "Find a page",
+    "noMatches": "No matching page"
   },
   "states": {
     "loading": "Loading",
@@ -431,7 +434,9 @@
   },
   "dashboard": {
     "title": "Dashboard",
+    "welcome": "Welcome back, {name}.",
     "summary": "Today's studio, scoped to this branch.",
+    "fromPrevious": "{value} from the previous day",
     "branch": "Branch",
     "date": "Date",
     "metrics": "Key metrics",
@@ -496,6 +501,8 @@
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "lanes": "Artist lanes",
+    "upcoming": "Upcoming",
+    "nothingScheduled": "Nothing scheduled.",
     "allStations": "All stations",
     "allStatuses": "All statuses",
     "status": "Status",
@@ -577,6 +584,7 @@
     "taxBehavior": "Tax behavior",
     "depositPolicy": "Deposit policy",
     "buffer": "Buffer minutes",
+    "noticeHours": "Minimum notice (hours)",
     "visibility": "Visibility",
     "percent": "Deposit percent",
     "publish": "Publish",
@@ -589,6 +597,11 @@
     "noMatch": "No services match this filter.",
     "search": "Search",
     "duplicate": "Duplicate {name}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "previous": "Previous",
+    "next": "Next",
+    "saved": "Saved",
     "editAddon": "Edit {name}",
     "removeAddon": "Remove {name}",
     "confirmRemove": "Confirm remove",
@@ -967,6 +980,8 @@
     "sendLink": "Send link",
     "capture": "Capture in person",
     "print": "Print",
+    "revoke": "Revoke consent",
+    "revoked": "Consent revoked",
     "signer": "Signer name",
     "typedSignature": "Typed signature",
     "drawnSignature": "Drawn signature",
@@ -1063,6 +1078,7 @@
     "title": "Quotes",
     "summary": "Service lines, discounts, and tax from the studio tax profile.",
     "newQuote": "New quote",
+    "status": "Status",
     "empty": "No quotes yet",
     "emptyBody": "Create a quote from a service or an inquiry.",
     "unassigned": "Unassigned quote",
@@ -1253,6 +1269,7 @@
   },
   "inventory": {
     "title": "Inventory",
+    "sku": "SKU",
     "editor": "Item editor",
     "empty": "No stock items yet",
     "reorder": "Reorder",
@@ -1547,7 +1564,9 @@
   },
   "settings": {
     "title": "Settings",
+    "hubSummary": "Studio setup, staff, and billing.",
     "language": "Language",
+    "languageHelp": "The studio interface uses this language.",
     "english": "English (United States)",
     "save": "Save",
     "saved": "Saved",
@@ -1568,6 +1587,7 @@
     "staffSummary": "Invitations and scoped permissions",
     "notifications": "Notifications",
     "notificationsSummary": "Templates, events, and toggles",
+    "enableNotifications": "Enable notifications",
     "domain": "Custom email domain",
     "domainSummary": "DNS instructions and verification",
     "policies": "Policies and consent",

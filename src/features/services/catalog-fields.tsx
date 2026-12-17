@@ -43,6 +43,9 @@ export function CatalogExtras<T extends ServiceInput>({
       <FormField id="service-buffer" label={t("buffer")} error={errors.bufferText}>
         <Input id="service-buffer" inputMode="numeric" value={extra.bufferText} aria-invalid={Boolean(errors.bufferText)} onChange={(event) => onChange({ ...extra, bufferText: event.target.value })} />
       </FormField>
+      <FormField id="service-notice" label={t("noticeHours")} error={errors.noticeText}>
+        <Input id="service-notice" inputMode="numeric" value={extra.noticeText} aria-invalid={Boolean(errors.noticeText)} onChange={(event) => onChange({ ...extra, noticeText: event.target.value })} />
+      </FormField>
       <FormField id="service-visibility" label={t("visibility")} error={errors.visibility}>
         <select id="service-visibility" className={control} value={extra.visibility} onChange={(event) => onChange({ ...extra, visibility: event.target.value as CatalogDraft["visibility"] })}>
           <option value="draft">{t("status.draft")}</option>

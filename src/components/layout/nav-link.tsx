@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { NavItem } from "@/lib/navigation";
 
 const linkClass =
-  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function NavLink({
   item,
@@ -30,7 +30,7 @@ export function NavLink({
       onClick={onNavigate}
       className={className}
     >
-      <item.icon aria-hidden="true" className="size-4 shrink-0" />
+      <item.icon aria-hidden="true" className="size-5 shrink-0" />
       {collapsed ? null : <span>{item.label}</span>}
     </Link>
   );
