@@ -48,9 +48,8 @@ export function BookingForm({
   const serviceField = form.register("serviceId");
 
   return (
+    <div role="dialog" aria-modal="true" aria-label={t("newBooking")}>
     <form
-      role="dialog"
-      aria-modal="true"
       aria-label={t("newBooking")}
       className="grid gap-3 rounded-md border border-border bg-muted/40 p-3 sm:grid-cols-2"
       onSubmit={form.handleSubmit((values) => {
@@ -110,6 +109,7 @@ export function BookingForm({
         </Button>
       </div>
     </form>
+    </div>
   );
 }
 

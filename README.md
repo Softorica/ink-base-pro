@@ -67,7 +67,20 @@ npm run test:e2e
 npm run test:e2e:quick -- e2e/specs/dashboard.spec.ts
 ```
 
-Each test clears the mock `localStorage` and session before it runs. The JSON report is written to `e2e/.results/results.json`.
+Each test clears the mock `localStorage` and session before it runs. The JSON report is written to `e2e/.results/results.json`. The latest pass and fail list is `docs/TEST_RESULTS.md`.
+
+## Handover docs
+
+Start here, then open the doc you need.
+
+- `docs/PROJECT_STRUCTURE.md` — where code goes
+- `docs/TEST_GUIDE.md` — accounts, routes, toolbar, mock mailbox, and how to trigger outcomes
+- `docs/TEST_RESULTS.md` — the last full end-to-end run
+- `docs/GAP_REPORT.md` — every screen against the Blueprint and FRD
+- `docs/CLIENT_DECISIONS.md` — sample values waiting on the client
+- `docs/STATES_MATRIX.md` — loading, empty, error, and permission states
+- `docs/BACKLOG.md` — open items and assumptions
+- `docs/DESIGN_TOKENS.md` — color, type, and layout
 
 `npm run build` uses webpack so Serwist can emit the service worker. `npm run dev` uses Turbopack, and the service worker stays off outside production.
 
@@ -88,7 +101,7 @@ src/mocks/                the only fake data
 src/schemas/              shared Zod schemas and inferred types
 src/stores/               Zustand UI state
 src/types/                type barrel
-docs/                     product requirements and design tokens
+docs/                     requirements, gap report, test guide, and handover
 public/                   static files
 ```
 

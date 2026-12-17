@@ -65,7 +65,6 @@ function Editor({ view }: { view: View }) {
         {t("enableNotifications")}
       </label>
       {error ? <p role="alert">{error}</p> : null}
-      {save.isSuccess ? <p>{t("saved")}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => save.mutate(true)}>{t("publish")}</Button>
         <FormField id="notice-client" label={t("client")}>

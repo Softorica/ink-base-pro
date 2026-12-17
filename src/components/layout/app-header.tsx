@@ -160,9 +160,8 @@ function UserMenu({ email, role, pathname }: { email: string; role: RoleId; path
             <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">{displayName(email).slice(0, 1)}</AvatarFallback>
           </Avatar>
           <span className="sr-only">{email}</span>
-          <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
-            <span className="truncate text-sm">{displayName(email)}</span>
-            <span className="text-[11px] text-muted-foreground">{ROLE_LABELS[role]}</span>
+          <span className="hidden min-w-0 truncate text-sm sm:inline">
+            {`${displayName(email)} · ${ROLE_LABELS[role]}`}
           </span>
           <ChevronDown aria-hidden="true" />
         </Button>

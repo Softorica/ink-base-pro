@@ -18,6 +18,12 @@
 | `src/i18n/` | Locale messages and the next-intl request config. |
 | `src/types/` | Re-exports of shared types. Do not define a second copy of a schema type. |
 | `docs/DESIGN_TOKENS.md` | Color, type, and layout tokens derived from Jampack Classic. |
+| `docs/GAP_REPORT.md` | Screen-by-screen status against the Blueprint, FRD, and SRS. |
+| `docs/CLIENT_DECISIONS.md` | Sample values the client still needs to approve. |
+| `docs/TEST_GUIDE.md` | Accounts, routes, toolbar, and mock triggers. |
+| `docs/TEST_RESULTS.md` | Latest full end-to-end result. |
+| `docs/STATES_MATRIX.md` | Loading, empty, error, and permission coverage. |
+| `docs/BACKLOG.md` | Open items and assumptions. |
 | `e2e/helpers/` | Shared Playwright helpers. Specs must not copy them. |
 | `e2e/routes.ts` | Every route the 360px overflow check visits. Append new screens here. |
 | `e2e/specs/` | End-to-end specs. A test title starts with its screen or case id. `npm run test:e2e` runs desktop and the 360px project. `npm run test:e2e:quick -- <spec>` runs one spec on desktop. |
