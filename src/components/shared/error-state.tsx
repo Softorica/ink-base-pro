@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { StudioArt } from "@/components/illustrations/studio-art";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
@@ -16,6 +17,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <Card>
       <CardHeader>
+        <StudioArt name="generic" />
         <h1 className="text-lg font-semibold">{t("errorTitle")}</h1>
       </CardHeader>
       {message ? (

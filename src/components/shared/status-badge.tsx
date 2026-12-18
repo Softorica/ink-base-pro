@@ -34,7 +34,8 @@ function BadgeTone({
   label: string;
 }) {
   return (
-    <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${className ?? ""}`} style={style}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${className ?? ""}`} style={style}>
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   );

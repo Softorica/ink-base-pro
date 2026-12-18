@@ -1,12 +1,13 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+function Card({ className, accent = false, ...props }: React.ComponentProps<"div"> & { accent?: boolean }) {
   return (
     <div
       data-slot="card"
+      data-accent={accent ? "true" : undefined}
       className={cn(
-        "flex flex-col gap-6 rounded-md border bg-card py-6 text-card-foreground shadow-sm",
+        "flex flex-col gap-6 rounded-md border bg-card py-6 text-card-foreground shadow-sm transition-shadow duration-150 ease-[var(--ease-standard)] hover:shadow-md motion-reduce:transition-none data-[accent=true]:border-l-4 data-[accent=true]:border-l-primary",
         className
       )}
       {...props}

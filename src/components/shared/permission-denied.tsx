@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { StudioArt } from "@/components/illustrations/studio-art";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function PermissionDenied() {
@@ -10,6 +11,7 @@ export function PermissionDenied() {
   return (
     <Card>
       <CardHeader>
+        <StudioArt name="generic" />
         <h1 className="text-lg font-semibold">{t("deniedTitle")}</h1>
       </CardHeader>
       <CardContent>
