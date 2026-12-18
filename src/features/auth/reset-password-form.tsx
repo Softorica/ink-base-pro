@@ -13,6 +13,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import { fetchTokenStatus, postReset } from "@/features/auth/api";
 import { AuthCard } from "@/features/auth/auth-card";
+import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
 import { PasswordField } from "@/features/auth/password-field";
 import { useZodForm } from "@/hooks/use-zod-form";
@@ -62,9 +63,9 @@ export function ResetPasswordForm() {
         <ErrorState message={t("errors.retry")} onRetry={() => void status.refetch()} />
       ) : null}
       {status.data && status.data.status !== "valid" ? (
-        <p role="status">{t(`token.${status.data.status}`)}</p>
+        <AuthNotice role="status" tone="info">{t(`token.${status.data.status}`)}</AuthNotice>
       ) : null}
-      {banner ? <p role="alert" className="text-sm text-destructive">{t(`errors.${banner}`)}</p> : null}
+      {banner ? <AuthNotice role="alert" tone="danger">{t(`errors.${banner}`)}</AuthNotice> : null}
       {retry ? (
         <ErrorState
           message={retry}

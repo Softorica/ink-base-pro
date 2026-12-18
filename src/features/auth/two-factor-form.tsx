@@ -14,6 +14,7 @@ import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
 import { postMfa } from "@/features/auth/api";
 import { AuthCard } from "@/features/auth/auth-card";
+import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
 import { TextField } from "@/features/auth/text-field";
 import { useEnterWorkspace } from "@/features/auth/use-enter-workspace";
@@ -92,7 +93,7 @@ export function TwoFactorForm() {
 
   return (
     <AuthCard title={t("mfaTitle")} description={recovery ? t("recoverySummary") : t("mfaSummary")}>
-      {banner ? <p role="alert" className="text-sm text-destructive">{t(`errors.${banner}`)}</p> : null}
+      {banner ? <AuthNotice role="alert" tone="danger">{t(`errors.${banner}`)}</AuthNotice> : null}
       {retry ? <ErrorState message={retry} onRetry={() => submit(code)} /> : null}
       {mutation.isPending ? <LoadingState /> : null}
       {recovery ? (
@@ -102,7 +103,7 @@ export function TwoFactorForm() {
         </form>
       ) : (
         <form className="space-y-4" onSubmit={totp.handleSubmit((values) => submit(values.code))} noValidate>
-          <TextField id="totp" label={t("totp")} inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={totp.formState.errors.code?.message} {...totp.register("code")} />
+          <TextField id="totp" label={t("totp")} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="nums text-center text-2xl tracking-[0.4em]" error={totp.formState.errors.code?.message} {...totp.register("code")} />
           <Button type="submit" className="w-full" disabled={mutation.isPending}>{t("verify")}</Button>
         </form>
       )}

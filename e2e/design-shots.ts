@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { PASSWORD } from "./helpers/app";
 
-const publicRoutes = ["/", "/pricing", "/login"] as const;
+const publicRoutes = ["/", "/pricing", "/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/two-factor", "/workspaces"] as const;
 const appRoutes = ["/dashboard", "/design"] as const;
 
 const shots = [
@@ -35,8 +35,14 @@ test("save design review shots", async ({ page }) => {
     for (const route of publicRoutes) {
       await page.goto(route);
       await page.waitForFunction((theme) => document.documentElement.classList.contains("dark") === (theme === "dark"), shot.theme);
+      if (route === "/") {
+        await expect(page.getByRole("heading", { name: "The studio lifecycle" })).toBeVisible();
+      }
+      if (route === "/pricing") {
+        await expect(page.getByRole("heading", { name: "Solo" })).toBeVisible();
+      }
       const slug = route === "/" ? "home" : route.slice(1);
-      await page.screenshot({ path: `docs/design-review/${slug}-${shot.name}.png` });
+      await page.screenshot({ path: `docs/design-review/${slug}-${shot.name}.png`, fullPage: true });
     }
     await page.goto("/login");
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -47,7 +53,7 @@ test("save design review shots", async ({ page }) => {
     for (const route of appRoutes) {
       await page.goto(route);
       await page.waitForFunction((theme) => document.documentElement.classList.contains("dark") === (theme === "dark"), shot.theme);
-      await page.screenshot({ path: `docs/design-review/${route.slice(1)}-${shot.name}.png` });
+      await page.screenshot({ path: `docs/design-review/${route.slice(1)}-${shot.name}.png`, fullPage: true });
     }
   }
 });

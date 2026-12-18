@@ -10,6 +10,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import { postForgot } from "@/features/auth/api";
 import { AuthCard } from "@/features/auth/auth-card";
+import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
 import { TextField } from "@/features/auth/text-field";
 import { useZodForm } from "@/hooks/use-zod-form";
@@ -45,7 +46,7 @@ export function ForgotPasswordForm() {
 
   return (
     <AuthCard title={t("forgotTitle")} description={t("forgotSummary")}>
-      {done ? <p role="status">{t("forgotSent")}</p> : null}
+      {done ? <AuthNotice role="status" tone="success">{t("forgotSent")}</AuthNotice> : null}
       {retry ? <ErrorState message={retry} onRetry={() => email && submit({ email })} /> : null}
       {mutation.isPending ? <LoadingState /> : null}
       {done ? null : (

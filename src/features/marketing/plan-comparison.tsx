@@ -12,16 +12,16 @@ export function PlanComparison({ plans }: { plans: Plan[] }) {
   return (
     <section className="space-y-3">
       <h2 className="text-2xl font-medium">{t("pricingPage.comparison")}</h2>
-      <div className="overflow-x-auto rounded-md border border-border">
+      <div className="overflow-x-auto rounded-md border border-border lg:overflow-visible">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{t("pricingPage.comparison")}</caption>
           <thead className="bg-card">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="sticky top-16 z-10 bg-card px-4 py-3 font-medium">
                 {t("pricing")}
               </th>
               {plans.map((plan) => (
-                <th key={plan.id} scope="col" className="px-4 py-3 font-medium">
+                <th key={plan.id} scope="col" className="sticky top-16 z-10 bg-card px-4 py-3 font-medium">
                   <PlanName id={plan.id} fallback={plan.name} />
                 </th>
               ))}

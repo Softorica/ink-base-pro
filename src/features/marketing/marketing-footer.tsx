@@ -12,8 +12,11 @@ export function MarketingFooter() {
 
   return (
     <footer className="border-t border-border bg-card">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>{product("name")}</p>
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="font-medium text-foreground">{product("name")}</p>
+          <p className="mt-1 max-w-sm">{t("home.summary")}</p>
+        </div>
         <nav aria-label={t("legalModule")} className="flex flex-wrap gap-4">
           <Link href="/terms" className={linkClass}>
             {t("terms")}

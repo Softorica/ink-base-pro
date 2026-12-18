@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,12 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
 
   return (
     <ul className="grid gap-4 md:grid-cols-3">
-      {plans.map((plan) => (
-        <li key={plan.id} className="flex flex-col rounded-md border border-border bg-card p-5">
+      {plans.map((plan, index) => (
+        <li key={plan.id} className={`flex flex-col rounded-lg border bg-card p-5 ${index === 1 ? "border-primary shadow-[var(--shadow-floating)] md:-translate-y-2" : "border-border"}`}>
           <h2 className="text-lg font-medium">
             <PlanName id={plan.id} fallback={plan.name} />
           </h2>
-          <p className="mt-3 text-2xl font-medium">
+          <p className="nums mt-3 text-2xl font-medium">
             {formatMinor(plan.monthlyPriceCents, plan.currency)}
           </p>
           <p className="text-sm text-muted-foreground">{t("pricingPage.perMonth")}</p>
@@ -38,7 +39,8 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
           </dl>
           <ul className="mt-4 flex-1 space-y-2 text-sm text-muted-foreground">
             {plan.features.map((feature) => (
-              <li key={feature}>
+              <li key={feature} className="flex items-start gap-2">
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-700 dark:text-teal-100" />
                 <FeatureLabel id={feature} />
               </li>
             ))}

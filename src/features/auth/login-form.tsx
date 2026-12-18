@@ -12,6 +12,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
 import { AuthCard } from "@/features/auth/auth-card";
+import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
 import { postLogin } from "@/features/auth/api";
 import { PasswordField } from "@/features/auth/password-field";
@@ -127,13 +128,9 @@ export function LoginForm() {
           }}
         />
       ) : null}
-      {reason === "expired" ? <p role="status">{t("sessionExpired")}</p> : null}
-      {reason === "signed-out" ? <p role="status">{t("signedOut")}</p> : null}
-      {banner ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`errors.${banner}`)}
-        </p>
-      ) : null}
+      {reason === "expired" ? <AuthNotice role="status" tone="info">{t("sessionExpired")}</AuthNotice> : null}
+      {reason === "signed-out" ? <AuthNotice role="status" tone="success">{t("signedOut")}</AuthNotice> : null}
+      {banner ? <AuthNotice role="alert" tone="danger">{t(`errors.${banner}`)}</AuthNotice> : null}
       {mutation.isPending ? <LoadingState /> : null}
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         <TextField id="email" label={t("email")} type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />

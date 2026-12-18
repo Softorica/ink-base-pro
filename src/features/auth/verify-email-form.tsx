@@ -12,6 +12,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import { fetchTokenStatus, postChangeEmail, postResend, postVerify } from "@/features/auth/api";
 import { AuthCard } from "@/features/auth/auth-card";
+import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
 import { TextField } from "@/features/auth/text-field";
 import { useCooldown } from "@/features/auth/use-cooldown";
@@ -79,10 +80,10 @@ export function VerifyEmailForm() {
       {token && status.isPending ? <LoadingState /> : null}
       {token && status.isError ? <ErrorState message={t("errors.retry")} onRetry={() => void status.refetch()} /> : null}
       {status.data && status.data.status !== "valid" && !verified ? (
-        <p role="status">{t(`token.${status.data.status}`)}</p>
+        <AuthNotice role="status" tone="info">{t(`token.${status.data.status}`)}</AuthNotice>
       ) : null}
-      {verified ? <p role="status">{t("verified")}</p> : null}
-      {banner ? <p role="status" className="text-sm">{t(`errors.${banner}`)}</p> : null}
+      {verified ? <AuthNotice role="status" tone="success">{t("verified")}</AuthNotice> : null}
+      {banner ? <AuthNotice role="status" tone="info">{t(`errors.${banner}`)}</AuthNotice> : null}
       {retry ? <ErrorState message={retry} onRetry={() => token && verify.mutate()} /> : null}
       {busy ? <LoadingState /> : null}
       {token && status.data?.status === "valid" && !verified ? (
