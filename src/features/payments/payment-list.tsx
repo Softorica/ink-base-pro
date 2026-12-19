@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Banknote, CreditCard, Gift, Landmark } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
@@ -72,8 +73,8 @@ export function PaymentList() {
             <li key={payment.id}>
               <Link href={`/payments/${payment.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto_auto]">
                 <span className="font-medium">{payment.clientName || t("title")}</span>
-                <span className="text-muted-foreground">{t(payment.tender === "bank" ? "bankTransfer" : payment.tender)}</span>
-                <span className="font-semibold">{formatMinor(payment.amountMinor, payment.currency)}</span>
+                <span className="inline-flex items-center gap-1 text-muted-foreground"><TenderIcon tender={payment.tender} />{t(payment.tender === "bank" ? "bankTransfer" : payment.tender)}</span>
+                <span className="nums text-right font-semibold">{formatMinor(payment.amountMinor, payment.currency)}</span>
                 <span className="text-muted-foreground">{payment.createdOn}</span>
                 <PaymentBadge status={payment.status} label={t(payment.status)} />
               </Link>
@@ -83,6 +84,11 @@ export function PaymentList() {
       )}
     </div>
   );
+}
+
+function TenderIcon({ tender }: { tender: string }) {
+  const Icon = tender === "bank" ? Landmark : tender === "card" ? CreditCard : tender === "gift" ? Gift : Banknote;
+  return <Icon aria-hidden="true" className="size-4 text-primary" />;
 }
 
 function Filter({ id, label, value, onChange, children }: { id: string; label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {

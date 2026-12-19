@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { RecordTable, StatStrip } from "@/components/shared/record-table";
+import { StatStrip } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -43,14 +43,14 @@ export function FormList() {
       {tab === "templates" ? <StatStrip items={[{ label: t("templates"), value: String(query.data.templates.length) }, { label: t("issued"), value: String(query.data.issued.length) }, { label: t("signed"), value: String(query.data.issued.filter((item) => item.status === "signed").length) }]} /> : null}
       {tab === "templates" && query.data.templates.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
       {tab === "templates" && query.data.templates.length > 0 ? (
-        <RecordTable headers={[t("name"), t("templates")]} template="md:grid-cols-[minmax(0,1fr)_auto]">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {query.data.templates.map((item) => (
-            <li key={item.id} className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto]">
+            <li key={item.id} className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
               <Link href={`/forms/${item.id}`} className="text-sm font-medium underline-offset-4 hover:underline">{item.name}</Link>
-              <span className="text-sm text-muted-foreground">{t("version", { number: item.currentVersion })}</span>
+              <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800 dark:bg-teal-900 dark:text-teal-50">{t("version", { number: item.currentVersion })}</span>
             </li>
           ))}
-        </RecordTable>
+        </ul>
       ) : null}
       {tab === "templates" ? <section className="space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm" aria-label={t("issued")}>
         <h2 className="text-sm font-semibold">{t("issued")}</h2>

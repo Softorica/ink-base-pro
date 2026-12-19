@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { InitialAvatar } from "@/components/shared/initial-avatar";
 import { QueueBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -21,7 +22,7 @@ export function ArrivalCard({ arrival, stations }: { arrival: Arrival; stations:
     <article aria-label={arrival.clientName} className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">{arrival.clientName.slice(0, 1)}</span>
+          <InitialAvatar name={arrival.clientName} size="lg" />
           <div>
             <h2 className="text-base font-semibold">{arrival.clientName}</h2>
             <p className="text-sm text-muted-foreground">{arrival.artistName}</p>

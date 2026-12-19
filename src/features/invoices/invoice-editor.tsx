@@ -88,7 +88,9 @@ export function InvoiceEditor({
         </div>
       </div>
       {invoice.depositMinor > 0 ? <p className="text-sm">{`${t("deposit")} ${formatMinor(invoice.depositMinor, invoice.currency)}`}</p> : null}
-      <p className="text-sm">{`${t("total")} ${formatMinor(invoice.total, invoice.currency)}`}</p>
+      <aside className="ml-auto w-full max-w-xs rounded-lg border border-border bg-card p-4 text-right shadow-sm">
+        <p className="nums text-sm">{`${t("total")} ${formatMinor(invoice.total, invoice.currency)}`}</p>
+      </aside>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="outline" disabled={pending}>{t("saveDraft")}</Button>
         <Button type="button" disabled={pending} onClick={() => onSubmit(payload(true), true)}>{t("issue")}</Button>

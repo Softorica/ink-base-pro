@@ -35,8 +35,8 @@ export function CommissionList() {
           <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
             <span>{item.artistName}</span>
             <span>{item.period}</span>
-            <span>{`${t("base")} ${formatMinor(item.baseMinor, "USD")}`}</span>
-            <span>{`${t("commission")} ${formatMinor(item.commissionMinor, "USD")}`}</span>
+            <span className="nums text-right">{`${t("base")} ${formatMinor(item.baseMinor, "USD")}`}</span>
+            <span className="nums text-right">{`${t("commission")} ${formatMinor(item.commissionMinor, "USD")}`}</span>
             <span>{item.status === "approved" ? t("approved") : t("open")}</span>
             {item.paidOn ? <span>{`${t("paid")} ${item.paidOn}`}</span> : null}
             {query.data.canApprove && item.status === "open" ? <Button type="button" disabled={approve.isPending} onClick={() => approve.mutate(item.id)}>{t("approve")}</Button> : null}

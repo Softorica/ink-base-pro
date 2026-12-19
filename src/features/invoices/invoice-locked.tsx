@@ -28,12 +28,16 @@ export function InvoiceLocked({ invoice }: { invoice: InvoiceView }) {
         <Item label={t("dueDate")} value={invoice.dueDate} />
         <Item label={t("taxProfile")} value={rate ? `${rate.name} ${rateLabel}` : ""} />
         <Item label={t("discount")} value={formatMinor(invoice.discount, invoice.currency)} />
-        <Item label={t("tax")} value={formatMinor(invoice.taxMinor, invoice.currency)} />
         {invoice.roundingMinor !== 0 ? <Item label={t("rounding")} value={formatMinor(invoice.roundingMinor, invoice.currency)} /> : null}
         {invoice.depositMinor > 0 ? <Item label={t("deposit")} value={formatMinor(invoice.depositMinor, invoice.currency)} /> : null}
-        <Item label={t("total")} value={formatMinor(invoice.total, invoice.currency)} />
         <Item label={t("due")} value={formatMinor(invoice.dueMinor, invoice.currency)} />
       </dl>
+      <aside className="ml-auto w-full max-w-xs rounded-lg border border-border bg-card p-4 text-right shadow-sm">
+        <dl className="space-y-2">
+          <Item label={t("tax")} value={formatMinor(invoice.taxMinor, invoice.currency)} />
+          <Item label={t("total")} value={formatMinor(invoice.total, invoice.currency)} />
+        </dl>
+      </aside>
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline"><Link href={`/invoices/${invoice.id}/preview`}>{t("preview")}</Link></Button>
         <Button type="button" disabled={send.isPending} onClick={() => send.mutate()}>{t("send")}</Button>
@@ -47,7 +51,7 @@ function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd aria-label={label}>{value}</dd>
+      <dd aria-label={label} className="nums text-right">{value}</dd>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export function ExpenseList() {
             <Link href={`/expenses/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.2fr)_auto_auto_auto]">
               <span className="font-medium">{item.vendor}</span>
               <span className="text-muted-foreground">{t(item.category)}</span>
-              <span className="font-semibold">{formatMinor(item.amountMinor, "USD")}</span>
+              <span className="nums text-right font-semibold">{formatMinor(item.amountMinor, "USD")}</span>
               <span className="text-muted-foreground">{item.spentOn}</span>
             </Link>
           </li>

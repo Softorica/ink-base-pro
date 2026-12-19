@@ -133,10 +133,7 @@ function AccountCard({ collapsed, name, role }: { collapsed: boolean; name: stri
     <div className="flex items-center gap-2 rounded-lg px-2 py-1">
       <InitialAvatar name={name || role || "User"} size="sm" />
       {collapsed ? null : (
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-medium">{name}</span>
-          <span className="block truncate text-xs text-muted-foreground">{role}</span>
-        </span>
+        <span className="block min-w-0 truncate text-sm font-medium">{name && role ? `${name} · ${role}` : name || role}</span>
       )}
     </div>
   );

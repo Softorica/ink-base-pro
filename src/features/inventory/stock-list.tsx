@@ -37,7 +37,7 @@ export function StockList() {
             <Link href={`/inventory/${item.id}`} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[8rem_minmax(0,1fr)_auto]">
               <span className="font-medium">{item.sku}</span>
               <span>{item.name}</span>
-              <span className="font-semibold">{item.units}</span>
+              <span className="nums text-right font-semibold">{item.units}</span>
             </Link>
           </li>
         ))}

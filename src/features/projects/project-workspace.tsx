@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { BookingForm } from "@/features/calendar/booking-form";
 import { useCalendar } from "@/features/calendar/use-calendar";
@@ -42,8 +43,9 @@ function Workspace({ project, sharedNotes }: { project: ProjectDetail; sharedNot
   return (
     <div className="space-y-4">
       <Link href="/projects" className="text-sm text-primary">{t("back")}</Link>
-      <header>
+      <header className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-sm">
         <h1 className="text-xl font-semibold">{project.style}</h1>
+        <Progress value={project.milestones.length === 0 ? 0 : Math.round((project.milestones.filter((item) => item.done).length / project.milestones.length) * 100)} label={t("milestones")} />
         <p className="text-sm text-muted-foreground">
           <Link href={`/clients/${project.clientId}`} className="underline-offset-4 hover:underline">{project.clientName}</Link>
           {` · ${project.size} · ${project.placement} · ${project.artistName} · ${t(project.status)} · ${projectMoney(project.estimateMinor)}`}

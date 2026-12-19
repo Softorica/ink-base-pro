@@ -61,10 +61,10 @@ export function InquiryPipeline() {
         </RecordTable>
       ) : null}
       {mode === "board" ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {LEAD_STAGES.map((stage) => (
-            <section key={stage} aria-label={t(stage)} className="space-y-2 rounded-lg border border-border bg-card p-3 shadow-sm">
-              <h2 className="text-sm font-semibold">{t(stage)}</h2>
+            <section key={stage} aria-label={t(stage)} className="min-w-60 flex-1 space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+              <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(stage)}</h2>
               <StageItems stage={stage} items={items} />
             </section>
           ))}
@@ -82,7 +82,7 @@ function StageItems({ stage, items }: { stage: LeadStage; items: { id: string; n
   return (
     <ul className="space-y-2">
       {rows.map((item) => (
-        <li key={item.id} className="rounded-md bg-muted/40 p-2 text-sm">
+        <li key={item.id} className="rounded-lg border border-border bg-card p-3 text-sm shadow-sm">
           <Link href={`/inquiries/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.name}</Link>
           <p className="text-muted-foreground">{item.source}</p>
         </li>

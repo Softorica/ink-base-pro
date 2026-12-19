@@ -6,11 +6,12 @@ import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { RecordTable, StatStrip, StatusPill } from "@/components/shared/record-table";
+import { StatStrip, StatusPill } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProjectList } from "@/features/projects/use-projects";
@@ -62,24 +63,30 @@ export function ProjectList() {
       {!view && query.isLoading ? <LoadingState /> : null}
       {view && view.projects.length === 0 ? <EmptyState title={t("empty")} description={t("emptyBody")} /> : null}
       {view && view.projects.length > 0 ? (
-        <RecordTable headers={[t("title"), t("artist"), t("status")]} template="md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+        <ul className="grid gap-3 md:grid-cols-2">
           {view.projects.map((item) => (
-            <li key={item.id} className="grid items-center gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
-              <span>
-                <Link href={`/projects/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.style} · {item.placement}</Link>
-                <span className="block text-muted-foreground">{item.clientName} · {item.size}</span>
-              </span>
-              <span className="text-muted-foreground">{item.artistName}</span>
-              <span className="text-right">
+            <li key={item.id} className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
+              <span className="flex items-start justify-between gap-3">
+                <span>
+                  <Link href={`/projects/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.style} · {item.placement}</Link>
+                  <span className="block text-muted-foreground">{item.clientName} · {item.size}</span>
+                </span>
                 <StatusPill>{t(item.status as ProjectStatus)}</StatusPill>
-                <span className="mt-1 block text-xs text-muted-foreground">{item.nextSession ? item.nextSession.slice(0, 16).replace("T", " ") : t("noSession")}</span>
               </span>
+              <span className="block text-muted-foreground">{item.artistName}</span>
+              <Progress value={projectShare(item.status as ProjectStatus)} label={t(item.status as ProjectStatus)} />
+              <span className="block text-xs text-muted-foreground">{item.nextSession ? item.nextSession.slice(0, 16).replace("T", " ") : t("noSession")}</span>
             </li>
           ))}
-        </RecordTable>
+        </ul>
       ) : null}
     </div>
   );
+}
+
+function projectShare(status: ProjectStatus) {
+  const index = PROJECT_STATUSES.indexOf(status);
+  return Math.round(((index + 1) / PROJECT_STATUSES.length) * 100);
 }
 
 export function projectMoney(amount: number) {
