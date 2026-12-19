@@ -18,5 +18,11 @@ export function HoldClock({ expiresAt }: { expiresAt: string | null }) {
   }
   const minutes = Math.floor(left / 60000);
   const seconds = Math.floor((left % 60000) / 1000).toString().padStart(2, "0");
-  return <p className="text-sm">{t("expires", { time: `${minutes}:${seconds}` })}</p>;
+  const ratio = Math.min(100, Math.round((left / (10 * 60 * 1000)) * 100));
+  return (
+    <p className="flex items-center gap-3 text-sm">
+      <span aria-hidden="true" className="inline-grid size-10 place-items-center rounded-full" style={{ background: `conic-gradient(#007d88 ${ratio}%, var(--muted) 0)` }} />
+      {t("expires", { time: `${minutes}:${seconds}` })}
+    </p>
+  );
 }

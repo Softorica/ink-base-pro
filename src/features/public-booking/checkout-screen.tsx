@@ -65,10 +65,12 @@ export function CheckoutScreen({ slug, holdId }: { slug: string; holdId: string 
     <main className="mx-auto max-w-3xl space-y-4 p-4">
       <h1 className="text-2xl font-semibold">{hold.serviceName}</h1>
       <p className="text-sm">{hold.artistName} · {hold.branchName} · {hold.date} · {hold.time}</p>
-      <p className="text-sm">{t("deposit")}: {hold.depositLabel}</p>
-      <p className="text-sm">{hold.policy}</p>
-      {hold.feeMinor > 0 ? <p className="text-sm">{`Cancellation fee ${formatMinor(hold.feeMinor, "USD")}`}</p> : null}
-      {hold.status === "hold" && !result ? <HoldClock expiresAt={hold.expiresAt} /> : null}
+      <aside className="sticky top-4 space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm">
+        <p className="nums text-sm">{t("deposit")}: {hold.depositLabel}</p>
+        <p className="text-sm">{hold.policy}</p>
+        {hold.feeMinor > 0 ? <p className="nums text-sm">{`Cancellation fee ${formatMinor(hold.feeMinor, "USD")}`}</p> : null}
+        {hold.status === "hold" && !result ? <HoldClock expiresAt={hold.expiresAt} /> : null}
+      </aside>
       {verifying ? <h2 className="text-xl font-semibold">{t("verifying")}</h2> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {outcome === "confirmed" ? <h2 className="text-xl font-semibold">{t("confirmed")}</h2> : null}

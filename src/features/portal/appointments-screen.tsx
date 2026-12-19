@@ -33,10 +33,11 @@ export function AppointmentsScreen() {
     <div className="space-y-6">
       <PageHeader title={t("appointments")} />
       {next ? (
-        <article className="rounded-md border border-border p-4">
-          <h2 className="font-medium">{next.serviceName}</h2>
-          <p className="text-sm text-muted-foreground">{next.startsAt}</p>
-          <Link href={`/portal/bookings/${next.id}`} className="text-sm text-primary">{t("manage")}</Link>
+        <article className="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <h2 className="text-lg font-medium">{next.serviceName}</h2>
+          <p className="nums text-sm text-muted-foreground">{next.startsAt}</p>
+          <span className="mt-2 inline-flex rounded-full bg-muted px-2 py-0.5 text-xs">{t(next.status)}</span>
+          <Link href={`/portal/bookings/${next.id}`} className="mt-3 block text-sm text-primary">{t("manage")}</Link>
         </article>
       ) : query.data.action ? (
         <article className="rounded-md border border-border p-4">

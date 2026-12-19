@@ -42,14 +42,20 @@ export function TenantList() {
       </div>
       <AdminQuery query={query}>
         {(rows) => rows.length === 0 ? <p>{t("noTenants")}</p> : (
-          <ul className="divide-y divide-border rounded-md border border-border">
-            {rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <Link href={`/admin/tenants/${row.id}`}>{row.name}</Link>
-                <span className="text-sm text-muted-foreground">{`${row.plan} · ${row.tenantState} · ${row.subscription}`}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-left text-sm">
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-t border-border first:border-t-0">
+                    <td className="px-3 py-3"><Link href={`/admin/tenants/${row.id}`}>{row.name}</Link></td>
+                    <td className="px-3 py-3 text-muted-foreground">{row.plan}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{row.tenantState}</td>
+                    <td className="nums px-3 py-3 text-right text-muted-foreground">{row.subscription}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </AdminQuery>
     </div>

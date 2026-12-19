@@ -64,8 +64,14 @@ export function BookingFlow({ slug }: { slug: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-4">
+    <main className="mx-auto grid max-w-5xl gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="space-y-4">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <ol aria-hidden="true" className="flex gap-2">
+        {[serviceId, activeDate, name].map((value, index) => (
+          <li key={index} className={value ? "size-2.5 rounded-full bg-primary" : "size-2.5 rounded-full bg-muted"} />
+        ))}
+      </ol>
       <FormField id="book-service" label={t("service")} error={errors.serviceId}>
         <select id="book-service" className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm" value={serviceId} onChange={(event) => { setServiceId(event.target.value); setArtistId(""); setTime(""); }}>
           <option value="">{t("choose")}</option>
@@ -92,7 +98,7 @@ export function BookingFlow({ slug }: { slug: string }) {
         {view.slots.length === 0 ? <p className="text-sm text-muted-foreground">{t("emptySlots")}</p> : null}
         <div className="flex flex-wrap gap-2">
           {view.slots.map((slot) => (
-            <label key={slot.time} className="flex items-center gap-2 rounded-md border border-border px-2 py-1 text-sm">
+            <label key={slot.time} className={time === slot.time ? "flex items-center gap-2 rounded-full border border-primary bg-teal-50 px-3 py-1 text-sm dark:bg-teal-900" : "flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm"}>
               <input type="radio" name="slot" value={slot.time} checked={time === slot.time} onChange={() => setTime(slot.time)} />
               {slot.time}
             </label>
@@ -109,6 +115,12 @@ export function BookingFlow({ slug }: { slug: string }) {
       </label>
       {errors.age ? <p className="text-sm text-destructive">{t("age")}</p> : null}
       <Button type="button" disabled={hold.isPending} onClick={submit}>{t("hold")}</Button>
+      </div>
+      <aside className="sticky top-4 h-fit space-y-2 rounded-lg border border-border bg-card p-4 text-sm shadow-sm">
+        <p>{view.services.find((item) => item.id === serviceId)?.name}</p>
+        <p className="nums">{view.services.find((item) => item.id === serviceId)?.depositLabel}</p>
+        <p className="nums">{activeDate} {time}</p>
+      </aside>
     </main>
   );
 }

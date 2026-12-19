@@ -20,8 +20,8 @@ export function KioskDone() {
   }, [reset, router]);
 
   return (
-    <div className="mx-auto max-w-xl space-y-3">
-      <h1 className="text-3xl font-semibold">{t("done")}</h1>
+    <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+      <h1 className="text-4xl font-semibold">{t("done")}</h1>
       <p className="text-lg">{t("doneBody")}</p>
     </div>
   );

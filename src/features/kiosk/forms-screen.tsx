@@ -52,13 +52,13 @@ export function KioskForms() {
       {form?.status === "outdated" ? (
         <div className="space-y-3">
           <p className="text-lg">{consent("outdatedBody")}</p>
-          <Button type="button" className="h-14 text-lg" disabled={resign.isPending} onClick={() => resign.mutate({ token })}>{consent("resign")}</Button>
+          <Button type="button" className="h-16 text-xl" disabled={resign.isPending} onClick={() => resign.mutate({ token })}>{consent("resign")}</Button>
         </div>
       ) : null}
       {form?.status === "pending" ? <SignForm form={form} pending={sign.isPending} error={sign.error} padHeight={280} onSubmit={(body) => sign.mutate({ ...(body as object), token })} /> : null}
       {form && form.status === "signed" ? <FormRecord form={form} /> : null}
       {blocked ? <p className="text-lg">{t("blocked")}</p> : (
-        <Button type="button" className="h-14 text-lg" disabled={checkIn.isPending} onClick={() => checkIn.mutate({ token }, { onSuccess: () => { reset(); router.push("/kiosk/done"); } })}>{t("checkIn")}</Button>
+        <Button type="button" className="h-16 text-xl" disabled={checkIn.isPending} onClick={() => checkIn.mutate({ token }, { onSuccess: () => { reset(); router.push("/kiosk/done"); } })}>{t("checkIn")}</Button>
       )}
     </div>
   );
