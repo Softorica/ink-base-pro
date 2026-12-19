@@ -83,7 +83,7 @@
 .studio-calendar .fc-scrollgrid,
 .studio-calendar .fc-theme-standard td,
 .studio-calendar .fc-theme-standard th {
-  border: 1px solid #5c656e;
+  border: 1px solid var(--border);
 }
 
 .studio-calendar table {
@@ -103,7 +103,7 @@
 .studio-calendar .fc .fc-timegrid-slot {
   height: 1.7rem;
   border-bottom: 0;
-  border-top: 1px solid #5c656e;
+  border-top: 1px solid var(--border);
 }
 
 .studio-calendar .fc .fc-timegrid-slot-label-cushion {
@@ -115,13 +115,13 @@
 }
 
 .studio-calendar .fc .fc-timegrid-now-indicator-line {
-  border-color: #18ddef;
+  border-color: var(--jampack-cyan);
   border-width: 2px 0 0;
   border-style: solid;
 }
 
 .studio-calendar .fc .fc-timegrid-now-indicator-arrow {
-  border-color: #18ddef;
+  border-color: var(--jampack-cyan);
   border-top-color: transparent;
   border-bottom-color: transparent;
 }
@@ -163,7 +163,7 @@
   display: block;
   overflow: hidden;
   border: 0;
-  border-left: 3px solid #18ddef;
+  border-left: 3px solid var(--jampack-cyan);
   border-radius: 0.5rem;
   padding: 0.1rem 0.35rem;
   font-size: 0.75rem;

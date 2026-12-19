@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
+import { Bell, Building2, CreditCard, Globe, Plug, ScrollText, Store, Users, Wallet } from "lucide-react";
 
 import { FormSection } from "@/components/shared/form-section";
 import { PageHeader } from "@/components/shared/page-header";
@@ -35,6 +36,18 @@ const AREAS: {
   { id: "SET-09", title: "plan", summary: "planSummary", who: "ownerOnly", scope: "scopeOrganization", permission: "studio.subscription", href: "/settings/plan" },
 ];
 
+const ICONS = {
+  "SET-01": Building2,
+  "SET-02": Store,
+  "SET-03": Users,
+  "SET-04": Bell,
+  "SET-05": Globe,
+  "SET-06": ScrollText,
+  "SET-07": Wallet,
+  "SET-08": Plug,
+  "SET-09": CreditCard,
+} as const;
+
 export function SettingsHub() {
   const t = useTranslations("settings");
   const role = useSessionStore((state) => state.role);
@@ -45,14 +58,19 @@ export function SettingsHub() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("title")} description={t("hubSummary")} />
-      <ul className="grid gap-3 md:grid-cols-2">
-        {cards.map((area) => (
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {cards.map((area) => {
+          const Icon = ICONS[area.id as keyof typeof ICONS];
+          return (
           <li key={area.id}>
-            <article className="h-full space-y-2 rounded-lg border border-border bg-card p-4 shadow-sm">
-              <h2 className="font-medium">{t(area.title)}</h2>
+            <article className="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-medium">{t(area.title)}</h2>
+                <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><Icon className="size-4" /></span>
+              </div>
               <p className="text-sm text-muted-foreground">{t(area.summary)}</p>
               <p className="text-sm">{`${t("editedBy")} ${t(area.who)}`}</p>
-              <p className="text-sm">{`${t("scope")} ${t(area.scope)}`}</p>
+              <p className="inline-flex w-fit rounded-full bg-muted px-2 py-0.5 text-xs">{`${t("scope")} ${t(area.scope)}`}</p>
               <div className="flex flex-wrap gap-2">
                 {area.href && can(role, area.permission, organizationId) ? <Link className="text-sm underline" href={area.href}>{t(area.link ?? "open")}</Link> : null}
                 {area.extra && can(role, area.extra.permission, organizationId) ? <Link className="text-sm underline" href={area.extra.href}>{t(area.extra.label)}</Link> : null}
@@ -61,7 +79,8 @@ export function SettingsHub() {
               </div>
             </article>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <FormSection title={t("language")} description={t("languageHelp")}>
       <form className="max-w-sm space-y-2" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>

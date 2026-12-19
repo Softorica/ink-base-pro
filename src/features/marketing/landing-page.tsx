@@ -20,7 +20,7 @@ export function LandingPage() {
   return (
     <div className="space-y-16">
       <section className="relative overflow-hidden rounded-2xl border border-border px-5 py-10 sm:px-8">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,var(--color-teal-100),transparent_50%)] dark:bg-[radial-gradient(circle_at_top_left,#00646d66,transparent_55%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,var(--color-teal-100),transparent_50%)] dark:bg-[radial-gradient(circle_at_top_left,color-mix(in_srgb,var(--color-teal-600)_40%,transparent),transparent_55%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="relative grid items-center gap-8 lg:grid-cols-2">
           <div className="space-y-4">

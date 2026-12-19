@@ -16,7 +16,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="grid min-h-full lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-[linear-gradient(180deg,#007d88,#00646d)] p-10 text-white lg:flex">
+      <aside className="hidden flex-col justify-between bg-[linear-gradient(180deg,var(--color-teal-500),var(--color-teal-600))] p-10 text-white lg:flex">
         <Link href="/" className="text-lg font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
           {product("name")}
         </Link>

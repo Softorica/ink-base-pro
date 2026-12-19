@@ -8,9 +8,9 @@ import { formatMinor } from "@/lib/money";
 import type { DashboardView } from "@/schemas/dashboard";
 
 const BANDS = [
-  { radius: 78, color: "#1498a3" },
-  { radius: 62, color: "#18ddef" },
-  { radius: 46, color: "#7dffe0" },
+  { radius: 78, color: "var(--chart-1)" },
+  { radius: 62, color: "var(--chart-3)" },
+  { radius: 46, color: "var(--chart-2)" },
 ];
 
 function rings(used: number, open: number) {
@@ -38,7 +38,7 @@ export function TodayMix({ view }: { view: DashboardView }) {
               {rings(used, open).map((ring) => (
                 <Pie key={ring.radius} data={ring.data} dataKey="value" innerRadius={ring.radius} outerRadius={ring.radius + 10} startAngle={210} endAngle={-30} cornerRadius={8} stroke="none">
                   <Cell fill={ring.color} />
-                  <Cell fill="#2a3440" />
+                  <Cell fill="var(--muted)" />
                 </Pie>
               ))}
             </PieChart>
@@ -47,15 +47,15 @@ export function TodayMix({ view }: { view: DashboardView }) {
         </div>
         <ul className="space-y-2 text-sm">
           <li className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "#1498a3" }} />{t("utilization")}</span>
+            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "var(--chart-1)" }} />{t("utilization")}</span>
             <span className="font-medium">{center}</span>
           </li>
           <li className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "#18ddef" }} />{t("revenue")}</span>
+            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "var(--chart-3)" }} />{t("revenue")}</span>
             <span className="font-medium">{formatMinor(view.revenue.amountMinor, view.revenue.currency)}</span>
           </li>
           <li className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "#7dffe0" }} />{t("cancellations")}</span>
+            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: "var(--chart-2)" }} />{t("cancellations")}</span>
             <span className="font-medium">{view.cancellations}</span>
           </li>
         </ul>

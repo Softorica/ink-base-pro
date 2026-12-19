@@ -16,7 +16,8 @@ export function SignatureCanvas({ label, onChange, height = 120 }: { label: stri
     if (!canvas) {
       return;
     }
-    const pad = new SignaturePad(canvas, { penColor: "#111111", backgroundColor: "rgb(255, 255, 255)" });
+    const theme = getComputedStyle(document.documentElement);
+    const pad = new SignaturePad(canvas, { penColor: theme.getPropertyValue("--foreground").trim(), backgroundColor: theme.getPropertyValue("--card").trim() });
     const resize = () => {
       const strokes = pad.toData();
       const ratio = Math.max(window.devicePixelRatio || 1, 1);

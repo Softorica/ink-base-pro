@@ -25,9 +25,9 @@ export function PublicStudio({
 
   return (
     <article className={`max-w-full space-y-6 break-words rounded-2xl border border-border p-4 shadow-sm ${tone}`}>
-      <header className="space-y-4 rounded-2xl bg-[radial-gradient(circle_at_top_left,var(--color-teal-100),transparent_55%)] p-5 dark:bg-[radial-gradient(circle_at_top_left,#00646d66,transparent_55%)]">
+      <header className="space-y-4 rounded-2xl bg-[radial-gradient(circle_at_top_left,var(--color-teal-100),transparent_55%)] p-5 dark:bg-[radial-gradient(circle_at_top_left,color-mix(in_srgb,var(--color-teal-600)_40%,transparent),transparent_55%)]">
         <div className="flex items-center gap-4">
-          {view.logo ? <span role="img" aria-label={view.logo.alt} className="block size-20 shrink-0 rounded-full bg-cover ring-2 ring-white" style={{ backgroundImage: `url("${view.logo.previewUrl}")` }} /> : <span className="grid size-20 place-items-center rounded-full bg-[linear-gradient(180deg,#007d88,#00646d)] text-lg font-semibold text-white">{view.name.slice(0, 1)}</span>}
+          {view.logo ? <span role="img" aria-label={view.logo.alt} className="block size-20 shrink-0 rounded-full bg-cover ring-2 ring-white" style={{ backgroundImage: `url("${view.logo.previewUrl}")` }} /> : <span className="grid size-20 place-items-center rounded-full bg-[linear-gradient(180deg,var(--color-teal-500),var(--color-teal-600))] text-lg font-semibold text-white">{view.name.slice(0, 1)}</span>}
           <div>
             <p className={`text-sm ${muted}`}>{t("studio")}</p>
             <h1 className="text-3xl font-semibold">{view.name}</h1>
@@ -37,7 +37,7 @@ export function PublicStudio({
         {branches.length > 0 ? <p className={`text-sm ${muted}`}>{branches.map((branch) => branch.location).join(" · ")}</p> : null}
         {instagram ? <a className="text-sm underline" href={instagram} rel="noopener noreferrer">{t("instagram")}</a> : null}
         {view.website ? <a className="block text-sm underline" href={view.website} rel="noopener noreferrer">{view.website}</a> : null}
-        <Link href={`/public/studios/${view.slug}/book`} className="inline-flex h-11 items-center rounded-lg bg-[linear-gradient(180deg,#007d88,#00646d)] px-5 text-sm font-medium text-white">
+        <Link href={`/public/studios/${view.slug}/book`} className="inline-flex h-11 items-center rounded-lg bg-[linear-gradient(180deg,var(--color-teal-500),var(--color-teal-600))] px-5 text-sm font-medium text-white">
           {t("book")}
         </Link>
       </header>

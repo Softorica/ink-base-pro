@@ -57,7 +57,7 @@ function Editor({ view }: { view: View }) {
       <h1 className="text-xl font-semibold">{t("title")}</h1>
       <section>
         <h2 className="font-medium">{t("list")}</h2>
-        <ul>{view.rules.map((item) => <li key={item.id}><button type="button" onClick={() => setRuleId(item.id)}>{`${item.name} · ${item.status}`}</button></li>)}</ul>
+        <ul className="grid gap-2">{view.rules.map((item) => <li key={item.id}><button type="button" className={item.id === rule?.id ? "flex w-full items-center justify-between gap-3 rounded-lg border border-primary bg-card p-3 text-left" : "flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-left"} onClick={() => setRuleId(item.id)}><span>{`${item.name} · ${item.status}`}</span><span aria-hidden="true" className={item.status === "paused" || item.status === "draft" ? "h-6 w-11 rounded-full bg-muted" : "h-6 w-11 rounded-full bg-primary"} /></button></li>)}</ul>
       </section>
       <section className="space-y-2" aria-label={t("builder")}>
         <h2 className="font-medium">{t("builder")}</h2>

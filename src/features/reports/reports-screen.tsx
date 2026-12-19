@@ -58,12 +58,14 @@ export function ReportsScreen() {
       {(view) => (
         <div className="space-y-4 rounded-md border border-border bg-card p-5 shadow-sm">
           <h1 className="text-xl font-semibold">{t("title")}</h1>
-          <div role="tablist" aria-label={t("tabs")} className="flex flex-wrap gap-2">
-            <button type="button" role="tab" aria-selected={tab === "business"} onClick={() => setTab("business")}>{t("business")}</button>
-            <button type="button" role="tab" aria-selected={tab === "artists"} onClick={() => setTab("artists")}>{t("artists")}</button>
-            {view.owner ? <button type="button" role="tab" aria-selected={tab === "funnel"} onClick={() => setTab("funnel")}>{t("funnel")}</button> : null}
+          <div role="tablist" data-tabs="pill" aria-label={t("tabs")} className="flex flex-wrap gap-2">
+            <button type="button" role="tab" className="rounded-full border border-border px-3 py-1 text-sm aria-selected:bg-primary aria-selected:text-primary-foreground" aria-selected={tab === "business"} onClick={() => setTab("business")}>{t("business")}</button>
+            <button type="button" role="tab" className="rounded-full border border-border px-3 py-1 text-sm aria-selected:bg-primary aria-selected:text-primary-foreground" aria-selected={tab === "artists"} onClick={() => setTab("artists")}>{t("artists")}</button>
+            {view.owner ? <button type="button" role="tab" className="rounded-full border border-border px-3 py-1 text-sm aria-selected:bg-primary aria-selected:text-primary-foreground" aria-selected={tab === "funnel"} onClick={() => setTab("funnel")}>{t("funnel")}</button> : null}
           </div>
+          <div className="rounded-lg border border-border bg-background p-3">
           <Filters from={from} to={to} branchId={branchId} serviceId={serviceId} staffId={staffId} status={status} view={view} setFrom={setFrom} setTo={setTo} setBranchId={setBranchId} setServiceId={setServiceId} setStaffId={setStaffId} setStatus={setStatus} />
+          </div>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => setCompare(true)}>{t("compare")}</Button>
             {view.exportEnabled ? <Button type="button" onClick={() => download(view)}>{t("export")}</Button> : null}
@@ -82,23 +84,25 @@ function Business({ view, compare }: { view: View; compare: boolean }) {
   const t = useTranslations("reports");
   const rows = [{ label: t("period"), verified: Number(view.verified.replace(/[^\d.]/g, "")) }];
   return (
-    <section className="space-y-2">
-      <p>{t("verified", { amount: view.verified })}</p>
-      <p>{t("pendingBank", { amount: view.pending })}</p>
-      <p>{t("refunds", { amount: view.refunds })}</p>
-      <p>{t("tax", { amount: view.tax })}</p>
-      <p>{t("noShows", { count: view.noShows })}</p>
-      <ul>{Object.entries(view.counts).map(([key, value]) => <li key={key}>{`${key} ${value}`}</li>)}</ul>
-      {compare ? <p>{t("previous", { amount: view.previousVerified })}</p> : null}
-      <ChartFrame label={t("chart")} data={rows} xKey="label" series={[{ key: "verified", label: t("verifiedSeries") }]} kind="bar" scale="currency" />
+    <section className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[t("verified", { amount: view.verified }), t("pendingBank", { amount: view.pending }), t("refunds", { amount: view.refunds }), t("tax", { amount: view.tax }), t("noShows", { count: view.noShows })].map((line) => (
+          <p key={line} className="rounded-lg border border-border bg-card p-4 text-sm shadow-sm">{line}</p>
+        ))}
+      </div>
+      <ul className="flex flex-wrap gap-2">{Object.entries(view.counts).map(([key, value]) => <li key={key} className="rounded-full bg-muted px-2 py-0.5 text-xs">{`${key} ${value}`}</li>)}</ul>
+      {compare ? <p className="inline-flex rounded-full bg-muted px-2 py-0.5 text-xs">{t("previous", { amount: view.previousVerified })}</p> : null}
+      <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+        <ChartFrame label={t("chart")} data={rows} xKey="label" series={[{ key: "verified", label: t("verifiedSeries") }]} kind="bar" scale="currency" />
+      </div>
     </section>
   );
 }
 
 function Artists({ view }: { view: View }) {
   return (
-    <ul>
-      {view.artists.map((item) => <li key={item.name}>{`${item.name} · ${item.minutes} min${item.commissionMinor >= 0 ? ` · ${formatMinor(item.commissionMinor, "USD")}` : ""}`}</li>)}
+    <ul className="grid gap-2">
+      {view.artists.map((item) => <li key={item.name} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">{`${item.name} · ${item.minutes} min${item.commissionMinor >= 0 ? ` · ${formatMinor(item.commissionMinor, "USD")}` : ""}`}</li>)}
     </ul>
   );
 }
