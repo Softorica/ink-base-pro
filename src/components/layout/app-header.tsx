@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Menu } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -95,12 +96,29 @@ export function AppHeader({ onMenu, showMenu = true, items = [] }: AppHeaderProp
           {branch.name}
         </p>
       ) : null}
+      <Breadcrumb />
       <HeaderSearch items={items} />
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeMenu />
         <UserMenu email={user?.email ?? ""} role={role} pathname={pathname} />
       </div>
     </header>
+  );
+}
+
+function Breadcrumb() {
+  const t = useTranslations("header");
+  const pathname = usePathname();
+  const item = findNavItem(pathname);
+  if (!item) {
+    return null;
+  }
+  return (
+    <nav aria-label={t("breadcrumb")} className="hidden min-w-0 items-center gap-1 text-sm text-muted-foreground lg:flex">
+      {item.href === "/dashboard" ? <span className="truncate">{item.label}</span> : <Link href="/dashboard" aria-label={t("breadcrumb")} className="truncate text-primary">Dashboard</Link>}
+      {item.href === "/dashboard" ? null : <span aria-hidden="true">/</span>}
+      {item.href === "/dashboard" ? null : <span className="truncate text-foreground">{item.label}</span>}
+    </nav>
   );
 }
 

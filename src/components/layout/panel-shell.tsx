@@ -9,8 +9,9 @@ import { RouteGuard } from "@/components/layout/route-guard";
 import { SessionGuard } from "@/components/layout/session-guard";
 import { ErrorState } from "@/components/shared/error-state";
 import { useWorkspace } from "@/hooks/use-workspace";
+import { ROLE_LABELS } from "@/lib/constants/roles";
 import { visibleNav, type Surface } from "@/lib/navigation";
-import { organizationById } from "@/lib/session";
+import { branchesFor, organizationById, userById } from "@/lib/session";
 import { useSessionStore } from "@/stores/session-store";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -35,6 +36,8 @@ function PanelFrame({ surface, children }: { surface: Surface; children: React.R
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const role = useSessionStore((state) => state.role);
+  const userId = useSessionStore((state) => state.userId);
+  const branchId = useSessionStore((state) => state.branchId);
   const organizationId = useSessionStore((state) => state.organizationId);
   if (!organizationId) {
     return children;
@@ -49,6 +52,10 @@ function PanelFrame({ surface, children }: { surface: Surface; children: React.R
         items={items}
         open={menuOpen}
         collapsed={collapsed}
+        organization={organization.displayName}
+        branch={branchesFor(organizationId, userId, role).find((item) => item.id === branchId)?.name ?? ""}
+        accountName={accountName(userById(userId)?.email ?? "")}
+        roleLabel={ROLE_LABELS[role]}
         onOpenChange={setMenuOpen}
         onToggleCollapsed={toggleSidebar}
       />
@@ -62,6 +69,11 @@ function PanelFrame({ surface, children }: { surface: Surface; children: React.R
       </div>
     </div>
   );
+}
+
+function accountName(email: string) {
+  const word = (email.split("@")[0] ?? email).split(".")[0] ?? email;
+  return word ? word.charAt(0).toUpperCase() + word.slice(1) : "";
 }
 
 function WorkspaceStatus() {

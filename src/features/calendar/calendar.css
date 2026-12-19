@@ -30,6 +30,20 @@
   display: inline-flex;
 }
 
+.studio-calendar .cal-pills {
+  display: inline-flex;
+  gap: 0.25rem;
+  border-radius: 999px;
+  background: var(--muted);
+  padding: 0.25rem;
+}
+
+.studio-calendar .cal-pills .fc-button {
+  border-radius: 999px;
+  border-color: transparent;
+  background: transparent;
+}
+
 .studio-calendar .fc-button {
   border: 1px solid var(--border);
   background: var(--card);

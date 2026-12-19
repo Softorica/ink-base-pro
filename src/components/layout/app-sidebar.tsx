@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { InitialAvatar } from "@/components/shared/initial-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -12,14 +13,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { FinanceGroup } from "@/components/layout/nav-group";
-import { NavLink } from "@/components/layout/nav-link";
-import { navItemActive, type NavItem } from "@/lib/navigation";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
+import type { NavItem } from "@/lib/navigation";
 
 type AppSidebarProps = {
   items: NavItem[];
   open: boolean;
   collapsed: boolean;
+  organization: string;
+  branch: string;
+  accountName: string;
+  roleLabel: string;
   onOpenChange: (open: boolean) => void;
   onToggleCollapsed: () => void;
 };
@@ -28,6 +32,10 @@ export function AppSidebar({
   items,
   open,
   collapsed,
+  organization,
+  branch,
+  accountName,
+  roleLabel,
   onOpenChange,
   onToggleCollapsed,
 }: AppSidebarProps) {
@@ -44,6 +52,7 @@ export function AppSidebar({
         }
       >
         <Brand collapsed={collapsed} />
+        <WorkspaceCard collapsed={collapsed} organization={organization} branch={branch} />
         <SidebarNav
           pathname={pathname}
           items={items}
@@ -51,7 +60,8 @@ export function AppSidebar({
           label={t("label")}
           className="min-h-0 flex-1 overflow-y-auto pb-16"
         />
-        <div className="mt-auto shrink-0 border-t border-sidebar-border p-2">
+        <div className="mt-auto shrink-0 space-y-2 border-t border-sidebar-border p-2">
+          <AccountCard collapsed={collapsed} name={accountName} role={roleLabel} />
           <Button
             type="button"
             variant="ghost"
@@ -71,6 +81,7 @@ export function AppSidebar({
             <SheetTitle>{t("label")}</SheetTitle>
           </SheetHeader>
           <Brand collapsed={false} />
+          <WorkspaceCard collapsed={false} organization={organization} branch={branch} />
           <SidebarNav
             pathname={pathname}
             items={items}
@@ -103,48 +114,30 @@ function Brand({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function SidebarNav({
-  pathname,
-  items,
-  collapsed,
-  label,
-  className,
-  onNavigate,
-}: {
-  pathname: string;
-  items: NavItem[];
-  collapsed: boolean;
-  label: string;
-  className?: string;
-  onNavigate?: () => void;
-}) {
+function WorkspaceCard({ collapsed, organization, branch }: { collapsed: boolean; organization: string; branch: string }) {
   return (
-    <nav aria-label={label} className={`flex flex-col gap-0.5 px-4 py-4 ${className ?? ""}`}>
-      {items.map((item, index) => {
-        if (item.group !== "finance") {
-          return (
-            <NavLink
-              key={item.href}
-              item={item}
-              active={navItemActive(pathname, item.href)}
-              collapsed={collapsed}
-              onNavigate={onNavigate}
-            />
-          );
-        }
-        if (items.findIndex((entry) => entry.group === "finance") !== index) {
-          return null;
-        }
-        return (
-          <FinanceGroup
-            key="finance"
-            items={items.filter((entry) => entry.group === "finance")}
-            pathname={pathname}
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-          />
-        );
-      })}
-    </nav>
+    <div className="mx-2 mt-3 flex items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent px-2 py-2">
+      <InitialAvatar name={organization || "Studio"} size="sm" />
+      {collapsed ? null : (
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{organization}</span>
+          <span className="block truncate text-xs text-muted-foreground">{branch}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function AccountCard({ collapsed, name, role }: { collapsed: boolean; name: string; role: string }) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg px-2 py-1">
+      <InitialAvatar name={name || role || "User"} size="sm" />
+      {collapsed ? null : (
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{role}</span>
+        </span>
+      )}
+    </div>
   );
 }

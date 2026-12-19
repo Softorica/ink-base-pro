@@ -63,7 +63,7 @@ export function ChartCanvas({
   const tick = { fill: "var(--card-foreground)", fontSize: 12 };
   const axes = compact ? null : (
     <>
-      <CartesianGrid vertical={false} stroke="var(--border)" />
+      <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.45} />
       <XAxis dataKey={xKey} tick={tick} axisLine={false} tickLine={false} />
       <YAxis
         tick={tick}
@@ -190,7 +190,7 @@ function ChartTip({
     return null;
   }
   return (
-    <div className="rounded-md border border-border bg-card px-2 py-1.5 text-xs text-card-foreground shadow-md">
+    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-card-foreground shadow-[var(--shadow-floating)]">
       <p className="mb-1 font-medium">{label}</p>
       {payload.map((item) => {
         const key = String(item.dataKey);

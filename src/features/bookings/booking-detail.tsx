@@ -67,9 +67,9 @@ function Detail({
         {booking.history.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noHistory")}</p>
         ) : (
-          <ol className="space-y-2 text-sm">
+          <ol className="space-y-2 border-l border-border pl-4 text-sm">
             {booking.history.map((entry) => (
-              <li key={`${entry.at}-${entry.action}`} className="rounded-md border border-border px-3 py-2">
+              <li key={`${entry.at}-${entry.action}`} className="relative rounded-lg border border-border bg-card px-3 py-2">
                 {t(`actions.${entry.action}`)} · {entry.actorName}
                 {entry.reason ? ` · ${entry.reason}` : ""}
               </li>

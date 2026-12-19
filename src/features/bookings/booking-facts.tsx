@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { InitialAvatar } from "@/components/shared/initial-avatar";
 import { PaymentBadge, StatusBadge } from "@/components/shared/status-badge";
 import { wallClockIso } from "@/lib/studio-dates";
 import type { BookingDetail } from "@/schemas/calendar";
@@ -11,15 +12,19 @@ export function BookingFacts({ booking }: { booking: BookingDetail }) {
   const stamp = wallClockIso(booking.startsAt, booking.timezone).replace("T", " ").replace(":00Z", "");
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">
-            <Link href={`/clients/${booking.clientId}`} className="underline-offset-2 hover:underline">{booking.clientName}</Link>
-          </h1>
-          <p className="text-sm text-muted-foreground">{t("detail")}</p>
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <InitialAvatar name={booking.clientName} size="lg" />
+          <div>
+            <h1 className="text-xl font-semibold">
+              <Link href={`/clients/${booking.clientId}`} className="underline-offset-2 hover:underline">{booking.clientName}</Link>
+            </h1>
+            <p className="text-sm text-muted-foreground">{t("detail")}</p>
+          </div>
         </div>
         <StatusBadge status={booking.status} label={status(booking.status)} />
       </header>
+      <StatusStepper current={booking.status} label={status} />
       <dl className="grid gap-3 rounded-md border border-border bg-card p-4 text-sm sm:grid-cols-2">
         <Item label={t("service")} value={booking.serviceName} />
         <Item label={t("artist")} value={booking.artistName} />
@@ -49,6 +54,21 @@ export function BookingFacts({ booking }: { booking: BookingDetail }) {
         </div>
       </dl>
     </>
+  );
+}
+
+const FLOW = ["pending", "confirmed", "completed"] as const;
+
+function StatusStepper({ current, label }: { current: BookingDetail["status"]; label: (key: BookingDetail["status"]) => string }) {
+  const active = FLOW.indexOf(current as (typeof FLOW)[number]);
+  return (
+    <ol className="flex flex-wrap gap-2">
+      {FLOW.map((step, index) => (
+        <li key={step} className={index <= active ? "rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800 dark:bg-teal-900 dark:text-teal-50" : "rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground"}>
+          {index + 1}. {label(step)}
+        </li>
+      ))}
+    </ol>
   );
 }
 

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { LoadingState } from "@/components/shared/loading-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { DashboardActions } from "@/features/dashboard/dashboard-actions";
 import { TodayMix } from "@/features/dashboard/today-mix";
@@ -52,7 +52,7 @@ export function DashboardScreen() {
           </div>
         }
       />
-      {query.isPending ? <LoadingState /> : null}
+      {query.isPending ? <DashboardSkeleton /> : null}
       {denied ? <PermissionDenied /> : null}
       {query.isError && !denied ? <ErrorState onRetry={() => void query.refetch()} /> : null}
       {query.data && !dateError ? (
@@ -85,6 +85,25 @@ function DashboardBody({
         <OpenTasks tasks={view.tasks} />
       </div>
       {view.checklist ? <SetupChecklist items={view.checklist} /> : null}
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  const t = useTranslations("states");
+  return (
+    <div role="status" aria-live="polite" aria-label={t("loading")} className="space-y-4">
+      <span className="sr-only">{t("loading")}</span>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Skeleton className="h-28" />
+        <Skeleton className="h-28" />
+        <Skeleton className="h-28" />
+      </div>
+      <Skeleton className="h-64" />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton className="h-48" />
+        <Skeleton className="h-48" />
+      </div>
     </div>
   );
 }

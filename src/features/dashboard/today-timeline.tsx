@@ -3,24 +3,24 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { EmptyState } from "@/components/shared/empty-state";
+import { InitialAvatar } from "@/components/shared/initial-avatar";
+import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { DashboardSection } from "@/features/dashboard/dashboard-section";
 import type { DashboardBooking } from "@/schemas/dashboard";
 
 export function TodayTimeline({ items }: { items: DashboardBooking[] }) {
   const t = useTranslations("dashboard");
   return (
-    <DashboardSection id="dashboard-timeline" title={t("today")}>
+    <SectionCard id="dashboard-timeline" title={t("today")}>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noAppointments")}</p>
+        <EmptyState art="calendar" title={t("noAppointments")} />
       ) : (
         <ol className="divide-y divide-border" aria-label={t("today")}>
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 px-1 py-3 text-sm">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
-                {item.clientName.slice(0, 1)}
-              </span>
-              <span className="w-20 shrink-0 rounded-md bg-muted px-2 py-1 text-center text-xs font-medium">{item.time}</span>
+            <li key={item.id} className="flex items-center gap-3 py-3 text-sm">
+              <InitialAvatar name={item.clientName} />
+              <span className="nums w-16 shrink-0 rounded-full bg-muted px-2 py-1 text-center text-xs font-medium">{item.time}</span>
               <span className="min-w-0 flex-1">
                 <Link href={`/clients/${item.clientId}`} className="block truncate font-medium underline-offset-2 hover:underline">
                   {item.clientName}
@@ -35,6 +35,6 @@ export function TodayTimeline({ items }: { items: DashboardBooking[] }) {
           ))}
         </ol>
       )}
-    </DashboardSection>
+    </SectionCard>
   );
 }

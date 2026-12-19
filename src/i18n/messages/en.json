@@ -61,7 +61,16 @@
     "label": "Primary",
     "kiosk": "Kiosk",
     "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar"
+    "expand": "Expand sidebar",
+    "groups": {
+      "today": "Today",
+      "studio": "Studio",
+      "money": "Money",
+      "insight": "Insight",
+      "account": "Account",
+      "platform": "Platform",
+      "portal": "Portal"
+    }
   },
   "header": {
     "openMenu": "Open menu",
@@ -74,7 +83,8 @@
     "security": "My security",
     "signOut": "Sign out",
     "findPage": "Find a page",
-    "noMatches": "No matching page"
+    "noMatches": "No matching page",
+    "breadcrumb": "Breadcrumb"
   },
   "states": {
     "loading": "Loading",

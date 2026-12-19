@@ -61,9 +61,9 @@ function KioskFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-full bg-background">
-      <header className="flex items-center justify-between gap-3 px-4 py-4">
-        <p id="kiosk-countdown" className="text-lg font-medium">{left <= WARN_MS ? t("resetting", { seconds: Math.max(0, Math.ceil(left / 1000)) }) : ""}</p>
-        <Button type="button" variant="outline" className="h-12 px-4 text-base" onClick={() => { reset(); router.push("/reception"); }}>{t("exit")}</Button>
+      <header className="flex items-center justify-between gap-4 px-6 py-6">
+        <p id="kiosk-countdown" className="text-2xl font-medium">{left <= WARN_MS ? t("resetting", { seconds: Math.max(0, Math.ceil(left / 1000)) }) : ""}</p>
+        <Button type="button" variant="outline" className="h-14 px-6 text-lg" onClick={() => { reset(); router.push("/reception"); }}>{t("exit")}</Button>
       </header>
       {offline ? (
         <div id="kiosk-offline" role="alert" className="mx-4 flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3">
@@ -71,7 +71,7 @@ function KioskFrame({ children }: { children: React.ReactNode }) {
           <p className="text-lg">{t("offline")}</p>
         </div>
       ) : null}
-      <main className="px-4 py-6">
+      <main className="px-6 py-8 text-lg">
         {organizationId ? <RouteGuard key={resetTick}>{children}</RouteGuard> : <div key={resetTick}>{children}</div>}
       </main>
     </div>

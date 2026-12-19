@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PASSWORD } from "./helpers/app";
 
 const publicRoutes = ["/", "/pricing", "/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/two-factor", "/workspaces"] as const;
-const appRoutes = ["/dashboard", "/design"] as const;
+const appRoutes = ["/dashboard", "/calendar", "/calendar/bkg_nl_1", "/clients", "/clients/cli_alex", "/design"] as const;
 
 const shots = [
   { name: "dark-1440", theme: "dark", width: 1440, height: 900 },
@@ -20,6 +20,10 @@ async function applyTheme(page: Page, theme: string) {
   await page.evaluate((value) => {
     localStorage.setItem("inkbase-theme", JSON.stringify({ state: { theme: value }, version: 0 }));
   }, theme);
+}
+
+function shotName(route: string) {
+  return route === "/" ? "home" : route.slice(1).replaceAll("/", "-");
 }
 
 test("save design review shots", async ({ page }) => {
@@ -41,7 +45,7 @@ test("save design review shots", async ({ page }) => {
       if (route === "/pricing") {
         await expect(page.getByRole("heading", { name: "Solo" })).toBeVisible();
       }
-      const slug = route === "/" ? "home" : route.slice(1);
+      const slug = shotName(route);
       await page.screenshot({ path: `docs/design-review/${slug}-${shot.name}.png`, fullPage: true });
     }
     await page.goto("/login");
@@ -53,7 +57,22 @@ test("save design review shots", async ({ page }) => {
     for (const route of appRoutes) {
       await page.goto(route);
       await page.waitForFunction((theme) => document.documentElement.classList.contains("dark") === (theme === "dark"), shot.theme);
-      await page.screenshot({ path: `docs/design-review/${route.slice(1)}-${shot.name}.png`, fullPage: true });
+      if (route === "/dashboard") {
+        await expect(page.getByRole("heading", { name: "Key metrics" })).toBeVisible();
+      }
+      if (route === "/calendar") {
+        await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
+      }
+      if (route === "/clients") {
+        await expect(page.getByRole("heading", { name: "Clients" })).toBeVisible();
+      }
+      if (route === "/clients/cli_alex") {
+        await expect(page.getByRole("heading", { name: "Alex Rivera" })).toBeVisible();
+      }
+      if (route === "/calendar/bkg_nl_1") {
+        await expect(page.getByTestId("booking-time")).toBeVisible();
+      }
+      await page.screenshot({ path: `docs/design-review/${shotName(route)}-${shot.name}.png`, fullPage: true });
     }
   }
 });

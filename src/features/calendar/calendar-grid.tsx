@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { EventContentArg, EventDropArg, EventMountArg } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -29,6 +30,7 @@ type GridProps = {
 
 export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed }: GridProps) {
   const router = useRouter();
+  const statusLabel = useTranslations("dashboard.status");
   const move = useMoveBooking();
   const events = bookings.map((item) => toCalendarEvent(item, view.timezone));
 
@@ -87,7 +89,7 @@ export function CalendarGrid({ view, bookings, date, mode, returnQuery, onClosed
       events={[...events, ...closureBands(view.closures)]}
       eventDrop={onDrop}
       dateClick={onDateClick}
-      eventContent={renderEvent}
+      eventContent={(arg) => renderEvent(arg, statusLabel)}
       eventDidMount={paintEvent}
       dayHeaderContent={(arg) => {
         const iso = arg.date.toISOString().slice(0, 10);
@@ -136,14 +138,18 @@ function paintEvent(info: EventMountArg) {
   info.el.style.color = colors.color;
 }
 
-function renderEvent(arg: EventContentArg) {
+function renderEvent(arg: EventContentArg, statusLabel: (key: "pending" | "confirmed" | "hold" | "no_show" | "cancelled" | "completed") => string) {
   const client = String(arg.event.extendedProps.clientName ?? arg.event.title);
   const clientId = String(arg.event.extendedProps.clientId ?? "");
   const service = String(arg.event.extendedProps.serviceName ?? "");
+  const artist = String(arg.event.extendedProps.artistName ?? "");
+  const status = arg.event.extendedProps.status as "pending" | "confirmed" | "hold" | "no_show" | "cancelled" | "completed" | undefined;
   const hold = arg.event.extendedProps.holdLabel as string | null;
   const time = arg.event.start ? arg.event.start.toISOString().slice(11, 16) : "";
   return (
-    <span className="block overflow-hidden leading-tight">
+    <span className="flex items-start gap-1 overflow-hidden leading-tight">
+      {artist ? <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-white/70 text-[9px] font-semibold text-teal-900">{artist.slice(0, 1)}</span> : null}
+      <span className="min-w-0">
       <span className="block text-[10px] font-medium">{time}</span>
       {clientId ? (
         <a className="block truncate text-xs font-semibold underline" href={`/clients/${clientId}`} data-client-link onClick={(event) => event.stopPropagation()}>
@@ -153,7 +159,9 @@ function renderEvent(arg: EventContentArg) {
         <span className="block truncate text-xs font-semibold">{client}</span>
       )}
       <span className="block truncate text-[10px]">{service}</span>
+      {status ? <span className="mt-0.5 inline-flex rounded-full bg-white/70 px-1 text-[9px] font-medium text-teal-900">{statusLabel(status)}</span> : null}
       {hold ? <span className="block text-[10px]">Hold until {hold}</span> : null}
+      </span>
     </span>
   );
 }

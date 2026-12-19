@@ -32,6 +32,7 @@ export function toCalendarEvent(item: CalendarBooking, timeZone: string): EventI
       clientId: item.clientId,
       clientName: item.clientName,
       serviceName: item.serviceName,
+      artistName: item.artistName,
       durationMinutes: item.durationMinutes,
       holdLabel: item.holdExpiresAt ? wallClockIso(item.holdExpiresAt, timeZone).slice(11, 16) : null,
     },

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 
+import { InitialAvatar } from "@/components/shared/initial-avatar";
 import { CalendarAside } from "@/features/calendar/calendar-aside";
 import "./calendar.css";
 import { CalendarGrid } from "@/features/calendar/calendar-grid";
@@ -73,7 +74,7 @@ export function CalendarBoard({
           </button>
         </div>
         <h2 className="text-xl font-semibold tracking-tight">{titleFor(date, mode)}</h2>
-        <div className="flex gap-1 rounded-md bg-muted p-1">
+        <div className="cal-pills">
           {(["day", "week", "agenda"] as const).map((item) => (
             <button key={item} type="button" className="fc-button" aria-pressed={mode === item} data-active={mode === item} onClick={() => onMode(item)}>
               {t(item)}
@@ -89,7 +90,10 @@ export function CalendarBoard({
         <div ref={lanes} className="artist-lanes flex gap-3 overflow-x-auto" role="region" aria-label={t("lanes")}>
           {artists.map((artist) => (
             <section key={artist.id} className="lane min-w-56 flex-1">
-              <h3 className="mb-2 text-sm font-semibold">{artist.name}</h3>
+              <div className="mb-2 flex items-center gap-2">
+                <InitialAvatar name={artist.name} size="sm" />
+                <h3 className="text-sm font-semibold">{artist.name}</h3>
+              </div>
               <CalendarGrid
                 view={view}
                 bookings={bookings.filter((item) => item.artistId === artist.id)}

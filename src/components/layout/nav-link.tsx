@@ -20,7 +20,7 @@ export function NavLink({
   onNavigate?: () => void;
 }) {
   const className = active
-    ? `${linkClass} bg-sidebar-accent font-medium text-sidebar-accent-foreground`
+    ? `${linkClass} bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)]`
     : `${linkClass} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`;
   const link = (
     <Link

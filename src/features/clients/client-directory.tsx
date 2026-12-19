@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { DataToolbar } from "@/components/shared/data-toolbar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { InitialAvatar } from "@/components/shared/initial-avatar";
 import { PageHeader } from "@/components/shared/page-header";
 import { RecordTable, StatStrip, StatusPill } from "@/components/shared/record-table";
 import { ErrorState } from "@/components/shared/error-state";
@@ -38,39 +40,44 @@ export function ClientDirectory() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("title")} description={t("summary")} actions={<Button asChild><Link href="/clients/new">{t("create")}</Link></Button>} />
-      <div className="grid gap-3 rounded-lg border border-border bg-card p-3 shadow-sm sm:grid-cols-2">
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="client-search">{t("search")}</Label>
-          <Input id="client-search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="client-tag">{t("tag")}</Label>
-          <select id="client-tag" className={control} value={tag} onChange={(event) => { setTag(event.target.value); setSegment(""); setPage(1); }}>
-            <option value="">{t("allTags")}</option>
-            {(view?.tags ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="client-segment">{t("segment")}</Label>
-          <select id="client-segment" className={control} value={segment} onChange={(event) => { setSegment(event.target.value); setPage(1); }}>
-            <option value="">{t("allSegments")}</option>
-            {(view?.segments ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </div>
-        <label className="flex items-center gap-2 text-sm" htmlFor="client-archived">
-          <input id="client-archived" type="checkbox" className="size-4 accent-primary" checked={archived} onChange={(event) => { setArchived(event.target.checked); setPage(1); }} />
-          {t("archivedOnly")}
-        </label>
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <Label htmlFor="segment-name">{t("segmentName")}</Label>
-            <Input id="segment-name" value={segmentName} onChange={(event) => setSegmentName(event.target.value)} />
-          </div>
-          <Button type="button" variant="outline" disabled={save.isPending} onClick={() => save.mutate({ name: segmentName, tag, search }, { onSuccess: () => setSegmentName("") })}>
-            {t("saveSegment")}
-          </Button>
-        </div>
-      </div>
+      <DataToolbar
+        label={t("search")}
+        query={search}
+        onQuery={(value) => { setSearch(value); setPage(1); }}
+        filters={
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="client-tag">{t("tag")}</Label>
+              <select id="client-tag" className={control} value={tag} onChange={(event) => { setTag(event.target.value); setSegment(""); setPage(1); }}>
+                <option value="">{t("allTags")}</option>
+                {(view?.tags ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="client-segment">{t("segment")}</Label>
+              <select id="client-segment" className={control} value={segment} onChange={(event) => { setSegment(event.target.value); setPage(1); }}>
+                <option value="">{t("allSegments")}</option>
+                {(view?.segments ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-sm" htmlFor="client-archived">
+              <input id="client-archived" type="checkbox" className="size-4 accent-primary" checked={archived} onChange={(event) => { setArchived(event.target.checked); setPage(1); }} />
+              {t("archivedOnly")}
+            </label>
+          </>
+        }
+        actions={
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="segment-name">{t("segmentName")}</Label>
+              <Input id="segment-name" value={segmentName} onChange={(event) => setSegmentName(event.target.value)} />
+            </div>
+            <Button type="button" variant="outline" disabled={save.isPending} onClick={() => save.mutate({ name: segmentName, tag, search }, { onSuccess: () => setSegmentName("") })}>
+              {t("saveSegment")}
+            </Button>
+          </>
+        }
+      />
       {!view && query.isLoading ? <LoadingState /> : null}
       {query.isError ? <ErrorState onRetry={() => void query.refetch()} /> : null}
       {view ? <StatStrip items={[{ label: t("title"), value: String(view.clients.length) }, { label: t("tags"), value: String(view.tags.length) }, { label: t("segment"), value: String(view.segments.length) }]} /> : null}
@@ -80,10 +87,15 @@ export function ClientDirectory() {
           {view.clients.map((item) => (
             <li key={item.id} className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto]">
               <span className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">{item.displayName.slice(0, 1)}</span>
-                <Link href={`/clients/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.displayName}</Link>
+                <InitialAvatar name={item.displayName} />
+                <span className="min-w-0">
+                  <Link href={`/clients/${item.id}`} className="font-medium underline-offset-4 hover:underline">{item.displayName}</Link>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {item.tags.map((tagName) => <span key={tagName} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{tagName}</span>)}
+                  </span>
+                </span>
               </span>
-              <span className="text-sm text-muted-foreground">{item.email} · {item.phone}{item.tags.length > 0 ? ` · ${item.tags.join(", ")}` : ""}</span>
+              <span className="text-sm text-muted-foreground">{item.email} · {item.phone}</span>
               <StatusPill>{item.outreach ? t("offered") : t("notOffered")}</StatusPill>
             </li>
           ))}
