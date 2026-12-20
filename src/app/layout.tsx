@@ -38,11 +38,9 @@ export default async function RootLayout({
           <AppProviders>
             <TooltipProvider>
               {children}
-              {process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_MOCK_TOOLS === "1" ? (
-                <Suspense fallback={null}>
-                  <DevToolbar />
-                </Suspense>
-              ) : null}
+              <Suspense fallback={null}>
+                <DevToolbar />
+              </Suspense>
               <Toaster />
             </TooltipProvider>
           </AppProviders>
