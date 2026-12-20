@@ -129,6 +129,7 @@ export function LoginForm() {
           }}
         />
       ) : null}
+      <DevSignIn />
       {reason === "expired" ? <AuthNotice role="status" tone="info">{t("sessionExpired")}</AuthNotice> : null}
       {reason === "signed-out" ? <AuthNotice role="status" tone="success">{t("signedOut")}</AuthNotice> : null}
       {banner ? <AuthNotice role="alert" tone="danger">{t(`errors.${banner}`)}</AuthNotice> : null}
@@ -152,7 +153,6 @@ export function LoginForm() {
           {t("createStudio")}
         </Link>
       </div>
-      <DevSignIn />
     </AuthCard>
   );
 }
