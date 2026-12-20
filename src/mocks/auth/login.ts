@@ -19,7 +19,8 @@ export function login(body: unknown): MockResult {
     return invalid(parsed.error);
   }
   const account = findAccount(parsed.data.email);
-  if (!account || account.password !== parsed.data.password) {
+  const password = parsed.data.password.trim();
+  if (!account || account.password !== password) {
     if (account && !account.locked && !account.forbidden) {
       account.failedLogins += 1;
       if (account.failedLogins >= LOGIN_LIMIT) {

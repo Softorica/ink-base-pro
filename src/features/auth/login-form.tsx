@@ -11,6 +11,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PermissionDenied } from "@/components/shared/permission-denied";
 import { Button } from "@/components/ui/button";
+import { DevSignIn } from "@/components/dev/dev-sign-in";
 import { AuthCard } from "@/features/auth/auth-card";
 import { AuthNotice } from "@/features/auth/auth-notice";
 import { readAuthFailure } from "@/features/auth/auth-failure";
@@ -151,6 +152,7 @@ export function LoginForm() {
           {t("createStudio")}
         </Link>
       </div>
+      <DevSignIn />
     </AuthCard>
   );
 }

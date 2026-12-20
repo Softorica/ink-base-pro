@@ -140,7 +140,12 @@ export function normalizeEmail(email: string) {
 
 export function findAccount(email: string) {
   const normalized = normalizeEmail(email);
-  return authState().accounts.find((account) => account.email === normalized);
+  const account = authState().accounts.find((item) => item.email === normalized);
+  const secret = secrets.find((item) => item.email === normalized);
+  if (account && secret && account.password !== secret.password) {
+    account.password = secret.password;
+  }
+  return account;
 }
 
 export function findAccountById(userId: string) {
