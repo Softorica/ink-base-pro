@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-import { NavLink } from "@/components/layout/nav-link";
+import { NavLink, tiltOnLeave, tiltOnMove } from "@/components/layout/nav-link";
 import { navItemActive, type NavItem } from "@/lib/navigation";
 
 export function FinanceGroup({
@@ -28,7 +28,9 @@ export function FinanceGroup({
     <div>
       <button
         type="button"
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+        className="flex w-full origin-center items-center justify-between rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-transform duration-150 ease-out hover:bg-sidebar-accent"
+        onMouseMove={tiltOnMove}
+        onMouseLeave={tiltOnLeave}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
