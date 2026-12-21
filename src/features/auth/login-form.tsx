@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { ErrorState } from "@/components/shared/error-state";
@@ -135,24 +136,45 @@ export function LoginForm() {
       {banner ? <AuthNotice role="alert" tone="danger">{t(`errors.${banner}`)}</AuthNotice> : null}
       {mutation.isPending ? <LoadingState /> : null}
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        <TextField id="email" label={t("email")} type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
-        <PasswordField id="password" label={t("password")} autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-primary" {...form.register("rememberDevice")} />
+        <TextField
+          id="email"
+          label={t("email")}
+          type="email"
+          autoComplete="email"
+          icon={<Mail aria-hidden="true" className="size-4" />}
+          error={form.formState.errors.email?.message}
+          {...form.register("email")}
+        />
+        <PasswordField
+          id="password"
+          label={t("password")}
+          autoComplete="current-password"
+          labelAction={
+            <Link href="/forgot-password" className="text-xs text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+              {t("forgot")}
+            </Link>
+          }
+          error={form.formState.errors.password?.message}
+          {...form.register("password")}
+        />
+        <label className="flex items-center gap-2 rounded-lg px-1 py-1 text-sm">
+          <input type="checkbox" className="size-4 rounded border-border accent-primary" {...form.register("rememberDevice")} />
           {t("rememberDevice")}
         </label>
-        <Button type="submit" className="w-full" disabled={mutation.isPending}>
+        <Button
+          type="submit"
+          className="h-11 w-full rounded-xl bg-[linear-gradient(90deg,#2dd4bf,#007d88)] text-white shadow-md hover:brightness-110"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : null}
           {t("signIn")}
         </Button>
       </form>
-      <div className="flex flex-col gap-2 text-sm sm:flex-row sm:justify-between">
-        <Link href="/forgot-password" className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-          {t("forgot")}
-        </Link>
-        <Link href="/signup" className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring">
           {t("createStudio")}
         </Link>
-      </div>
+      </p>
     </AuthCard>
   );
 }

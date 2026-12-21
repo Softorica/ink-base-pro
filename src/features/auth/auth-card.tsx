@@ -12,10 +12,10 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <Card className="shadow-lg">
+    <Card className="rounded-2xl border-border/80 bg-card/95 shadow-[0_24px_60px_rgba(0,0,0,0.18)] backdrop-blur-md">
       <CardHeader>
         <CardTitle>
-          <h1 className="text-xl font-medium">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         </CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
       </CardHeader>

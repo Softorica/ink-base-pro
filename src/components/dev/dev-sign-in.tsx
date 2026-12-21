@@ -40,19 +40,22 @@ export function DevSignIn() {
   });
 
   return (
-    <div className="rounded-lg bg-muted/50 p-2">
-      <p className="px-2 pt-1 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{t("quickSignIn")}</p>
-      <ul className="max-h-28 space-y-0.5 overflow-auto">
+    <div className="rounded-xl border border-border/70 bg-muted/40 p-2">
+      <p className="px-2 pt-1 pb-1.5 text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">{t("quickSignIn")}</p>
+      <ul className="max-h-32 space-y-0.5 overflow-auto">
         {listed.map((account) => (
           <li key={account.userId}>
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
               disabled={mutation.isPending}
               onClick={() => mutation.mutate(account.email)}
             >
-              <span className="truncate">{account.email}</span>
-              <span className="shrink-0 text-muted-foreground">{stateLabel(t, account.state)}</span>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary uppercase">
+                {account.email.slice(0, 1)}
+              </span>
+              <span className="min-w-0 flex-1 truncate">{account.email}</span>
+              <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-[10px] text-muted-foreground">{stateLabel(t, account.state)}</span>
             </button>
           </li>
         ))}
