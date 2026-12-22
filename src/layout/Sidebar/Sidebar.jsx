@@ -152,9 +152,9 @@ const Sidebar = () => {
 
                         <Card bg={theme === 'dark' ? 'dark' : 'orange-light-5'} className="callout card-flush  text-center w-220p mx-auto">
                             <Card.Body>
-                                <h5 className="h5">Quickly Build Applications</h5>
-                                <Card.Text className="p-sm">Exclusively for webapps Based on Bootstrap</Card.Text>
-                                <Button variant="primary" href="https://jampack.hencework.com/documentation/introduction?ref=https://next-jampack-classic.vercel.app/" rel="https://next-jampack-classic.vercel.app/" className="btn-block">Go Jampack Doc</Button>
+                                <h5 className="h5">Studio setup</h5>
+                                <Card.Text className="p-sm">Phase 1 shows the InkBase Pro shell. Live bookings and clients require the backend phase.</Card.Text>
+                                <Button variant="primary" href="/auth/signup" className="btn-block">Create studio</Button>
                             </Card.Body>
                         </Card>
                     </div>

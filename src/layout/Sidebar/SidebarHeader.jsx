@@ -1,18 +1,10 @@
 import { ArrowBarToLeft } from 'tabler-icons-react';
 import { Button } from 'react-bootstrap';
-import Link from 'next/link';
-import Image from 'next/image';
 import { useGlobalStateContext } from '@/context/GolobalStateProvider';
-//Images
-import logo from '@/assets/img/brand-sm.svg';
-import jampackImg from '@/assets/img/Jampack.svg';
-import jampackImgDark from '@/assets/img/jampack-dark.svg';
-import { useTheme } from '../theme-provider/theme-provider';
-
+import BrandMark from '@/components/brand/BrandMark';
 
 const SidebarHeader = () => {
-    const { states, dispatch } = useGlobalStateContext();
-    const { theme } = useTheme();
+    const { dispatch } = useGlobalStateContext();
 
     const toggleSidebar = () => {
         dispatch({ type: 'sidebar_toggle' });
@@ -21,12 +13,7 @@ const SidebarHeader = () => {
     return (
         <div className="menu-header">
             <span>
-                <Link className="navbar-brand" href="/">
-                    <Image className="brand-img img-fluid" src={logo} alt="brand" />
-
-                    {theme === "light" ? <Image className="brand-img img-fluid logo-light" src={jampackImg} alt="brand" /> : <Image className="brand-img img-fluid logo-dark" src={jampackImgDark} alt="brand" />}
-
-                </Link>
+                <BrandMark href="/dashboard" className="me-0" />
                 <Button variant="flush-dark" onClick={toggleSidebar} className="btn-icon btn-rounded flush-soft-hover navbar-toggle">
                     <span className="icon">
                         <span className="svg-icon fs-5">
@@ -38,6 +25,5 @@ const SidebarHeader = () => {
         </div>
     )
 }
-
 
 export default SidebarHeader

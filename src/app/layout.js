@@ -15,9 +15,9 @@ const dm_sans = DM_Sans({
 
 // metadata
 export const metadata = {
-  title: 'Jampack | A Robust SaaS App Template Built on Next.js',
-  description: 'NextJs based admin dashboard template by hencework',
-  keywords: ['NextJs', 'React NextJs', 'Next.js', 'React template', 'react admin', 'react node', 'react bootstrap', 'responsive web application', 'react webapp', 'multi app demos'],
+  title: 'InkBase Pro | Tattoo Studio Management',
+  description: 'US-first tattoo studio SaaS for bookings, clients, consent, and studio operations.',
+  keywords: ['InkBase Pro', 'tattoo studio', 'booking', 'studio management', 'SaaS'],
 }
 
 

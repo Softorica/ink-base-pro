@@ -1,104 +1,93 @@
 "use client"
-import { Col, Container, Form, InputGroup, Nav, Row, Tab } from 'react-bootstrap';
-import DateRangePicker from 'react-bootstrap-daterangepicker';
-import moment from 'moment';
-import { Calendar } from 'react-feather';
-import ActiveUserCard from './ActiveUserCard';
-import AudienceReviewCard from './AudienceReviewCard';
-import ReturningCustomersCard from './ReturningCustomersCard';
-import CustomerTable from './CustomerTable';
-import ChatBotInterface from '../apps/chat-popup/chat-bot/ChatBotInterface';
+import Link from 'next/link';
+import { Button, Card, Col, Container, Row } from 'react-bootstrap';
+import PageState from '@/components/feedback/PageState';
+import HkAlert from '@/components/@hk-alert/@hk-alert';
+
+const overviewCards = [
+    { title: "Today's appointments", screenId: 'STU-02', href: '/studio/calendar' },
+    { title: 'Open requests', screenId: 'STU-06', href: '/studio/inbox' },
+    { title: 'Clients', screenId: 'STU-04', href: '/studio/clients' },
+    { title: 'Payments', screenId: 'FIN-03', href: '/studio/finance' },
+];
+
+const setupItems = [
+    'Publish the studio profile',
+    'Add the first custom service',
+    'Configure calendar hours',
+    'Set tax rules',
+    'Connect studio payments',
+];
 
 const Dashboard = () => {
-
     return (
-        <>
-            <ChatBotInterface show={false} />
-            <Container fluid="xxl" >
-                <Tab.Container activeKey="overview">
-                    {/* Page Header */}
-                    <div className="hk-pg-header pg-header-wth-tab pt-7">
-                        <div className="d-flex">
-                            <div className="d-flex flex-wrap justify-content-between flex-1">
-                                <div className="mb-lg-0 mb-2 me-8">
-                                    <h1 className="pg-title">Welcome back</h1>
-                                    <p>Create pages using a variety of features that leverage jampack components</p>
-                                </div>
-                                <div className="pg-header-action-wrap">
-                                    <InputGroup className="w-300p">
-                                        <span className="input-affix-wrapper">
-                                            <span className="input-prefix">
-                                                <span className="feather-icon">
-                                                    <Calendar />
-                                                </span>
-                                            </span>
-                                            <DateRangePicker
-                                                initialSettings={{
-                                                    timePicker: true,
-                                                    startDate: moment().startOf('hour').toDate(),
-                                                    endDate: moment().startOf('hour').add(32, 'hour').toDate(),
-                                                    locale: {
-                                                        format: 'M/DD hh:mm A',
-                                                    },
-                                                }}
-                                            >
-                                                <Form.Control type="text" name="datetimes" />
-                                            </DateRangePicker>
-                                        </span>
-                                    </InputGroup>
-                                </div>
-                            </div>
-                        </div>
-                        <Nav variant="tabs" className="nav-light nav-line">
-                            <Nav.Item>
-                                <Nav.Link eventKey="overview" >
-                                    <span className="nav-link-text">Overview</span>
-                                </Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="demo_nav_1">
-                                    <span className="nav-link-text">Analytics</span>
-                                </Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="demo_nav_2">
-                                    <span className="nav-link-text">Operations</span>
-                                </Nav.Link>
-                            </Nav.Item>
-                        </Nav>
+        <Container fluid="xxl" >
+            <div className="hk-pg-header pt-7">
+                <div className="d-flex flex-wrap justify-content-between">
+                    <div className="mb-lg-0 mb-2 me-8">
+                        <h1 className="pg-title">Studio overview</h1>
+                        <p>STU-01 · Today, requests, and setup status for the active branch.</p>
                     </div>
-                    {/* /Page Header */}
-                    {/* Page Body */}
-                    <div className="hk-pg-body">
-                        <Tab.Content>
-                            <Tab.Pane eventKey="overview" >
-                                <Row>
-                                    <Col xxl={9} lg={8} md={7} className="mb-md-4 mb-3">
-                                        <AudienceReviewCard />
-                                    </Col>
-                                    <Col xxl={3} lg={4} md={5} className="mb-md-4 mb-3">
-                                        <ReturningCustomersCard />
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col md={12} className="mb-md-4 mb-3">
-                                        <ActiveUserCard />
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col md={12} className="mb-md-4 mb-3">
-                                        <CustomerTable />
-                                    </Col>
-                                </Row>
-                            </Tab.Pane>
-                            <Tab.Pane eventKey="demo_nav_1" />
-                            <Tab.Pane eventKey="demo_nav_2" />
-                        </Tab.Content>
+                    <div className="pg-header-action-wrap d-flex gap-2">
+                        <Button as={Link} href="/studio/calendar" variant="outline-primary">Open calendar</Button>
+                        <Button as={Link} href="/studio/clients" variant="primary">View clients</Button>
                     </div>
-                    {/* /Page Body */}
-                </Tab.Container>
-            </Container>
-        </>
+                </div>
+            </div>
+            <div className="hk-pg-body">
+                <HkAlert variant="info" className="mb-4">
+                    This dashboard is an information-architecture foundation. Counts stay empty until the Django APIs are connected. Template demo metrics are not shown as studio data.
+                </HkAlert>
+                <Row>
+                    {overviewCards.map((card) => (
+                        <Col xl={3} md={6} key={card.title} className="mb-3">
+                            <Card className="card-border h-100">
+                                <Card.Body>
+                                    <div className="text-muted fs-7 mb-1">{card.screenId}</div>
+                                    <h5>{card.title}</h5>
+                                    <div className="display-6 mb-3">—</div>
+                                    <Button as={Link} href={card.href} variant="outline-light" size="sm">Open</Button>
+                                </Card.Body>
+                            </Card>
+                        </Col>
+                    ))}
+                </Row>
+                <Row>
+                    <Col lg={7} className="mb-3">
+                        <Card className="card-border h-100">
+                            <Card.Header>
+                                <h6 className="mb-0">Today timeline</h6>
+                            </Card.Header>
+                            <Card.Body>
+                                <PageState
+                                    variant="empty"
+                                    title="No appointments loaded"
+                                    description="The reception timeline will list confirmed bookings after the scheduling API is available."
+                                    screenId="STU-01"
+                                />
+                            </Card.Body>
+                        </Card>
+                    </Col>
+                    <Col lg={5} className="mb-3">
+                        <Card className="card-border h-100">
+                            <Card.Header>
+                                <h6 className="mb-0">Setup checklist</h6>
+                            </Card.Header>
+                            <Card.Body>
+                                <ul className="list-unstyled mb-0">
+                                    {setupItems.map((item) => (
+                                        <li key={item} className="d-flex justify-content-between border-bottom py-2">
+                                            <span>{item}</span>
+                                            <span className="text-muted fs-7">Pending</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Card.Body>
+                        </Card>
+                    </Col>
+                </Row>
+            </div>
+        </Container>
     )
 }
 
