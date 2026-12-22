@@ -1,25 +1,44 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 import CommonFooter1 from '../CommonFooter1';
 import BrandMark from '@/components/brand/BrandMark';
-import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice';
+import HkAlert from '@/components/@hk-alert/@hk-alert';
+import PageState from '@/components/feedback/PageState';
+import { authApi } from '@/lib/api';
 
-const MfaChallenge = () => {
+const MfaChallengeContent = () => {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const challengeId = searchParams.get('challengeId') || '';
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
-    const [submitted, setSubmitted] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!code.trim()) {
             setError('Enter the authenticator or recovery code.');
-            setSubmitted(false);
+            return;
+        }
+        if (!challengeId) {
+            setError('Start sign-in again to receive a new authentication challenge.');
             return;
         }
         setError('');
-        setSubmitted(true);
+        setLoading(true);
+        try {
+            await authApi.verifyMfa({ challengeId, code: code.trim() });
+            const me = await authApi.me();
+            const memberships = me.data.memberships || [];
+            router.push(memberships.length > 1 ? '/auth/workspaces' : '/dashboard');
+        } catch (err) {
+            setError(err.message || 'The authentication code is invalid.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -38,8 +57,8 @@ const MfaChallenge = () => {
                                             <Card className="card-flush">
                                                 <Card.Body>
                                                     <h4 className="text-center">Two-factor authentication</h4>
-                                                    <p className="mb-4 text-center">Enter a TOTP code or recovery code. MFA verification will be enforced by the backend.</p>
-                                                    {submitted && <BackendUnavailableNotice action="MFA verification" />}
+                                                    <p className="mb-4 text-center">Enter a TOTP code or recovery code. A session is issued only after MFA succeeds.</p>
+                                                    {error && <HkAlert variant="danger" className="mb-3">{error}</HkAlert>}
                                                     <Form.Group className="mb-3" controlId="mfa-code">
                                                         <Form.Label>Authentication code</Form.Label>
                                                         <Form.Control
@@ -51,7 +70,9 @@ const MfaChallenge = () => {
                                                         />
                                                         <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
                                                     </Form.Group>
-                                                    <Button variant="primary" type="submit" className="btn-uppercase btn-block">Verify</Button>
+                                                    <Button variant="primary" type="submit" className="btn-uppercase btn-block" disabled={loading}>
+                                                        {loading ? 'Verifying…' : 'Verify'}
+                                                    </Button>
                                                     <p className="p-xs mt-2 text-center"><Link href="/auth/login"><u>Back to sign in</u></Link></p>
                                                 </Card.Body>
                                             </Card>
@@ -67,5 +88,11 @@ const MfaChallenge = () => {
         </div>
     );
 };
+
+const MfaChallenge = () => (
+    <Suspense fallback={<PageState variant="loading" title="Loading MFA challenge" />}>
+        <MfaChallengeContent />
+    </Suspense>
+);
 
 export default MfaChallenge;

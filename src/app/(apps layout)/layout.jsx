@@ -1,12 +1,15 @@
 'use client';
 import MainLayout from '@/layout/apps-layout'
+import StudioAuthGate from '@/components/auth/StudioAuthGate'
 
 const AppsLayout = ({ children }) => {
 
     return (
-        <MainLayout>
-            {children}
-        </MainLayout>
+        <StudioAuthGate>
+            <MainLayout>
+                {children}
+            </MainLayout>
+        </StudioAuthGate>
     )
 }
 

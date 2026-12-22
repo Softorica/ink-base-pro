@@ -1,0 +1,95 @@
+const API_PREFIX = '/api/v1';
+
+function readCookie(name) {
+    if (typeof document === 'undefined') return '';
+    const match = document.cookie.split('; ').find((row) => row.startsWith(`${name}=`));
+    return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : '';
+}
+
+function requestId() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    }
+    return `req_${Date.now()}`;
+}
+
+export class ApiError extends Error {
+    constructor(message, { status, code, fields, requestId: id } = {}) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+        this.code = code;
+        this.fields = fields || {};
+        this.requestId = id;
+    }
+}
+
+export async function ensureCsrf() {
+    const existing = readCookie('inkbase_csrf');
+    if (existing) return existing;
+    const response = await fetch(`${API_PREFIX}/auth/csrf/`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'X-Request-Id': requestId() },
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new ApiError(payload?.error?.message || 'Unable to start a secure session.', {
+            status: response.status,
+            code: payload?.error?.code,
+            fields: payload?.error?.fields,
+            requestId: payload?.requestId,
+        });
+    }
+    return payload?.data?.csrfToken || readCookie('inkbase_csrf');
+}
+
+export async function apiRequest(path, { method = 'GET', body, headers } = {}) {
+    const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
+    const csrfToken = unsafe ? await ensureCsrf() : readCookie('inkbase_csrf');
+    const response = await fetch(`${API_PREFIX}${path}`, {
+        method,
+        credentials: 'include',
+        headers: {
+            Accept: 'application/json',
+            'X-Request-Id': requestId(),
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
+            ...(csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
+            ...headers,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new ApiError(payload?.error?.message || 'The request could not be completed.', {
+            status: response.status,
+            code: payload?.error?.code,
+            fields: payload?.error?.fields,
+            requestId: payload?.requestId,
+        });
+    }
+    return payload;
+}
+
+export const authApi = {
+    me: () => apiRequest('/auth/me/'),
+    register: (body) => apiRequest('/auth/register/', { method: 'POST', body }),
+    login: (body) => apiRequest('/auth/login/', { method: 'POST', body }),
+    logout: () => apiRequest('/auth/logout/', { method: 'POST', body: {} }),
+    verifyEmail: (token) => apiRequest('/auth/verify-email/', { method: 'POST', body: { token } }),
+    resendVerification: (email) => apiRequest('/auth/resend-verification/', { method: 'POST', body: { email } }),
+    requestPasswordReset: (email) => apiRequest('/auth/password-reset/', { method: 'POST', body: { email } }),
+    confirmPasswordReset: (body) => apiRequest('/auth/password-reset/confirm/', { method: 'POST', body }),
+    setupMfa: (body) => apiRequest('/auth/mfa/setup/', { method: 'POST', body: body || {} }),
+    verifyMfa: (body) => apiRequest('/auth/mfa/verify/', { method: 'POST', body }),
+};
+
+export const tenancyApi = {
+    listOrganizations: () => apiRequest('/organizations/'),
+    createOrganization: (body) => apiRequest('/organizations/', { method: 'POST', body }),
+    getOrganization: (id) => apiRequest(`/organizations/${id}/`),
+    switchOrganization: (organizationId) => apiRequest('/organizations/switch/', { method: 'POST', body: { organizationId } }),
+    listBranches: (id) => apiRequest(`/organizations/${id}/branches/`),
+    createBranch: (id, body) => apiRequest(`/organizations/${id}/branches/`, { method: 'POST', body }),
+};

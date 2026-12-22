@@ -36,7 +36,7 @@ const Dashboard = () => {
             </div>
             <div className="hk-pg-body">
                 <HkAlert variant="info" className="mb-4">
-                    This dashboard is an information-architecture foundation. Counts stay empty until the Django APIs are connected. Template demo metrics are not shown as studio data.
+                    This dashboard is an information-architecture foundation. Counts stay empty until booking and client APIs are connected. Template demo metrics are not shown as studio data.
                 </HkAlert>
                 <Row>
                     {overviewCards.map((card) => (

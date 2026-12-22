@@ -24,8 +24,8 @@ const LandingPage = () => {
                         <Col lg={5}>
                             <Card className="card-border">
                                 <Card.Body>
-                                    <h5>Phase 1 preview</h5>
-                                    <p className="text-muted mb-3">This landing page is a UI foundation. Live studio data, authentication, and payments are not connected yet.</p>
+                                    <h5>Studio access</h5>
+                                    <p className="text-muted mb-3">Create an account, verify email, and open a workspace. Live bookings, payments, and studio records come in later phases.</p>
                                     <ul className="mb-0">
                                         <li>Organization and branch workspace</li>
                                         <li>Custom services and public booking</li>

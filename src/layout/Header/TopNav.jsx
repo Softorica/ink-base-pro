@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { motion } from 'framer-motion';
 import { useGlobalStateContext } from '@/context/GolobalStateProvider';
 import { ThemeSwitcher } from '../theme-provider/theme-switcher';
+import { authApi } from '@/lib/api';
 
 
 const TopNav = () => {
@@ -189,20 +190,28 @@ const TopNav = () => {
                                                                     </Link>
                                                                 </div>
                                                             </div>
-                                                            <p className="fs-8 text-muted mb-0">Memberships load after authentication is connected.</p>
+                                                            <p className="fs-8 text-muted mb-0">Switch organizations from the workspace screen.</p>
                                                         </div>
                                                     </Dropdown.Menu>
                                                 </Dropdown>
-                                                <div className="fs-7">Authentication not connected</div>
-                                                <Link href="/auth/login" className="d-block fs-8 link-secondary">
-                                                    <u>Sign in</u>
+                                                <div className="fs-7">Signed-in studio session</div>
+                                                <Link href="/auth/workspaces" className="d-block fs-8 link-secondary">
+                                                    <u>Workspaces</u>
                                                 </Link>
                                             </div>
                                         </div>
                                     </div>
                                     <Dropdown.Divider as="div" />
-                                    <Dropdown.Item as={Link} href="/auth/login">Sign in</Dropdown.Item>
                                     <Dropdown.Item as={Link} href="/auth/workspaces">Workspaces</Dropdown.Item>
+                                    <Dropdown.Item
+                                        as="button"
+                                        onClick={async () => {
+                                            await authApi.logout();
+                                            window.location.href = '/auth/login';
+                                        }}
+                                    >
+                                        Log out
+                                    </Dropdown.Item>
                                     <Dropdown.Divider as="div" />
                                     <h6 className="dropdown-header">Studio</h6>
                                     <Dropdown.Item as={Link} href="/studio/settings">

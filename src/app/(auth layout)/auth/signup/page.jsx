@@ -1,13 +1,15 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button, Col, Container, Form, InputGroup, Row } from 'react-bootstrap';
 import CommonFooter1 from '../CommonFooter1';
 import BrandMark from '@/components/brand/BrandMark';
-import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice';
 import HkAlert from '@/components/@hk-alert/@hk-alert';
+import { authApi } from '@/lib/api';
 
 const Signup = () => {
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [form, setForm] = useState({
         name: '',
@@ -17,22 +19,48 @@ const Signup = () => {
         terms: false,
     });
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    const [formError, setFormError] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const updateField = (key, value) => {
         setForm((current) => ({ ...current, [key]: value }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const nextErrors = {};
         if (!form.name.trim()) nextErrors.name = 'Enter your full name.';
         if (!form.email.trim()) nextErrors.email = 'Enter your work email.';
         if (!form.password) nextErrors.password = 'Enter a password.';
+        if (form.password && form.password.length < 12) nextErrors.password = 'Use at least 12 characters.';
         if (form.password !== form.confirmPassword) nextErrors.confirmPassword = 'Passwords must match.';
         if (!form.terms) nextErrors.terms = 'Accept the terms to continue.';
         setErrors(nextErrors);
-        setSubmitted(Object.keys(nextErrors).length === 0);
+        setFormError('');
+        if (Object.keys(nextErrors).length) return;
+
+        setLoading(true);
+        try {
+            await authApi.register({
+                name: form.name.trim(),
+                email: form.email.trim(),
+                password: form.password,
+                confirmPassword: form.confirmPassword,
+                termsVersion: 'v4',
+            });
+            router.push(`/auth/verify-email?email=${encodeURIComponent(form.email.trim())}`);
+        } catch (error) {
+            setFormError(error.message);
+            if (error.fields) {
+                const mapped = {};
+                Object.entries(error.fields).forEach(([key, value]) => {
+                    mapped[key] = Array.isArray(value) ? value[0] : value;
+                });
+                setErrors(mapped);
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -69,7 +97,7 @@ const Signup = () => {
                                     <Row>
                                         <Col xxl={5} xl={7} lg={10} className="mx-auto">
                                             <h4 className="text-center mb-4">Create an InkBase Pro account</h4>
-                                            {submitted && <BackendUnavailableNotice action="Account creation" />}
+                                            {formError && <HkAlert variant="danger" className="mb-3">{formError}</HkAlert>}
                                             <HkAlert variant="info" className="mb-3">
                                                 Google and Microsoft signup stay unavailable until provider apps are configured.
                                             </HkAlert>
@@ -109,7 +137,9 @@ const Signup = () => {
                                                 </Form.Check.Label>
                                                 {errors.terms && <div className="invalid-feedback d-block">{errors.terms}</div>}
                                             </Form.Check>
-                                            <Button variant="primary" type="submit" className="btn-rounded btn-uppercase btn-block">Create account</Button>
+                                            <Button variant="primary" type="submit" className="btn-rounded btn-uppercase btn-block" disabled={loading}>
+                                                {loading ? 'Creating account…' : 'Create account'}
+                                            </Button>
                                             <p className="p-xs mt-2 text-center">Already a member? <Link href="/auth/login"><u>Sign in</u></Link></p>
                                         </Col>
                                     </Row>

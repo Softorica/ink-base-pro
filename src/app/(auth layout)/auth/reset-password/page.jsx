@@ -1,25 +1,56 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 import CommonFooter1 from '../CommonFooter1';
 import BrandMark from '@/components/brand/BrandMark';
-import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice';
+import HkAlert from '@/components/@hk-alert/@hk-alert';
+import PageState from '@/components/feedback/PageState';
+import { authApi } from '@/lib/api';
 
-const ResetPassword = () => {
+const ResetPasswordContent = () => {
+    const searchParams = useSearchParams();
+    const token = searchParams.get('token') || '';
     const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
-    const [submitted, setSubmitted] = useState(false);
+    const [message, setMessage] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!email.trim()) {
+        setError('');
+        setMessage('');
+        if (!token && !email.trim()) {
             setError('Enter the email for your account.');
-            setSubmitted(false);
             return;
         }
-        setError('');
-        setSubmitted(true);
+        if (token) {
+            if (password.length < 12) {
+                setError('Use at least 12 characters.');
+                return;
+            }
+            if (password !== confirmPassword) {
+                setError('Passwords must match.');
+                return;
+            }
+        }
+        setLoading(true);
+        try {
+            if (token) {
+                const payload = await authApi.confirmPasswordReset({ token, newPassword: password, confirmPassword });
+                setMessage(payload.data.message);
+            } else {
+                const payload = await authApi.requestPasswordReset(email.trim());
+                setMessage(payload.data.message);
+            }
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -38,14 +69,32 @@ const ResetPassword = () => {
                                             <Card className="card-flush">
                                                 <Card.Body>
                                                     <h4 className="text-center">Reset your password</h4>
-                                                    <p className="mb-4 text-center">Enter your email. A reset message will be sent only after the authentication backend is connected.</p>
-                                                    {submitted && <BackendUnavailableNotice action="Password reset" />}
-                                                    <Form.Group className="mb-3" controlId="reset-email">
-                                                        <Form.Label>Email</Form.Label>
-                                                        <Form.Control placeholder="Work email" type="email" value={email} isInvalid={Boolean(error)} onChange={e => setEmail(e.target.value)} />
-                                                        <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
-                                                    </Form.Group>
-                                                    <Button variant="primary" type="submit" className="btn-uppercase btn-block">Send reset link</Button>
+                                                    <p className="mb-4 text-center">
+                                                        {token ? 'Choose a new password for this account.' : 'Enter your email. If an account exists, a reset message will be sent.'}
+                                                    </p>
+                                                    {error && <HkAlert variant="danger" className="mb-3">{error}</HkAlert>}
+                                                    {message && <HkAlert variant="success" className="mb-3">{message}</HkAlert>}
+                                                    {!token && (
+                                                        <Form.Group className="mb-3" controlId="reset-email">
+                                                            <Form.Label>Email</Form.Label>
+                                                            <Form.Control placeholder="Work email" type="email" value={email} isInvalid={Boolean(error) && !email.trim()} onChange={e => setEmail(e.target.value)} />
+                                                        </Form.Group>
+                                                    )}
+                                                    {token && (
+                                                        <>
+                                                            <Form.Group className="mb-3" controlId="reset-password">
+                                                                <Form.Label>New password</Form.Label>
+                                                                <Form.Control type="password" value={password} onChange={e => setPassword(e.target.value)} />
+                                                            </Form.Group>
+                                                            <Form.Group className="mb-3" controlId="reset-confirm">
+                                                                <Form.Label>Confirm password</Form.Label>
+                                                                <Form.Control type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+                                                            </Form.Group>
+                                                        </>
+                                                    )}
+                                                    <Button variant="primary" type="submit" className="btn-uppercase btn-block" disabled={loading}>
+                                                        {loading ? 'Please wait…' : token ? 'Update password' : 'Send reset link'}
+                                                    </Button>
                                                     <p className="p-xs mt-2 text-center"><Link href="/auth/login"><u>Back to sign in</u></Link></p>
                                                 </Card.Body>
                                             </Card>
@@ -61,5 +110,11 @@ const ResetPassword = () => {
         </div>
     )
 }
+
+const ResetPassword = () => (
+    <Suspense fallback={<PageState variant="loading" title="Loading reset form" />}>
+        <ResetPasswordContent />
+    </Suspense>
+);
 
 export default ResetPassword

@@ -1,8 +1,10 @@
 # InkBase Pro
 
-InkBase Pro is a US-first tattoo studio management SaaS. This repository currently contains the Jampack Classic Next.js frontend foundation.
+InkBase Pro is a US-first tattoo studio management SaaS. This repository contains the Jampack Classic Next.js frontend and the Phase 2 Django identity/tenancy backend.
 
 ## Stack
+
+Frontend:
 
 - Next.js 15.5.7
 - React 19
@@ -10,9 +12,16 @@ InkBase Pro is a US-first tattoo studio management SaaS. This repository current
 - Bootstrap 5.3.8 and react-bootstrap
 - Jampack SCSS and DM Sans
 
-The future backend is a Django modular monolith with Django REST Framework, PostgreSQL, Redis, and Celery. That backend is not part of Phase 1.
+Backend:
 
-## Getting started
+- Python 3.13
+- Django 5.2 LTS
+- Django REST Framework
+- PostgreSQL, Redis, Celery
+- Argon2id, django-otp, django-axes
+- drf-spectacular OpenAPI
+
+## Frontend
 
 ```bash
 npm install
@@ -21,10 +30,54 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Phase 1 status
+The Next.js app rewrites `/api/v1/*` to the Django origin in `DJANGO_API_ORIGIN` (default `http://127.0.0.1:8000`).
 
-Phase 1 delivers product branding, marketing pages, authentication UI foundations, studio navigation, and a dashboard information architecture. Authentication, payments, and studio records are not live. Forms do not create accounts or sessions.
+## Backend
+
+Local services:
+
+```bash
+docker compose -f backend/docker-compose.yml up -d
+```
+
+This starts PostgreSQL on host port `5433`, Redis on `6379`, and Mailpit on `8025`.
+
+```bash
+cd backend
+copy .env.example .env
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements/local.txt
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py prepare_rls_role
+.venv\Scripts\python manage.py runserver 127.0.0.1:8000
+```
+
+OpenAPI docs: [http://127.0.0.1:8000/api/v1/docs/](http://127.0.0.1:8000/api/v1/docs/)
+
+Mailpit inbox: [http://127.0.0.1:8025](http://127.0.0.1:8025)
+
+Tests:
+
+```bash
+.venv\Scripts\python -m pytest
+```
+
+Local settings send verification and reset mail inline. For a non-eager deployment, start a Celery worker:
+
+```bash
+.venv\Scripts\celery -A config worker -l info
+```
+
+## Phase status
+
+Phase 1 delivered branding, marketing pages, auth UI foundations, studio navigation, and dashboard IA.
+
+Phase 2 adds real registration, email verification, cookie sessions, password reset, MFA foundation, organizations, branches, and tenant isolation. Onboarding, bookings, finance, inventory, and live OAuth remain later phases.
+
+Google and Microsoft sign-in stay disabled until real application credentials exist.
+
+GitHub `main` currently deploys the Next.js frontend to Netlify. Django, PostgreSQL, Redis, and Celery need a separate host before production authentication can run on the public site.
 
 ## Product documentation
 
-Approved v4 documents live in `docs/product/`.
+Approved v4 documents live in `docs/product/`. Phase 2 notes live in `docs/phase-2/`.

@@ -1,28 +1,60 @@
 'use client'
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Col, Container, Form, InputGroup, Row } from 'react-bootstrap';
 import BrandMark from '@/components/brand/BrandMark';
-import BackendUnavailableNotice from '@/components/auth/BackendUnavailableNotice';
 import HkAlert from '@/components/@hk-alert/@hk-alert';
+import PageState from '@/components/feedback/PageState';
+import { authApi } from '@/lib/api';
 
 import logoutImg from '@/assets/img/macaroni-logged-out.png';
 
 const Login = () => {
+    const router = useRouter();
+    const searchParams = useSearchParams();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [rememberMe, setRememberMe] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [formError, setFormError] = useState('');
     const [fieldErrors, setFieldErrors] = useState({});
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const nextErrors = {};
         if (!email.trim()) nextErrors.email = 'Enter your email.';
         if (!password) nextErrors.password = 'Enter your password.';
         setFieldErrors(nextErrors);
-        setSubmitted(Object.keys(nextErrors).length === 0);
+        setFormError('');
+        if (Object.keys(nextErrors).length) return;
+
+        setLoading(true);
+        try {
+            const payload = await authApi.login({ email: email.trim(), password, rememberMe });
+            if (payload.data.mfaRequired) {
+                router.push(`/auth/mfa?challengeId=${encodeURIComponent(payload.data.challengeId)}`);
+                return;
+            }
+            const nextPath = searchParams.get('next');
+            const memberships = (await authApi.me()).data.memberships || [];
+            if (memberships.length > 1) {
+                router.push('/auth/workspaces');
+                return;
+            }
+            router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/dashboard');
+        } catch (error) {
+            if (error.code === 'EMAIL_UNVERIFIED') {
+                router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim())}`);
+                return;
+            }
+            setFormError(error.message || 'Invalid email or password.');
+            if (error.fields) setFieldErrors(error.fields);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -40,9 +72,9 @@ const Login = () => {
                                         <Col xl={7} sm={10} className="mx-auto">
                                             <div className="text-center mb-4">
                                                 <h4>Sign in to InkBase Pro</h4>
-                                                <p>Use your studio email and password. Sessions will be issued by the backend in a later phase.</p>
+                                                <p>Use your studio email and password. Sessions are issued by the Django API.</p>
                                             </div>
-                                            {submitted && <BackendUnavailableNotice action="Sign in" />}
+                                            {formError && <HkAlert variant="danger" className="mb-3">{formError}</HkAlert>}
                                             <Row className="gx-3">
                                                 <Col as={Form.Group} lg={12} className="mb-3" controlId="login-email">
                                                     <Form.Label>Email</Form.Label>
@@ -81,11 +113,13 @@ const Login = () => {
                                             </Row>
                                             <div className="d-flex justify-content-center">
                                                 <Form.Check id="logged_in" className="form-check-sm mb-3" >
-                                                    <Form.Check.Input type="checkbox" />
+                                                    <Form.Check.Input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} />
                                                     <Form.Check.Label className="text-muted fs-7">Keep me signed in</Form.Check.Label>
                                                 </Form.Check>
                                             </div>
-                                            <Button variant="primary" type="submit" className="btn-uppercase btn-block">Sign in</Button>
+                                            <Button variant="primary" type="submit" className="btn-uppercase btn-block" disabled={loading}>
+                                                {loading ? 'Signing in…' : 'Sign in'}
+                                            </Button>
                                             <div className="title-sm title-wth-divider divider-center my-4"><span>Or continue with</span></div>
                                             <Button variant="outline-secondary" className="btn-block mb-2" disabled>
                                                 Continue with Google
@@ -130,4 +164,10 @@ const Login = () => {
     )
 }
 
-export default Login
+const LoginPage = () => (
+    <Suspense fallback={<PageState variant="loading" title="Loading sign in" />}>
+        <Login />
+    </Suspense>
+);
+
+export default LoginPage
