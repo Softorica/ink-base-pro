@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.identity",
     "apps.tenancy",
     "apps.audit",
+    "apps.platform",
 ]
 
 MIDDLEWARE = [
@@ -85,7 +86,7 @@ DATABASES = {
         "USER": os.getenv("POSTGRES_USER", "inkbase"),
         "PASSWORD": os.getenv("POSTGRES_PASSWORD", "inkbase_dev_only"),
         "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
-        "PORT": os.getenv("POSTGRES_PORT", "5433"),
+        "PORT": os.getenv("POSTGRES_PORT", "55432"),
         "CONN_MAX_AGE": 60,
     }
 }
@@ -157,7 +158,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "InkBase Pro API",
-    "DESCRIPTION": "Phase 2 identity and tenancy API.",
+    "DESCRIPTION": "InkBase Pro identity, tenancy, and platform administration API.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

@@ -35,6 +35,8 @@ def serialize_user(user):
         "name": user.full_name,
         "emailVerified": user.is_email_verified,
         "mfaEnabled": user.mfa_enabled,
+        "platformRole": user.platform_role or None,
+        "identityKind": user.identity_kind or None,
         "createdAt": user.created_at.isoformat().replace("+00:00", "Z"),
     }
 

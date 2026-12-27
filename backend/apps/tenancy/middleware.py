@@ -8,19 +8,23 @@ class TenantContextMiddleware:
     def __call__(self, request):
         organization_id = ""
         user_id = ""
+        platform_admin = ""
         if getattr(request, "user", None) is not None and request.user.is_authenticated:
             user_id = str(request.user.id)
             organization_id = request.session.get("active_organization_id") or ""
+            if getattr(request.user, "is_super_admin", False):
+                platform_admin = "true"
         request.organization_id = organization_id or None
-        self._set_db_context(organization_id, user_id)
+        self._set_db_context(organization_id, user_id, platform_admin)
         try:
             return self.get_response(request)
         finally:
-            self._set_db_context("", "")
+            self._set_db_context("", "", "")
 
-    def _set_db_context(self, organization_id, user_id):
+    def _set_db_context(self, organization_id, user_id, platform_admin):
         if connection.vendor != "postgresql":
             return
         with connection.cursor() as cursor:
             cursor.execute("SELECT set_config('app.organization_id', %s, false)", [organization_id])
             cursor.execute("SELECT set_config('app.user_id', %s, false)", [user_id])
+            cursor.execute("SELECT set_config('app.platform_admin', %s, false)", [platform_admin])

@@ -9,12 +9,22 @@ from apps.identity.managers import UserManager
 
 
 class User(AbstractBaseUser, PermissionsMixin):
+    class PlatformRole(models.TextChoices):
+        NONE = "", "None"
+        SUPER_ADMIN = "super_admin", "Super Admin"
+
+    class IdentityKind(models.TextChoices):
+        STUDIO = "", "Studio user"
+        CLIENT = "client", "Client"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     mfa_enabled = models.BooleanField(default=False)
     terms_version = models.CharField(max_length=32, blank=True)
+    platform_role = models.CharField(max_length=32, choices=PlatformRole.choices, blank=True, default="")
+    identity_kind = models.CharField(max_length=20, choices=IdentityKind.choices, blank=True, default="")
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -36,6 +46,14 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_email_verified(self):
         return self.email_verified_at is not None
+
+    @property
+    def is_super_admin(self):
+        return self.platform_role == self.PlatformRole.SUPER_ADMIN
+
+    @property
+    def is_client(self):
+        return self.identity_kind == self.IdentityKind.CLIENT
 
     def mark_verified(self):
         self.email_verified_at = timezone.now()

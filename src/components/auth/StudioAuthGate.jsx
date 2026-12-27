@@ -17,12 +17,26 @@ const StudioAuthGate = ({ children }) => {
             .then((payload) => {
                 if (cancelled) return;
                 const memberships = payload?.data?.memberships || [];
+                if (payload?.data?.platformRole === 'super_admin') {
+                    router.replace('/platform');
+                    return;
+                }
+                if (payload?.data?.identityKind === 'client') {
+                    router.replace('/portal');
+                    return;
+                }
                 if (!payload?.data?.emailVerified) {
                     router.replace('/auth/verify-email');
                     return;
                 }
                 if (!memberships.length && pathname !== '/auth/workspaces') {
                     router.replace('/auth/workspaces');
+                    return;
+                }
+                const usable = memberships.filter((item) => item.status !== 'suspended');
+                if (memberships.length && !usable.length) {
+                    setStatus('denied');
+                    setMessage('This studio is suspended. Contact InkBase Pro support.');
                     return;
                 }
                 setStatus('ready');

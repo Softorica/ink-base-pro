@@ -8,6 +8,7 @@ import BrandMark from '@/components/brand/BrandMark';
 import HkAlert from '@/components/@hk-alert/@hk-alert';
 import PageState from '@/components/feedback/PageState';
 import { authApi } from '@/lib/api';
+import { landingPath } from '@/lib/landing';
 
 const MfaChallengeContent = () => {
     const router = useRouter();
@@ -32,8 +33,13 @@ const MfaChallengeContent = () => {
         try {
             await authApi.verifyMfa({ challengeId, code: code.trim() });
             const me = await authApi.me();
-            const memberships = me.data.memberships || [];
-            router.push(memberships.length > 1 ? '/auth/workspaces' : '/dashboard');
+            const nextPath = searchParams.get('next');
+            if (nextPath === '/platform' && me.data.platformRole !== 'super_admin') {
+                await authApi.logout();
+                setError('This account cannot access the platform console.');
+                return;
+            }
+            router.push(landingPath(me.data));
         } catch (err) {
             setError(err.message || 'The authentication code is invalid.');
         } finally {

@@ -21,7 +21,15 @@ const WorkspaceSwitcher = () => {
     const load = async () => {
         setStatus('loading');
         try {
-            await authApi.me();
+            const me = (await authApi.me()).data;
+            if (me.platformRole === 'super_admin') {
+                router.replace('/platform');
+                return;
+            }
+            if (me.identityKind === 'client') {
+                router.replace('/portal');
+                return;
+            }
             const payload = await tenancyApi.listOrganizations();
             setMemberships(payload.data || []);
             setStatus((payload.data || []).length ? 'ready' : 'empty');

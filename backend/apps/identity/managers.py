@@ -16,14 +16,36 @@ class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", False)
         extra_fields.setdefault("is_superuser", False)
+        extra_fields["platform_role"] = extra_fields.get("platform_role") or ""
+        extra_fields["identity_kind"] = ""
+        if extra_fields["platform_role"]:
+            raise ValueError("Public user creation cannot grant a platform role.")
         return self._create_user(email, password, **extra_fields)
 
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        extra_fields.setdefault("platform_role", "")
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
         if extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_superuser=True.")
+        extra_fields.setdefault("platform_role", "")
+        return self._create_user(email, password, **extra_fields)
+
+    def create_platform_admin(self, email, password=None, **extra_fields):
+        extra_fields["platform_role"] = "super_admin"
+        extra_fields.setdefault("identity_kind", "")
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        extra_fields.setdefault("is_active", True)
+        return self._create_user(email, password, **extra_fields)
+
+    def create_client_user(self, email, password=None, **extra_fields):
+        extra_fields["identity_kind"] = "client"
+        extra_fields["platform_role"] = ""
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        extra_fields.setdefault("is_active", True)
         return self._create_user(email, password, **extra_fields)

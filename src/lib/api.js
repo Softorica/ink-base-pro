@@ -93,3 +93,21 @@ export const tenancyApi = {
     listBranches: (id) => apiRequest(`/organizations/${id}/branches/`),
     createBranch: (id, body) => apiRequest(`/organizations/${id}/branches/`, { method: 'POST', body }),
 };
+
+export const platformApi = {
+    login: (body) => apiRequest('/platform/auth/login/', { method: 'POST', body }),
+    dashboard: () => apiRequest('/platform/dashboard/'),
+    listStudios: ({ q = '', status = '', page = 1 } = {}) => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (status) params.set('status', status);
+        if (page) params.set('page', String(page));
+        const query = params.toString();
+        return apiRequest(`/platform/studios/${query ? `?${query}` : ''}`);
+    },
+    getStudio: (id) => apiRequest(`/platform/studios/${id}/`),
+    changeStudioStatus: (id, body) => apiRequest(`/platform/studios/${id}/status/`, { method: 'POST', body }),
+    subscriptions: () => apiRequest('/platform/subscriptions/'),
+    settings: () => apiRequest('/platform/settings/'),
+    reports: () => apiRequest('/platform/reports/'),
+};

@@ -63,6 +63,8 @@ def get_organization_for_user(user, organization_id):
 
 
 def create_organization(*, user, owner_type, legal_name, display_name, request):
+    if getattr(user, "is_client", False):
+        raise ApiError("FORBIDDEN", "Client accounts cannot create a studio.", status.HTTP_403_FORBIDDEN)
     if not user.is_email_verified:
         raise ApiError("EMAIL_UNVERIFIED", "Verify your email before creating an organization.", status.HTTP_403_FORBIDDEN)
     with transaction.atomic():

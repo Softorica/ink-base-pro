@@ -14,3 +14,10 @@ CACHES = {
 AXES_ENABLED = True
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,  # noqa: F405
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": "1000/min",
+        "anon": "1000/min",
+    },
+}

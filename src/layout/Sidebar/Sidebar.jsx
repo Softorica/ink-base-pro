@@ -10,7 +10,7 @@ import { useGlobalStateContext } from '@/context/GolobalStateProvider';
 import { usePathname } from 'next/navigation';
 import { useTheme } from '../theme-provider/theme-provider';
 
-const Sidebar = () => {
+const Sidebar = ({ menu = SidebarMenu, callout } = {}) => {
     const { dispatch } = useGlobalStateContext();
     const [activeMenu, setActiveMenu] = useState();
     const [activeSubMenu, setActiveSubMenu] = useState();
@@ -34,7 +34,7 @@ const Sidebar = () => {
                 {/* Main Menu */}
                 <SimpleBar className="nicescroll-bar">
                     <div className="menu-content-wrap">
-                        {SidebarMenu.map((routes, index) => (
+                        {menu.map((routes, index) => (
                             <React.Fragment key={index}>
                                 <div className="menu-group" >
                                     {routes.group && <div className="nav-header" >
@@ -152,9 +152,9 @@ const Sidebar = () => {
 
                         <Card bg={theme === 'dark' ? 'dark' : 'orange-light-5'} className="callout card-flush  text-center w-220p mx-auto">
                             <Card.Body>
-                                <h5 className="h5">Studio setup</h5>
-                                <Card.Text className="p-sm">Phase 1 shows the InkBase Pro shell. Live bookings and clients require the backend phase.</Card.Text>
-                                <Button variant="primary" href="/auth/signup" className="btn-block">Create studio</Button>
+                                <h5 className="h5">{callout?.title || 'Studio setup'}</h5>
+                                <Card.Text className="p-sm">{callout?.text || 'Phase 1 shows the InkBase Pro shell. Live bookings and clients require the backend phase.'}</Card.Text>
+                                <Button variant="primary" href={callout?.href || '/auth/signup'} className="btn-block">{callout?.action || 'Create studio'}</Button>
                             </Card.Body>
                         </Card>
                     </div>

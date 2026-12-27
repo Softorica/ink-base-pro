@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import SimpleBar from 'simplebar-react';
 import { AlignLeft, Bell, Inbox, Search, Settings } from 'react-feather';
 import { Button, Container, Dropdown, Form, InputGroup, Nav, Navbar } from 'react-bootstrap';
@@ -13,6 +14,8 @@ import { authApi } from '@/lib/api';
 const TopNav = () => {
 
     const { states, dispatch } = useGlobalStateContext();
+    const pathname = usePathname();
+    const platformConsole = pathname?.startsWith('/platform');
     const [showDropdown, setShowDropdown] = useState(false);
     const [searchValue, setSearchValue] = useState("")
 
@@ -202,12 +205,12 @@ const TopNav = () => {
                                         </div>
                                     </div>
                                     <Dropdown.Divider as="div" />
-                                    <Dropdown.Item as={Link} href="/auth/workspaces">Workspaces</Dropdown.Item>
+                                    {!platformConsole && <Dropdown.Item as={Link} href="/auth/workspaces">Workspaces</Dropdown.Item>}
                                     <Dropdown.Item
                                         as="button"
                                         onClick={async () => {
                                             await authApi.logout();
-                                            window.location.href = '/auth/login';
+                                            window.location.href = platformConsole ? '/auth/super-admin' : '/auth/login';
                                         }}
                                     >
                                         Log out

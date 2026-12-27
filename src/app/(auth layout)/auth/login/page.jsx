@@ -8,6 +8,7 @@ import BrandMark from '@/components/brand/BrandMark';
 import HkAlert from '@/components/@hk-alert/@hk-alert';
 import PageState from '@/components/feedback/PageState';
 import { authApi } from '@/lib/api';
+import { landingPath } from '@/lib/landing';
 
 import logoutImg from '@/assets/img/macaroni-logged-out.png';
 
@@ -39,12 +40,13 @@ const Login = () => {
                 return;
             }
             const nextPath = searchParams.get('next');
-            const memberships = (await authApi.me()).data.memberships || [];
-            if (memberships.length > 1) {
-                router.push('/auth/workspaces');
+            const me = (await authApi.me()).data;
+            const destination = landingPath(me);
+            if (destination === '/platform' || destination === '/portal' || destination === '/auth/workspaces') {
+                router.push(destination);
                 return;
             }
-            router.push(nextPath && nextPath.startsWith('/') ? nextPath : '/dashboard');
+            router.push(nextPath && nextPath.startsWith('/') && !nextPath.startsWith('/platform') && nextPath !== '/portal' ? nextPath : destination);
         } catch (error) {
             if (error.code === 'EMAIL_UNVERIFIED') {
                 router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim())}`);

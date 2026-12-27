@@ -40,7 +40,7 @@ Local services:
 docker compose -f backend/docker-compose.yml up -d
 ```
 
-This starts PostgreSQL on host port `5433`, Redis on `6379`, and Mailpit on `8025`.
+This starts PostgreSQL on host port `55432`, Redis on `6379`, and Mailpit on `8025`. Port `55432` avoids the Windows reserved range that can block `5433`.
 
 ```bash
 cd backend
@@ -73,6 +73,22 @@ Local settings send verification and reset mail inline. For a non-eager deployme
 Phase 1 delivered branding, marketing pages, auth UI foundations, studio navigation, and dashboard IA.
 
 Phase 2 adds real registration, email verification, cookie sessions, password reset, MFA foundation, organizations, branches, and tenant isolation. Onboarding, bookings, finance, inventory, and live OAuth remain later phases.
+
+Create the first Super Admin from `backend/`:
+
+```bash
+.venv\Scripts\python manage.py create_super_admin
+```
+
+The command asks for the email and password and does not print the password. Sign in at [http://localhost:3000/auth/super-admin](http://localhost:3000/auth/super-admin). Django `createsuperuser` does not grant InkBase Super Admin access.
+
+Create the five local demo accounts from `backend/`:
+
+```bash
+.venv\Scripts\python manage.py seed_demo_users
+```
+
+The seed command is development-only. It refuses to run when `DEBUG` is False unless `--allow-demo-seed` is passed, and it never prints passwords.
 
 Google and Microsoft sign-in stay disabled until real application credentials exist.
 

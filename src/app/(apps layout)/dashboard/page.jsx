@@ -1,8 +1,11 @@
 "use client"
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Card, Col, Container, Row } from 'react-bootstrap';
 import PageState from '@/components/feedback/PageState';
 import HkAlert from '@/components/@hk-alert/@hk-alert';
+import { authApi } from '@/lib/api';
+import { roleLabel } from '@/lib/landing';
 
 const overviewCards = [
     { title: "Today's appointments", screenId: 'STU-02', href: '/studio/calendar' },
@@ -20,6 +23,22 @@ const setupItems = [
 ];
 
 const Dashboard = () => {
+    const [membership, setMembership] = useState(null);
+
+    useEffect(() => {
+        authApi.me()
+            .then((payload) => {
+                const memberships = payload?.data?.memberships || [];
+                setMembership(memberships[0] || null);
+            })
+            .catch(() => {
+                setMembership(null);
+            });
+    }, []);
+
+    const role = membership?.role;
+    const roleName = roleLabel(role);
+
     return (
         <Container fluid="xxl" >
             <div className="hk-pg-header pt-7">
@@ -38,6 +57,15 @@ const Dashboard = () => {
                 <HkAlert variant="info" className="mb-4">
                     This dashboard is an information-architecture foundation. Counts stay empty until booking and client APIs are connected. Template demo metrics are not shown as studio data.
                 </HkAlert>
+                {membership && (
+                    <HkAlert variant="warning" className="mb-4">
+                        Signed in as {roleName}
+                        {membership.displayName ? ` at ${membership.displayName}` : ''}.
+                        {role === 'owner'
+                            ? ' Dedicated Studio Owner modules are not built yet. This shared studio shell is the current landing page.'
+                            : ` A dedicated ${roleName.toLowerCase()} dashboard is not built yet. This shared studio shell is the current landing page.`}
+                    </HkAlert>
+                )}
                 <Row>
                     {overviewCards.map((card) => (
                         <Col xl={3} md={6} key={card.title} className="mb-3">

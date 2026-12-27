@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: inkbase
       POSTGRES_PASSWORD: inkbase_dev_only
     ports:
-      - "5433:5432"
+      - "55432:5432"
     volumes:
       - inkbase_pg:/var/lib/postgresql
     healthcheck:

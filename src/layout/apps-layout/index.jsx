@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { useWindowWidth } from "@react-hook/window-size";
 import Sidebar from "../Sidebar/Sidebar";
 
-const MainLayout = ({ children }) => {
+const MainLayout = ({ children, menu, callout }) => {
     const { states, dispatch } = useGlobalStateContext();
     const pathName = usePathname();
     const appRoutes = pathName.match('/apps/');
@@ -45,7 +45,7 @@ const MainLayout = ({ children }) => {
                 {/* Top Navbar */}
                 <TopNav />
                 {/* Vertical Nav */}
-                <Sidebar />
+                <Sidebar menu={menu} callout={callout} />
                 {/* <VerticalNav /> */}
                 <div className={classNames("hk-pg-wrapper", { "pb-0": appRoutes })} > {/* { "pb-0": appRoutes } */}
                     {children}

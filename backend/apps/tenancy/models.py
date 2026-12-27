@@ -19,6 +19,8 @@ class Organization(models.Model):
     legal_name = models.CharField(max_length=180)
     display_name = models.CharField(max_length=180)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SETUP_PENDING)
+    status_reason = models.CharField(max_length=255, blank=True)
+    status_changed_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
