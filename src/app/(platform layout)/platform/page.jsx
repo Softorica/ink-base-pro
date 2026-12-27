@@ -169,14 +169,15 @@ const PlatformDashboard = () => {
                         <Row>
                             <Col lg={6} className="mb-3">
                                 <Card className="card-border h-100">
-                                    <Card.Header><h6 className="mb-0">Subscription and plan overview</h6></Card.Header>
+                                    <Card.Header className="d-flex justify-content-between align-items-center">
+                                        <h6 className="mb-0">Subscription and plan overview</h6>
+                                        <Button as={Link} href="/platform/subscriptions" size="sm" variant="outline-light">Open billing</Button>
+                                    </Card.Header>
                                     <Card.Body>
-                                        <PageState
-                                            variant="unavailable"
-                                            title="Subscriptions unavailable"
-                                            description={data.subscriptions?.message || data.plans?.message}
-                                            screenId="ADM-01"
-                                        />
+                                        <p className="mb-2">Local subscription records: <strong>{data.subscriptions?.total ?? 0}</strong></p>
+                                        <p className="mb-2">Local plan catalog records: <strong>{data.plans?.total ?? 0}</strong></p>
+                                        <p className="mb-2">Trial {data.subscriptions?.counts?.trial ?? 0} · Active {data.subscriptions?.counts?.active ?? 0} · Past due {data.subscriptions?.counts?.past_due ?? 0}</p>
+                                        <HkAlert variant="warning" className="mb-0">{data.subscriptions?.message}</HkAlert>
                                     </Card.Body>
                                 </Card>
                             </Col>

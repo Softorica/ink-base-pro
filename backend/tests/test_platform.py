@@ -87,8 +87,11 @@ def test_super_admin_login_and_dashboard(csrf_client):
     assert payload["totalStudios"] == 0
     assert payload["setupPendingStudios"] == 0
     assert payload["recentStudios"] == []
-    assert payload["subscriptions"]["available"] is False
-    assert payload["plans"]["available"] is False
+    assert payload["subscriptions"]["available"] is True
+    assert payload["subscriptions"]["stripeConfigured"] is False
+    assert payload["subscriptions"]["total"] == 0
+    assert payload["plans"]["available"] is True
+    assert payload["plans"]["total"] == 0
     assert payload["incidents"]["available"] is False
     assert payload["supportFlags"]["available"] is False
     assert payload["paymentHealth"]["available"] is False
@@ -151,6 +154,9 @@ def test_normal_user_cannot_use_platform_login_or_apis(csrf_client):
         "/api/v1/platform/dashboard/",
         "/api/v1/platform/studios/",
         "/api/v1/platform/subscriptions/",
+        "/api/v1/platform/plans/",
+        "/api/v1/platform/subscriptions/records/",
+        "/api/v1/platform/billing/invoices/",
         "/api/v1/platform/settings/",
         "/api/v1/platform/reports/",
     ):
@@ -365,5 +371,7 @@ def test_platform_reports_and_settings_require_super_admin(csrf_client):
     assert reports.status_code == 200
     assert reports.data["data"]["superAdmins"] == 1
     assert subscriptions.status_code == 200
-    assert subscriptions.data["data"]["available"] is False
+    assert subscriptions.data["data"]["available"] is True
+    assert subscriptions.data["data"]["stripeConfigured"] is False
     assert subscriptions.data["data"]["records"] == []
+    assert subscriptions.data["data"]["invoices"] == []

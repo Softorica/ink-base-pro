@@ -8,6 +8,8 @@ from apps.audit.models import AuditEvent
 from apps.audit.services import record_event
 from apps.common.exceptions import ApiError
 from apps.identity.models import User
+from apps.platform import billing
+from apps.platform.models import StudioSubscription
 from apps.tenancy.models import Branch, Organization, OrganizationMembership
 
 
@@ -67,7 +69,17 @@ def serialize_studio(organization, include_detail=False):
                 action__startswith="platform.studio.",
             )[:10]
         ]
-        payload["plan"] = {"available": False, "message": PLAN_UNAVAILABLE}
+        subscription = StudioSubscription.objects.select_related("plan").filter(organization=organization).first()
+        if subscription is None:
+            payload["plan"] = {"available": False, "message": "No subscription record exists for this studio."}
+        else:
+            payload["plan"] = {
+                "available": True,
+                "subscriptionId": str(subscription.id),
+                "planName": subscription.plan.name,
+                "status": subscription.status,
+                "trialEndsAt": billing._iso(subscription.trial_ends_at),
+            }
         payload["support"] = {"available": False, "message": SUPPORT_UNAVAILABLE}
     return payload
 
@@ -90,6 +102,7 @@ def dashboard_summary():
         "active": studios.filter(status=Organization.Status.ACTIVE).count(),
         "suspended": studios.filter(status=Organization.Status.SUSPENDED).count(),
     }
+    overview = billing.subscription_overview()
     recent_studios = [
         {
             "id": str(organization.id),
@@ -112,13 +125,16 @@ def dashboard_summary():
         "studiosByStatus": studios_by_status,
         "recentStudios": recent_studios,
         "subscriptions": {
-            "available": False,
-            "message": SUBSCRIPTION_UNAVAILABLE,
-            "total": 0,
+            "available": True,
+            "stripeConfigured": overview["stripeConfigured"],
+            "message": overview["message"],
+            "total": overview["counts"]["total"],
+            "counts": overview["counts"],
         },
         "plans": {
-            "available": False,
-            "message": PLAN_UNAVAILABLE,
+            "available": True,
+            "message": billing.PLAN_CATALOG_NOTE,
+            "total": len(overview["plans"]),
         },
         "incidents": {
             "available": False,
@@ -188,12 +204,7 @@ def change_studio_status(*, studio_id, new_status, reason, actor, request):
 
 
 def subscription_overview():
-    return {
-        "available": False,
-        "message": SUBSCRIPTION_UNAVAILABLE,
-        "plans": [],
-        "records": [],
-    }
+    return billing.subscription_overview()
 
 
 def platform_settings():
@@ -227,8 +238,10 @@ def platform_reports():
         "superAdmins": User.objects.filter(platform_role=User.PlatformRole.SUPER_ADMIN).count(),
         "totalBranches": Branch.objects.count(),
         "subscriptions": {
-            "available": False,
-            "message": SUBSCRIPTION_UNAVAILABLE,
+            "available": True,
+            "stripeConfigured": billing.stripe_configured(),
+            "message": billing.billing_status_message(),
+            "counts": billing.subscription_overview()["counts"],
         },
         "recentAdminActions": [
             serialize_activity(event)

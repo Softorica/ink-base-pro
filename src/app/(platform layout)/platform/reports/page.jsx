@@ -67,7 +67,16 @@ const ReportsPage = () => {
                         <Card className="card-border mb-3">
                             <Card.Header><h6 className="mb-0">Subscriptions</h6></Card.Header>
                             <Card.Body>
-                                <PageState variant="unavailable" title="Subscription reporting unavailable" description={data.subscriptions.message} />
+                                <Table responsive className="mb-3">
+                                    <tbody>
+                                        <tr><th>Trial</th><td>{data.subscriptions.counts?.trial ?? 0}</td></tr>
+                                        <tr><th>Active</th><td>{data.subscriptions.counts?.active ?? 0}</td></tr>
+                                        <tr><th>Past due</th><td>{data.subscriptions.counts?.past_due ?? 0}</td></tr>
+                                        <tr><th>Cancelled</th><td>{data.subscriptions.counts?.cancelled ?? 0}</td></tr>
+                                        <tr><th>Expired</th><td>{data.subscriptions.counts?.expired ?? 0}</td></tr>
+                                    </tbody>
+                                </Table>
+                                <PageState variant="unavailable" title="Stripe Billing unavailable" description={data.subscriptions.message} />
                             </Card.Body>
                         </Card>
                         <Card className="card-border">

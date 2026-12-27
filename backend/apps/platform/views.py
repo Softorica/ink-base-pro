@@ -6,9 +6,15 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import services
+from apps.platform import billing, services
 from apps.platform.permissions import IsSuperAdmin
-from apps.platform.serializers import StudioStatusSerializer
+from apps.platform.serializers import (
+    PlanWriteSerializer,
+    StudioStatusSerializer,
+    SubscriptionStatusSerializer,
+    TrialPlanChangeSerializer,
+    TrialStartSerializer,
+)
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework import status
 
@@ -89,6 +95,113 @@ class PlatformSubscriptionView(APIView):
 
     def get(self, request):
         return success_response(request, services.subscription_overview())
+
+
+class PlatformPlanListCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, billing.list_plans())
+
+    def post(self, request):
+        serializer = PlanWriteSerializer(data=request.data, context={"creating": True})
+        serializer.is_valid(raise_exception=True)
+        data = billing.create_plan(data=serializer.validated_data, actor=request.user, request=request)
+        return success_response(request, data, status=201)
+
+
+class PlatformPlanDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def patch(self, request, plan_id):
+        serializer = PlanWriteSerializer(data=request.data, context={"creating": False})
+        serializer.is_valid(raise_exception=True)
+        data = billing.update_plan(
+            plan_id=plan_id,
+            data=serializer.validated_data,
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformSubscriptionRecordListCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = billing.list_subscriptions(
+            query=(request.query_params.get("q") or "").strip(),
+            status_filter=(request.query_params.get("status") or "").strip(),
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        payload = [billing.serialize_subscription(item) for item in page]
+        return paginator.get_paginated_response(payload)
+
+    def post(self, request):
+        serializer = TrialStartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = billing.start_trial(
+            organization_id=serializer.validated_data["organizationId"],
+            plan_id=serializer.validated_data["planId"],
+            trial_ends_at=serializer.validated_data["trialEndsAt"],
+            billing_email=serializer.validated_data.get("billingEmail") or "",
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data, status=201)
+
+
+class PlatformSubscriptionRecordDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request, subscription_id):
+        subscription = billing.get_subscription(subscription_id)
+        return success_response(request, billing.serialize_subscription(subscription, include_detail=True))
+
+
+class PlatformSubscriptionStatusView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, subscription_id):
+        serializer = SubscriptionStatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = billing.change_subscription_status(
+            subscription_id=subscription_id,
+            new_status=serializer.validated_data["status"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformSubscriptionPlanChangeView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, subscription_id):
+        serializer = TrialPlanChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = billing.change_trial_plan(
+            subscription_id=subscription_id,
+            plan_id=serializer.validated_data["planId"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformBillingInvoiceListView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = billing.list_invoices()
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        payload = [billing.serialize_invoice(item) for item in page]
+        return paginator.get_paginated_response(payload)
 
 
 class PlatformSettingsView(APIView):

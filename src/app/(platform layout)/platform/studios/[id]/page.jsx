@@ -263,12 +263,23 @@ const StudioDetailPage = () => {
                             <Card className="card-border mb-3">
                                 <Card.Header><h6 className="mb-0">Plan</h6></Card.Header>
                                 <Card.Body>
-                                    <PageState
-                                        variant="unavailable"
-                                        title="Plan unavailable"
-                                        description={studio.plan?.message || 'Plan catalog and entitlements are not connected yet.'}
-                                        screenId="ADM-02"
-                                    />
+                                    {studio.plan?.available ? (
+                                        <>
+                                            <p className="mb-1"><strong>Plan:</strong> {studio.plan.planName}</p>
+                                            <p className="mb-1"><strong>Status:</strong> {studio.plan.status}</p>
+                                            <p className="mb-3"><strong>Trial ends:</strong> {formatWhen(studio.plan.trialEndsAt)}</p>
+                                            <Button as={Link} href={`/platform/subscriptions/${studio.plan.subscriptionId}`} size="sm" variant="outline-primary">
+                                                Open subscription
+                                            </Button>
+                                        </>
+                                    ) : (
+                                        <PageState
+                                            variant="empty"
+                                            title="No subscription record"
+                                            description={studio.plan?.message || 'No subscription record exists for this studio.'}
+                                            screenId="ADM-02"
+                                        />
+                                    )}
                                 </Card.Body>
                             </Card>
                             <Card className="card-border">

@@ -108,6 +108,22 @@ export const platformApi = {
     getStudio: (id) => apiRequest(`/platform/studios/${id}/`),
     changeStudioStatus: (id, body) => apiRequest(`/platform/studios/${id}/status/`, { method: 'POST', body }),
     subscriptions: () => apiRequest('/platform/subscriptions/'),
+    listPlans: () => apiRequest('/platform/plans/'),
+    createPlan: (body) => apiRequest('/platform/plans/', { method: 'POST', body }),
+    updatePlan: (id, body) => apiRequest(`/platform/plans/${id}/`, { method: 'PATCH', body }),
+    listSubscriptionRecords: ({ q = '', status = '', page = 1 } = {}) => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (status) params.set('status', status);
+        if (page) params.set('page', String(page));
+        const query = params.toString();
+        return apiRequest(`/platform/subscriptions/records/${query ? `?${query}` : ''}`);
+    },
+    startTrial: (body) => apiRequest('/platform/subscriptions/records/', { method: 'POST', body }),
+    getSubscription: (id) => apiRequest(`/platform/subscriptions/records/${id}/`),
+    changeSubscriptionStatus: (id, body) => apiRequest(`/platform/subscriptions/records/${id}/status/`, { method: 'POST', body }),
+    changeSubscriptionPlan: (id, body) => apiRequest(`/platform/subscriptions/records/${id}/plan/`, { method: 'POST', body }),
+    listInvoices: ({ page = 1 } = {}) => apiRequest(`/platform/billing/invoices/?page=${page}`),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),
 };
