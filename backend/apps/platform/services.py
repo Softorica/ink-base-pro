@@ -253,6 +253,16 @@ def platform_reports():
             "message": billing.billing_status_message(),
             "counts": billing.subscription_overview()["counts"],
         },
+        "support": support.support_overview(),
+        "incidents": {
+            "available": True,
+            "open": incidents.incident_overview()["open"],
+            "criticalOpen": incidents.incident_overview()["criticalOpen"],
+        },
+        "featureFlags": {
+            "available": True,
+            "enabled": flags.list_flags()["enabledCount"],
+        },
         "recentAdminActions": [
             serialize_activity(event)
             for event in AuditEvent.objects.select_related("actor").filter(action__startswith="platform.")[:20]

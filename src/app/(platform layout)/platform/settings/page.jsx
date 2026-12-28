@@ -37,7 +37,7 @@ const SettingsPage = () => {
         <Container fluid="xxl">
             <div className="hk-pg-header pt-7">
                 <h1 className="pg-title">Platform settings</h1>
-                <p>Read-only operational settings currently supported by the backend.</p>
+                <p>Security lifetimes are environment settings and stay read-only. Optional integration rollout is changed on Feature flags. No commercial prices are stored here.</p>
             </div>
             <div className="hk-pg-body">
                 {status === 'loading' && <PageState variant="loading" title="Loading settings" />}

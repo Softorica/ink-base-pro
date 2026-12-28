@@ -380,6 +380,9 @@ def test_platform_reports_and_settings_require_super_admin(csrf_client):
     assert settings.data["data"]["oauthEnabled"] is False
     assert reports.status_code == 200
     assert reports.data["data"]["superAdmins"] == 1
+    assert reports.data["data"]["support"]["available"] is True
+    assert reports.data["data"]["incidents"]["open"] == 0
+    assert reports.data["data"]["featureFlags"]["available"] is True
     assert subscriptions.status_code == 200
     assert subscriptions.data["data"]["available"] is True
     assert subscriptions.data["data"]["stripeConfigured"] is False

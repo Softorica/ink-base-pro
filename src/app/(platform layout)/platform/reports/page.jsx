@@ -79,6 +79,27 @@ const ReportsPage = () => {
                                 <PageState variant="unavailable" title="Stripe Billing unavailable" description={data.subscriptions.message} />
                             </Card.Body>
                         </Card>
+                        <Row>
+                            <Col lg={6} className="mb-3">
+                                <Card className="card-border h-100">
+                                    <Card.Header><h6 className="mb-0">Support and incidents</h6></Card.Header>
+                                    <Card.Body>
+                                        <p className="mb-1">Open tickets: <strong>{data.support?.openTickets ?? 0}</strong></p>
+                                        <p className="mb-1">Active support flags: <strong>{data.support?.activeFlags ?? 0}</strong></p>
+                                        <p className="mb-1">Open incidents: <strong>{data.incidents?.open ?? 0}</strong></p>
+                                        <p className="mb-0">Enabled feature flags: <strong>{data.featureFlags?.enabled ?? 0}</strong></p>
+                                    </Card.Body>
+                                </Card>
+                            </Col>
+                            <Col lg={6} className="mb-3">
+                                <Card className="card-border h-100">
+                                    <Card.Header><h6 className="mb-0">Provider status</h6></Card.Header>
+                                    <Card.Body>
+                                        <PageState variant="unavailable" title="Stripe Billing unavailable" description={data.subscriptions.message} />
+                                    </Card.Body>
+                                </Card>
+                            </Col>
+                        </Row>
                         <Card className="card-border">
                             <Card.Header><h6 className="mb-0">Recent admin actions</h6></Card.Header>
                             <Card.Body>
