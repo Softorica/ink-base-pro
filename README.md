@@ -18,7 +18,7 @@ Backend:
 - Django 5.2 LTS
 - Django REST Framework
 - PostgreSQL, Redis, Celery
-- Argon2id, django-otp, django-axes
+- Argon2id, django-otp, django-axes, qrcode 8.2
 - drf-spectacular OpenAPI
 
 ## Frontend
@@ -81,6 +81,8 @@ Create the first Super Admin from `backend/`:
 ```
 
 The command asks for the email and password and does not print the password. Sign in at [http://localhost:3000/auth/super-admin](http://localhost:3000/auth/super-admin). Django `createsuperuser` does not grant InkBase Super Admin access.
+
+Super Admin MFA is mandatory. `qrcode==8.2` is installed with the backend requirements and is used only to render the enrollment QR code. If the Super Admin is not enrolled, password sign-in opens `/auth/super-admin/mfa`. Platform APIs stay forbidden until a valid authenticator code confirms enrollment. Recovery codes are shown once on that screen and are not stored in git or printed by the seed command. Later sign-in uses `/auth/mfa`; either a current authenticator code or one unused recovery code completes the session, and a used recovery code cannot be reused. `seed_demo_users` does not enroll MFA and does not reset an existing authenticator secret. There is no self-service MFA reset. If the authenticator and every recovery code are lost, an operator must rotate that secret outside the application and must not commit it.
 
 Create the five local demo accounts from `backend/`:
 

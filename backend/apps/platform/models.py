@@ -55,7 +55,7 @@ class StudioSubscription(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=["status"]),
+            models.Index(fields=["status"], name="platform_st_status_idx"),
         ]
 
 
@@ -169,7 +169,7 @@ class ImpersonationSession(models.Model):
     class Meta:
         ordering = ["-started_at"]
         indexes = [
-            models.Index(fields=["ended_at", "expires_at"]),
+            models.Index(fields=["ended_at", "expires_at"], name="platform_im_ended_a_idx"),
         ]
 
 
