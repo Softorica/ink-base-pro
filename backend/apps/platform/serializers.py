@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.platform.models import StudioSubscription, SubscriptionPlan
+from apps.platform.models import StudioSubscription, SubscriptionPlan, SupportFlag, SupportTicket
 from apps.tenancy.models import Organization
 
 
@@ -66,4 +66,59 @@ class TrialPlanChangeSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255)
 
     def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class SupportTicketCreateSerializer(serializers.Serializer):
+    organizationId = serializers.UUIDField(required=False, allow_null=True)
+    subject = serializers.CharField(max_length=180)
+    details = serializers.CharField(required=False, allow_blank=True)
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class SupportTicketUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=SupportTicket.Status.choices)
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class SupportFlagCreateSerializer(serializers.Serializer):
+    organizationId = serializers.UUIDField()
+    label = serializers.CharField(max_length=120)
+    details = serializers.CharField(required=False, allow_blank=True)
+    severity = serializers.ChoiceField(choices=SupportFlag.Severity.choices)
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class SupportFlagClearSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class ImpersonationStartSerializer(serializers.Serializer):
+    organizationId = serializers.UUIDField()
+    userId = serializers.UUIDField()
+    reason = serializers.CharField(max_length=255)
+    confirmed = serializers.BooleanField()
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class ImpersonationEndSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def validate_reason(self, value):
+        if not value:
+            return "Support session ended."
         return validate_reason(value)

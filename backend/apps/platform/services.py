@@ -8,7 +8,7 @@ from apps.audit.models import AuditEvent
 from apps.audit.services import record_event
 from apps.common.exceptions import ApiError
 from apps.identity.models import User
-from apps.platform import billing
+from apps.platform import billing, support
 from apps.platform.models import StudioSubscription
 from apps.tenancy.models import Branch, Organization, OrganizationMembership
 
@@ -18,7 +18,6 @@ SUBSCRIPTION_UNAVAILABLE = (
 )
 PLAN_UNAVAILABLE = "Plan catalog and entitlements are not connected yet. No plan records exist in this environment."
 INCIDENT_UNAVAILABLE = "Incident monitoring is not connected yet. No incident records exist in this environment."
-SUPPORT_UNAVAILABLE = "Support flags are not stored in the current backend."
 PAYMENT_HEALTH_UNAVAILABLE = (
     "Payment health is unavailable until Stripe Billing and Connect records exist."
 )
@@ -55,6 +54,7 @@ def serialize_studio(organization, include_detail=False):
         payload["members"] = [
             {
                 "id": str(membership.id),
+                "userId": str(membership.user_id),
                 "email": membership.user.email,
                 "name": membership.user.full_name,
                 "role": membership.role,
@@ -80,7 +80,12 @@ def serialize_studio(organization, include_detail=False):
                 "status": subscription.status,
                 "trialEndsAt": billing._iso(subscription.trial_ends_at),
             }
-        payload["support"] = {"available": False, "message": SUPPORT_UNAVAILABLE}
+        flags = list(support.list_flags(organization_id=organization.id, active_only=True))
+        payload["support"] = {
+            "available": True,
+            "message": support.SUPPORT_AVAILABLE,
+            "flags": [support.serialize_flag(flag) for flag in flags],
+        }
     return payload
 
 
@@ -103,6 +108,7 @@ def dashboard_summary():
         "suspended": studios.filter(status=Organization.Status.SUSPENDED).count(),
     }
     overview = billing.subscription_overview()
+    support_summary = support.support_overview()
     recent_studios = [
         {
             "id": str(organization.id),
@@ -141,8 +147,10 @@ def dashboard_summary():
             "message": INCIDENT_UNAVAILABLE,
         },
         "supportFlags": {
-            "available": False,
-            "message": SUPPORT_UNAVAILABLE,
+            "available": True,
+            "message": support.SUPPORT_AVAILABLE,
+            "active": support_summary["activeFlags"],
+            "openTickets": support_summary["openTickets"],
         },
         "paymentHealth": {
             "available": False,

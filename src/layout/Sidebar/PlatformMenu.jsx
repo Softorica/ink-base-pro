@@ -25,6 +25,11 @@ export const PlatformMenu = [
                 path: '/platform/subscriptions',
             },
             {
+                name: 'Support',
+                icon: <Icons.Lifebuoy />,
+                path: '/platform/support',
+            },
+            {
                 name: 'Reports',
                 icon: <Icons.ChartBar />,
                 path: '/platform/reports',

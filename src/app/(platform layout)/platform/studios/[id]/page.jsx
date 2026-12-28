@@ -283,14 +283,35 @@ const StudioDetailPage = () => {
                                 </Card.Body>
                             </Card>
                             <Card className="card-border">
-                                <Card.Header><h6 className="mb-0">Support</h6></Card.Header>
+                                <Card.Header className="d-flex justify-content-between align-items-center">
+                                    <h6 className="mb-0">Support</h6>
+                                    <Button as={Link} href="/platform/support" size="sm" variant="outline-light">Open support</Button>
+                                </Card.Header>
                                 <Card.Body>
-                                    <PageState
-                                        variant="unavailable"
-                                        title="Support unavailable"
-                                        description={studio.support?.message || 'Support flags are not stored in the current backend.'}
-                                        screenId="ADM-02"
-                                    />
+                                    {!studio.support?.flags?.length && (
+                                        <PageState
+                                            variant="empty"
+                                            title="No active support flags"
+                                            description={studio.support?.message || 'Support flags recorded for this studio will appear here.'}
+                                            screenId="ADM-02"
+                                        />
+                                    )}
+                                    {!!studio.support?.flags?.length && (
+                                        <Table responsive className="mb-0">
+                                            <thead>
+                                                <tr><th>Flag</th><th>Severity</th><th>Reason</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                {studio.support.flags.map((flag) => (
+                                                    <tr key={flag.id}>
+                                                        <td>{flag.label}</td>
+                                                        <td>{flag.severity}</td>
+                                                        <td>{flag.reason}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </Table>
+                                    )}
                                 </Card.Body>
                             </Card>
                         </Col>

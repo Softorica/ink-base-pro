@@ -188,7 +188,7 @@ const PlatformDashboard = () => {
                                         <PageState
                                             variant="unavailable"
                                             title="Operational health unavailable"
-                                            description={`${data.incidents?.message} ${data.supportFlags?.message} ${data.paymentHealth?.message}`}
+                                            description={`${data.incidents?.message} Active support flags: ${data.supportFlags?.active ?? 0}. ${data.paymentHealth?.message}`}
                                             screenId="ADM-01"
                                         />
                                     </Card.Body>

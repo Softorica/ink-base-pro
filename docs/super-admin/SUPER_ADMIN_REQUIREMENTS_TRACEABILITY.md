@@ -1,0 +1,75 @@
+# Super Admin Requirements Traceability
+
+**Audit date:** 28 December 2026  
+**Branch:** `cursor/super-admin-platform`  
+**Baseline commit:** `a99fec8b5af3070a978e803b4c8014cb33213819`  
+**Sources:** BRD v4, PRD v4, UI/UX Blueprint v4, Use Cases v4, SRS v4, FRD v4, Architecture/API v4, Free API Integration Matrix v4, Gap Audit v4, Diagram Atlas v4, `docs/product/README_START_HERE.md`, Phase 2 notes.
+
+Status meanings:
+
+- **COMPLETE** — implemented and verified against the documented behavior that can be delivered without an external blocker
+- **PARTIAL** — some documented behavior exists; remaining work is listed
+- **MISSING** — documented and implementable, not yet delivered
+- **BLOCKED** — documented, but an external decision, credential, or provider account prevents completion
+
+This register includes only Super Admin requirements found in the approved documents. Studio Owner, Artist, Staff, Receptionist, and Customer product modules are out of scope except where Super Admin support access must enter an existing studio session.
+
+---
+
+## Screen and role register
+
+| Requirement ID | Document/source | Expected behavior | Existing implementation | Missing implementation | Dependencies | Test evidence | Final status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SA-AUTH-01 | Architecture § privilege; SRS IAM; Phase 2 | Dedicated Super Admin sign-in. Platform role is `User.platform_role=super_admin`, not Django `is_staff`/`is_superuser`. | `/auth/super-admin`, `POST /platform/auth/login/`, `IsSuperAdmin` | MFA is available but not mandatory for Super Admin | Identity, sessions, CSRF | `test_platform.py` login, 401/403, Django superuser denied | PARTIAL |
+| SA-AUTH-02 | SRS MFA: mandatory for platform admin | Super Admin must complete TOTP MFA before a privileged session | MFA setup/verify APIs exist; Super Admin login does not require enrollment | Enforce enrollment and challenge for Super Admin console access | django-otp | Existing MFA tests cover studio users | MISSING |
+| ADM-01 | UI/UX Blueprint; SRS/FRD ADM-01; PRD | SaaS overview: tenants, plans, incidents, recent activity. Loading/empty/error/denied states. | `/platform` dashboard with live studio/user/branch counts, subscription counts, activity | Incident metrics still unavailable | Tenancy, billing, audit | Dashboard API and browser checks | PARTIAL |
+| ADM-02-UX | UI/UX Blueprint ADM-02 | Tenant detail: plan, support, suspended/active | Studio detail shows plan, live support flags, and activate/suspend/reactivate with audit | None for the documented tenant-detail contract | Tenancy, billing, support, audit | Studio management tests, support tests, browser studio detail | COMPLETE |
+| ADM-02-PRD | PRD/FRD ADM-02 Stripe account queue | Review studio Connect requests, provider capability, status; approve workflow, send remediation, review history | None | Queue UI/API. Live Stripe Connect accounts cannot be created or approved without Stripe | Stripe Connect credentials and studio Connect records | None | BLOCKED |
+| ADM-03 | UI/UX Blueprint ADM-03; FR-ADM | Feature flags: capabilities and rollout; Super Admin can review and update | Settings page reports flags unavailable | Flag store, list/update, audit | Platform settings | None | MISSING |
+| ADM-04 | UI/UX Blueprint ADM-04; FR-ADM provider health | Provider health: webhooks, notifications, costs; investigate | Dashboard payment health unavailable | Honest health for configured local services and unconfigured providers | Redis, Postgres, SMTP, Stripe env | None | MISSING |
+| FR-ADM-01 | SRS/FRD | Tenant search, plan entitlements, provider health, support and feature flags with strict access | Tenant search, local billing records, and support tickets/flags exist | Entitlement enforcement, provider health, feature flags | Billing, Connect, flags | Tenant, billing, and support tests | PARTIAL |
+| FR-ADM-02 | SRS/FRD | Surfaces: Super Admin dashboard / Tenants / Billing / Support / Flags with loading, empty, validation, success, error | Dashboard, tenants, billing, and Support screens exist | Feature flags screen | ADM-03 | Support page browser verification | PARTIAL |
+| FR-ADM-03 | SRS/FRD | Sensitive support access; tenant suspension; failed downgrade. Actor, tenant, timestamp, reason | Tenant suspension, trial downgrade quota, and confirmed support impersonation are audited | None for these three documented exceptions | Support module | Suspension, quota, and impersonation tests | COMPLETE |
+| FRD-NAV | FRD SaaS super admin nav | Overview / Tenants / Plans / Subscriptions / Connect requests / Support / Feature flags / Audit / Monitoring. No direct clinical/client detail by default | Overview, tenants, subscriptions, support | Connect requests, flags, audit explorer, monitoring | Remaining modules | Browser nav includes Support | PARTIAL |
+| PRD-SA | PRD Super Admin | Tenants, subscriptions, support requests, flags, integrations, incident metrics, controlled audit access | Tenants, subscriptions, support requests, and studio support flags | Feature flags, integrations, incidents, audit explorer | Remaining modules | Support tests and browser verification | PARTIAL |
+| ARC-TENANTS | Architecture `GET /platform/admin/tenants` | Platform admin tenant search with filters and pagination | `GET /api/v1/platform/studios/` | Path alias only; behavior exists | Tenancy | Studio listing tests | COMPLETE |
+| ARC-IMPERSONATION | Architecture; SRS tenant privacy | Emergency impersonation is time-bounded, reasoned, audited. Studio support access explicitly authorized | 30-minute confirmed support session, banner, audit, restore Super Admin | None for the documented support-session flow | Identity sessions | `test_platform_support.py` | COMPLETE |
+| FR-SUP-01 | SRS/FRD SUP | Ticketing, observability, incident response, uptime, backups, SLA policies | Super Admin support tickets and flags | Incident records, recovery checklist, uptime/backup probes | SUP incident module | `test_platform_support.py` | PARTIAL |
+| FR-SUP-02 | SRS/FRD | Support center / Incident dashboard / Recovery checklist with standard states | `/platform/support` support center | Incident dashboard and recovery checklist | FR-SUP-01 | Browser support center verification | PARTIAL |
+| FR-SUP-03 | SRS/FRD | Failed backups; elevated errors; cross-tenant incident. Actor, tenant, timestamp, reason | None | Validation and audit for incident transitions. Backup/uptime probes where local services exist | Postgres/Redis | None | MISSING |
+| FR-GOV-01 | SRS/FRD GOV; PRD controlled audit access | Audit history, retention, data export/delete, consent evidence, access reviews | Audit events recorded; studio status history; reports recent admin actions | Audit explorer. Retention/export/delete/consent evidence depend on studio data modules that do not exist | Audit store; later studio records | Audit assertions in platform tests | PARTIAL |
+| FR-GOV-02 | SRS/FRD | Audit explorer / Data request queue / Retention settings | None | Audit explorer for Super Admin. Data request queue and retention settings cannot process client/studio privacy records that are not stored yet | GOV data stores | None | PARTIAL |
+| FR-GOV-03 | SRS/FRD | Legal hold; delete conflicts; unauthorized export | None | Unauthorized export denial for Super Admin audit export. Legal hold/delete blocked until privacy records exist | GOV | None | MISSING |
+| FR-SUB Super Admin | SRS/FRD SUB; Module 3 | Admin plan catalog, studio subscription overview, lifecycle, invoices where real records exist | Local plans, trials, cancel/expire, invoice list, Stripe unavailable | Stripe checkout, webhooks, paid activation, dunning, billing portal | Stripe Billing credentials and integration | `test_platform_billing.py` | PARTIAL |
+| FR-CON queue | FRD FR-CON-02 Super admin approval queue | Super Admin reviews Connect onboarding | None | Queue with honest unavailable state until Connect records exist | Stripe Connect | None | BLOCKED |
+| SA-SETTINGS | PRD Platform config | Super Admin platform configuration | Read-only session/MFA/OAuth values | Persist and edit only documented operational settings; no invented commercial values | Settings store | Settings API test | PARTIAL |
+| SA-REPORTS | PRD incident metrics; existing reports | Platform reports from live records | Studio/user/branch/subscription counts and recent admin actions | Incident, support, flag, provider summaries | Remaining modules | Reports API test | PARTIAL |
+| SA-PRIVACY | FRD; ADM-01 success state | Studio confidential/clinical/client detail hidden by default | Studio detail shows account, branches, members, status; no client/clinical records exist | Keep hidden when those records exist later | Studio modules | Studio detail tests | COMPLETE |
+| SA-ISOLATION | Architecture BR-02/BR-03; RLS | Super Admin APIs require platform role. Tenant isolation remains intact. No payment secrets | `IsSuperAdmin`, platform RLS on billing and support tables. Impersonation rows readable by the target user only for session end | Apply same controls to remaining Super Admin tables | Postgres RLS | Permission tests, support 401/403 | PARTIAL |
+| INT-MATRIX | Integration Matrix | Stripe Billing/Connect are paid P0 providers; OAuth optional | OAuth disabled; Stripe unconfigured and reported honestly | Live provider health after credentials exist | Provider accounts | Billing tests | BLOCKED |
+| GAP-A17 | Gap Audit A17 | Pricing and subscription packaging is an open commercial decision | Local catalog labeled unapproved | Founder-approved prices | Founders | Catalog note in billing UI | BLOCKED |
+| GAP-A24 | Gap Audit A24 | US LLC / Stripe identity verification external open | Not claimed complete | Provider verification | Stripe/US LLC | None | BLOCKED |
+
+---
+
+## Documented module order after the completed foundation
+
+Completed earlier:
+
+1. Super Admin authentication and dashboard
+2. All Studios listing and studio management
+3. Local subscription and billing foundation
+
+Remaining documented Super Admin work, in documentation order:
+
+4. Support, support flags, and sensitive support access
+5. Feature flags (ADM-03)
+6. Provider health and monitoring (ADM-04)
+7. Incidents and support operations (FR-SUP, ADM-01 incidents)
+8. Controlled audit access (FR-GOV audit explorer)
+9. Connect request queue with honest unavailable state (PRD ADM-02 / FR-CON)
+10. Platform settings / platform config
+11. Mandatory Super Admin MFA
+12. Dashboard and reports completion using the new live records
+
+External blockers that must stay honest: Stripe Billing, Stripe Connect, founder-approved pricing, production SMTP, live OAuth apps, and privacy export/delete for studio client records that are not in the current backend.

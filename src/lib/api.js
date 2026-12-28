@@ -124,6 +124,22 @@ export const platformApi = {
     changeSubscriptionStatus: (id, body) => apiRequest(`/platform/subscriptions/records/${id}/status/`, { method: 'POST', body }),
     changeSubscriptionPlan: (id, body) => apiRequest(`/platform/subscriptions/records/${id}/plan/`, { method: 'POST', body }),
     listInvoices: ({ page = 1 } = {}) => apiRequest(`/platform/billing/invoices/?page=${page}`),
+    support: () => apiRequest('/platform/support/'),
+    listTickets: ({ q = '', status = '', page = 1 } = {}) => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (status) params.set('status', status);
+        if (page) params.set('page', String(page));
+        const query = params.toString();
+        return apiRequest(`/platform/support/tickets/${query ? `?${query}` : ''}`);
+    },
+    createTicket: (body) => apiRequest('/platform/support/tickets/', { method: 'POST', body }),
+    updateTicket: (id, body) => apiRequest(`/platform/support/tickets/${id}/status/`, { method: 'POST', body }),
+    listFlags: ({ page = 1, active = false } = {}) => apiRequest(`/platform/support/flags/?page=${page}${active ? '&active=1' : ''}`),
+    createFlag: (body) => apiRequest('/platform/support/flags/', { method: 'POST', body }),
+    clearFlag: (id, body) => apiRequest(`/platform/support/flags/${id}/clear/`, { method: 'POST', body }),
+    startImpersonation: (body) => apiRequest('/platform/support/impersonation/', { method: 'POST', body }),
+    endImpersonation: (body) => apiRequest('/platform/support/impersonation/end/', { method: 'POST', body }),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),
 };

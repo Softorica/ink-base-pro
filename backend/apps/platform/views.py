@@ -6,12 +6,18 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import billing, services
+from apps.platform import billing, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
+    ImpersonationEndSerializer,
+    ImpersonationStartSerializer,
     PlanWriteSerializer,
     StudioStatusSerializer,
     SubscriptionStatusSerializer,
+    SupportFlagClearSerializer,
+    SupportFlagCreateSerializer,
+    SupportTicketCreateSerializer,
+    SupportTicketUpdateSerializer,
     TrialPlanChangeSerializer,
     TrialStartSerializer,
 )
@@ -202,6 +208,121 @@ class PlatformBillingInvoiceListView(APIView):
         page = paginator.paginate_queryset(queryset, request, view=self)
         payload = [billing.serialize_invoice(item) for item in page]
         return paginator.get_paginated_response(payload)
+
+
+class PlatformSupportOverviewView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, support.support_overview())
+
+
+class PlatformSupportTicketListCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = support.list_tickets(
+            query=(request.query_params.get("q") or "").strip(),
+            status_filter=(request.query_params.get("status") or "").strip(),
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response([support.serialize_ticket(item) for item in page])
+
+    def post(self, request):
+        serializer = SupportTicketCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = support.create_ticket(
+            organization_id=serializer.validated_data.get("organizationId"),
+            subject=serializer.validated_data["subject"],
+            details=serializer.validated_data.get("details") or "",
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data, status=201)
+
+
+class PlatformSupportTicketUpdateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, ticket_id):
+        serializer = SupportTicketUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = support.update_ticket(
+            ticket_id=ticket_id,
+            new_status=serializer.validated_data["status"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformSupportFlagListCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = support.list_flags(active_only=(request.query_params.get("active") == "1"))
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response([support.serialize_flag(item) for item in page])
+
+    def post(self, request):
+        serializer = SupportFlagCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = support.create_flag(
+            organization_id=serializer.validated_data["organizationId"],
+            label=serializer.validated_data["label"],
+            details=serializer.validated_data.get("details") or "",
+            severity=serializer.validated_data["severity"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data, status=201)
+
+
+class PlatformSupportFlagClearView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, flag_id):
+        serializer = SupportFlagClearSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = support.clear_flag(
+            flag_id=flag_id,
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformImpersonationStartView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request):
+        serializer = ImpersonationStartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = support.start_impersonation(
+            organization_id=serializer.validated_data["organizationId"],
+            user_id=serializer.validated_data["userId"],
+            reason=serializer.validated_data["reason"],
+            confirmed=serializer.validated_data["confirmed"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data, status=201)
+
+
+class PlatformImpersonationEndView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ImpersonationEndSerializer(data=request.data or {})
+        serializer.is_valid(raise_exception=True)
+        data = support.end_impersonation(request=request, reason=serializer.validated_data.get("reason") or "Support session ended.")
+        return success_response(request, data)
 
 
 class PlatformSettingsView(APIView):

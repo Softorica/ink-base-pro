@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import PageState from '@/components/feedback/PageState';
+import ImpersonationBanner from '@/components/auth/ImpersonationBanner';
 import { authApi } from '@/lib/api';
 
 const StudioAuthGate = ({ children }) => {
@@ -17,7 +18,7 @@ const StudioAuthGate = ({ children }) => {
             .then((payload) => {
                 if (cancelled) return;
                 const memberships = payload?.data?.memberships || [];
-                if (payload?.data?.platformRole === 'super_admin') {
+                if (payload?.data?.platformRole === 'super_admin' && !payload?.data?.impersonation) {
                     router.replace('/platform');
                     return;
                 }
@@ -64,7 +65,12 @@ const StudioAuthGate = ({ children }) => {
         return <PageState variant="loading" title="Checking your session" description="Confirming the signed-in studio workspace." />;
     }
     if (status === 'denied') {
-        return <PageState variant="denied" title="Permission denied" description={message} />;
+        return (
+            <>
+                <ImpersonationBanner />
+                <PageState variant="denied" title="Permission denied" description={message} />
+            </>
+        );
     }
     if (status === 'error') {
         return <PageState variant="error" title="Session unavailable" description={message} />;

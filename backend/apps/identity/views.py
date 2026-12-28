@@ -102,6 +102,10 @@ class MeView(APIView):
         payload = services.serialize_user(request.user)
         payload["memberships"] = serialize_memberships(request.user)
         payload["activeOrganizationId"] = request.session.get("active_organization_id")
+        from apps.platform.support import current_impersonation, serialize_impersonation
+
+        session = current_impersonation(request)
+        payload["impersonation"] = serialize_impersonation(session) if session else None
         return success_response(request, payload)
 
 
