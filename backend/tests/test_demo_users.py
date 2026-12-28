@@ -66,7 +66,8 @@ def test_demo_logins_and_unauthorized_access(csrf_client):
 
     super_login = platform_login(csrf_client, "superadmin@inkbasepro.com", DEMO_PASSWORDS["superadmin@inkbasepro.com"])
     assert super_login.status_code == 200
-    assert csrf_client.get("/api/v1/platform/dashboard/").status_code == 200
+    assert super_login.data["data"]["mfaEnrollmentRequired"] is True
+    assert csrf_client.get("/api/v1/platform/dashboard/").status_code == 403
     csrf_client.post("/api/v1/auth/logout/", {}, format="json")
 
     for email in ("owner@inkbasepro.com", "artist@inkbasepro.com", "staff@inkbasepro.com", "customer@inkbasepro.com"):

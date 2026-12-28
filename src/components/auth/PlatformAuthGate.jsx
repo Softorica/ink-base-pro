@@ -21,6 +21,10 @@ const PlatformAuthGate = ({ children }) => {
                     setMessage('This console is limited to the platform Super Admin.');
                     return;
                 }
+                if (!payload?.data?.mfaEnabled) {
+                    router.replace('/auth/super-admin/mfa');
+                    return;
+                }
                 setStatus('ready');
             })
             .catch((error) => {

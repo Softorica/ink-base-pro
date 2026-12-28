@@ -4,6 +4,8 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.utils import timezone
+from django_otp.oath import totp
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.audit.models import AuditEvent
 from apps.identity.models import User
@@ -11,7 +13,19 @@ from apps.tenancy.models import Organization
 from tests.conftest import PASSWORD, create_user, login
 
 
-def create_super_admin(email="platform@example.com"):
+def current_totp(device):
+    return f"{totp(device.bin_key):06d}"
+
+
+def enroll_mfa(user):
+    TOTPDevice.objects.filter(user=user).delete()
+    device = TOTPDevice.objects.create(user=user, name="default", confirmed=True)
+    user.mfa_enabled = True
+    user.save(update_fields=["mfa_enabled"])
+    return device
+
+
+def create_super_admin(email="platform@example.com", enroll=True):
     user = User.objects.create_platform_admin(
         email=email,
         password=PASSWORD,
@@ -20,10 +34,12 @@ def create_super_admin(email="platform@example.com"):
     )
     user.email_verified_at = timezone.now()
     user.save(update_fields=["email_verified_at"])
+    if enroll:
+        enroll_mfa(user)
     return user
 
 
-def platform_login(client, email, password=PASSWORD):
+def platform_password_login(client, email, password=PASSWORD):
     client.get("/api/v1/auth/csrf/")
     token = client.cookies["inkbase_csrf"].value
     client.credentials(HTTP_X_CSRFTOKEN=token)
@@ -32,6 +48,23 @@ def platform_login(client, email, password=PASSWORD):
         {"email": email, "password": password, "rememberMe": False},
         format="json",
     )
+
+
+def platform_login(client, email, password=PASSWORD):
+    response = platform_password_login(client, email, password)
+    payload = response.data.get("data") or {}
+    if response.status_code == 200 and payload.get("mfaRequired"):
+        user = User.objects.get(email=email)
+        device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
+        client.credentials(HTTP_X_CSRFTOKEN=client.cookies["inkbase_csrf"].value)
+        response = client.post(
+            "/api/v1/auth/mfa/verify/",
+            {"challengeId": payload["challengeId"], "code": current_totp(device)},
+            format="json",
+        )
+    if "inkbase_csrf" in client.cookies:
+        client.credentials(HTTP_X_CSRFTOKEN=client.cookies["inkbase_csrf"].value)
+    return response
 
 
 def test_public_signup_never_grants_super_admin(csrf_client):

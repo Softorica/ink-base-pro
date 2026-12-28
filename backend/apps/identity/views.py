@@ -1,6 +1,7 @@
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
@@ -169,8 +170,15 @@ class SessionRevokeView(APIView):
 
 class MfaSetupView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [AuthThrottle]
 
     def post(self, request):
+        if request.user.is_super_admin:
+            raise ApiError(
+                "FORBIDDEN",
+                "Super Admin MFA enrollment uses the platform enrollment flow.",
+                status.HTTP_403_FORBIDDEN,
+            )
         if request.data.get("code"):
             serializer = MfaSetupConfirmSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
@@ -178,7 +186,7 @@ class MfaSetupView(APIView):
                 request,
                 services.confirm_mfa_setup(user=request.user, code=serializer.validated_data["code"], request=request),
             )
-        return success_response(request, services.start_mfa_setup(request.user))
+        return success_response(request, services.start_mfa_setup(request.user, request=request))
 
 
 class MfaVerifyView(APIView):

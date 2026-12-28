@@ -19,7 +19,7 @@ const StudioAuthGate = ({ children }) => {
                 if (cancelled) return;
                 const memberships = payload?.data?.memberships || [];
                 if (payload?.data?.platformRole === 'super_admin' && !payload?.data?.impersonation) {
-                    router.replace('/platform');
+                    router.replace(payload?.data?.mfaEnabled ? '/platform' : '/auth/super-admin/mfa');
                     return;
                 }
                 if (payload?.data?.identityKind === 'client') {

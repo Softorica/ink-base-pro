@@ -1,5 +1,10 @@
 from datetime import timedelta
 
+import base64
+import io
+
+import qrcode
+import qrcode.image.svg
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
@@ -123,10 +128,14 @@ def complete_login(request, user, remember_me=False):
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     _track_session(request, user, remember_me)
     record_event(action="auth.login", request=request, actor=user)
-    return {
+    payload = {
         "mfaRequired": False,
         "user": serialize_user(user),
     }
+    if user.is_super_admin and not user.mfa_enabled:
+        payload["mfaEnrollmentRequired"] = True
+        record_event(action="auth.mfa.enrollment.required", request=request, actor=user)
+    return payload
 
 
 def login_user(*, email, password, remember_me, request):
@@ -243,12 +252,35 @@ def revoke_session(*, user, session_id, request):
     return {"message": "Session revoked."}
 
 
-def start_mfa_setup(user):
+def _manual_totp_secret(device):
+    return base64.b32encode(device.bin_key).decode("ascii").rstrip("=")
+
+
+def _totp_qr_svg(otpauth_url):
+    image = qrcode.make(
+        otpauth_url,
+        image_factory=qrcode.image.svg.SvgPathImage,
+        box_size=6,
+        border=2,
+    )
+    buffer = io.BytesIO()
+    image.save(buffer)
+    return buffer.getvalue().decode("utf-8")
+
+
+def start_mfa_setup(user, request=None):
+    if user.mfa_enabled:
+        raise ApiError("MFA_ALREADY_ENABLED", "Multi-factor authentication is already enabled.", status.HTTP_409_CONFLICT)
     TOTPDevice.objects.filter(user=user, confirmed=False).delete()
     device = TOTPDevice.objects.create(user=user, name="default", confirmed=False)
+    if request is not None:
+        record_event(action="auth.mfa.enrollment.started", request=request, actor=user)
+    otpauth_url = device.config_url
     return {
-        "secret": device.key,
-        "otpauthUrl": device.config_url,
+        "secret": _manual_totp_secret(device),
+        "otpauthUrl": otpauth_url,
+        "qrSvg": _totp_qr_svg(otpauth_url),
+        "expiresInSeconds": settings.MFA_ENROLLMENT_TTL_SECONDS,
     }
 
 
@@ -263,8 +295,22 @@ def _replace_recovery_codes(user):
 
 
 def confirm_mfa_setup(*, user, code, request):
+    if user.mfa_enabled:
+        raise ApiError("MFA_ALREADY_ENABLED", "Multi-factor authentication is already enabled.", status.HTTP_409_CONFLICT)
     device = TOTPDevice.objects.filter(user=user, confirmed=False).order_by("-id").first()
-    if device is None or not device.verify_token(code):
+    if device is None:
+        raise ApiError("MFA_INVALID", "The authentication code is invalid.", status.HTTP_400_BAD_REQUEST)
+    expires_at = device.created_at + timedelta(seconds=settings.MFA_ENROLLMENT_TTL_SECONDS)
+    if timezone.now() >= expires_at:
+        TOTPDevice.objects.filter(user=user, confirmed=False).delete()
+        record_event(action="auth.mfa.enrollment.expired", request=request, actor=user)
+        raise ApiError(
+            "MFA_ENROLLMENT_EXPIRED",
+            "This MFA setup expired. Start enrollment again.",
+            status.HTTP_400_BAD_REQUEST,
+        )
+    if not device.verify_token(code.strip()):
+        record_event(action="auth.mfa.failed", request=request, actor=user)
         raise ApiError("MFA_INVALID", "The authentication code is invalid.", status.HTTP_400_BAD_REQUEST)
     device.confirmed = True
     device.save(update_fields=["confirmed"])

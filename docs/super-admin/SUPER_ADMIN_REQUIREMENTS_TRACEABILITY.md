@@ -20,8 +20,8 @@ This register includes only Super Admin requirements found in the approved docum
 
 | Requirement ID | Document/source | Expected behavior | Existing implementation | Missing implementation | Dependencies | Test evidence | Final status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SA-AUTH-01 | Architecture § privilege; SRS IAM; Phase 2 | Dedicated Super Admin sign-in. Platform role is `User.platform_role=super_admin`, not Django `is_staff`/`is_superuser`. | `/auth/super-admin`, `POST /platform/auth/login/`, `IsSuperAdmin` | MFA is available but not mandatory for Super Admin | Identity, sessions, CSRF | `test_platform.py` login, 401/403, Django superuser denied | PARTIAL |
-| SA-AUTH-02 | SRS MFA: mandatory for platform admin | Super Admin must complete TOTP MFA before a privileged session | MFA setup/verify APIs exist; Super Admin login does not require enrollment | Enforce enrollment and challenge for Super Admin console access | django-otp | Existing MFA tests cover studio users | MISSING |
+| SA-AUTH-01 | Architecture § privilege; SRS IAM; Phase 2 | Dedicated Super Admin sign-in. Platform role is `User.platform_role=super_admin`, not Django `is_staff`/`is_superuser`. | `/auth/super-admin`, `POST /platform/auth/login/`, `IsSuperAdmin` requires platform role and enrolled MFA | None for dedicated Super Admin sign-in | Identity, sessions, CSRF, MFA | `test_platform.py` login, 401/403, Django superuser denied; `test_platform_mfa.py` | COMPLETE |
+| SA-AUTH-02 | SRS MFA: mandatory for platform admin | Super Admin must complete TOTP MFA before a privileged session | Password login issues only a limited enrollment session until TOTP is confirmed. Enrolled Super Admin must pass the existing MFA challenge. `IsSuperAdmin` rejects unenrolled sessions. `/auth/super-admin/mfa` shows QR, manual key, and recovery codes | None for mandatory Super Admin MFA | django-otp, qrcode | `test_platform_mfa.py`: unenrolled APIs 403, invalid TOTP rejected, enrollment inactive before verify, enrolled challenge required, recovery codes one-use, studio/staff/superuser denied, CSRF required. Browser: demo first login enrolled MFA, later login required TOTP | COMPLETE |
 | ADM-01 | UI/UX Blueprint; SRS/FRD ADM-01; PRD | SaaS overview: tenants, plans, incidents, recent activity. Loading/empty/error/denied states. | `/platform` dashboard with live studio/user/branch counts, subscription counts, open incident counts, support flags, and activity | Payment health remains unavailable until Stripe records exist | Tenancy, billing, incidents, audit | Dashboard API and browser checks | PARTIAL |
 | ADM-02-UX | UI/UX Blueprint ADM-02 | Tenant detail: plan, support, suspended/active | Studio detail shows plan, live support flags, and activate/suspend/reactivate with audit | None for the documented tenant-detail contract | Tenancy, billing, support, audit | Studio management tests, support tests, browser studio detail | COMPLETE |
 | ADM-02-PRD | PRD/FRD ADM-02 Stripe account queue | Review studio Connect requests, provider capability, status; approve workflow, send remediation, review history | `/platform/connect` shows an empty queue and refuses approval while Stripe Connect is unconfigured | Live Stripe Connect accounts cannot be created or approved without Stripe | Stripe Connect credentials and studio Connect records | `test_platform_connect.py` | BLOCKED |
@@ -69,7 +69,11 @@ Remaining documented Super Admin work, in documentation order:
 8. Controlled audit access (FR-GOV audit explorer)
 9. Connect request queue with honest unavailable state (PRD ADM-02 / FR-CON)
 10. Platform settings / platform config
-11. Mandatory Super Admin MFA
+11. Mandatory Super Admin MFA — complete
 12. Dashboard and reports completion using the new live records
+
+## Demo Super Admin first login
+
+`seed_demo_users` does not enroll MFA and does not reset an existing MFA secret. If `superadmin@inkbasepro.com` is not enrolled, password sign-in opens `/auth/super-admin/mfa`. Platform APIs stay forbidden until a valid TOTP confirms enrollment. After enrollment, later sign-in uses the existing `/auth/mfa` challenge. Recovery codes are shown once after enrollment and are not stored in git.
 
 External blockers that must stay honest: Stripe Billing, Stripe Connect, founder-approved pricing, production SMTP, live OAuth apps, and privacy export/delete for studio client records that are not in the current backend.

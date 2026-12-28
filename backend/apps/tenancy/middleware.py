@@ -12,7 +12,7 @@ class TenantContextMiddleware:
         if getattr(request, "user", None) is not None and request.user.is_authenticated:
             user_id = str(request.user.id)
             organization_id = request.session.get("active_organization_id") or ""
-            if getattr(request.user, "is_super_admin", False):
+            if getattr(request.user, "is_super_admin", False) and getattr(request.user, "mfa_enabled", False):
                 platform_admin = "true"
         request.organization_id = organization_id or None
         self._set_db_context(organization_id, user_id, platform_admin)

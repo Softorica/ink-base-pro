@@ -17,6 +17,7 @@ from apps.platform.views import (
     PlatformRecoveryUpdateView,
     PlatformImpersonationStartView,
     PlatformLoginView,
+    PlatformMfaSetupView,
     PlatformPlanDetailView,
     PlatformPlanListCreateView,
     PlatformReportsView,
@@ -38,6 +39,7 @@ from apps.platform.views import (
 
 urlpatterns = [
     path("platform/auth/login/", PlatformLoginView.as_view(), name="platform-login"),
+    path("platform/auth/mfa/setup/", PlatformMfaSetupView.as_view(), name="platform-mfa-setup"),
     path("platform/dashboard/", PlatformDashboardView.as_view(), name="platform-dashboard"),
     path("platform/studios/", PlatformStudioListView.as_view(), name="platform-studios"),
     path("platform/studios/<uuid:studio_id>/", PlatformStudioDetailView.as_view(), name="platform-studio-detail"),

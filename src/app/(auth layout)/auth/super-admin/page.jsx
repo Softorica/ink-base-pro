@@ -34,6 +34,10 @@ const SuperAdminLogin = () => {
                 router.push(`/auth/mfa?challengeId=${encodeURIComponent(payload.data.challengeId)}&next=/platform`);
                 return;
             }
+            if (payload.data.mfaEnrollmentRequired || !payload.data.user?.mfaEnabled) {
+                router.push('/auth/super-admin/mfa');
+                return;
+            }
             const nextPath = searchParams.get('next');
             router.push(nextPath && nextPath.startsWith('/platform') ? nextPath : '/platform');
         } catch (error) {

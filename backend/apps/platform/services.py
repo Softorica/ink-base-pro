@@ -223,6 +223,7 @@ def platform_settings():
         "emailVerificationTtlHours": settings.EMAIL_VERIFICATION_TTL_HOURS,
         "passwordResetTtlHours": settings.PASSWORD_RESET_TTL_HOURS,
         "mfaChallengeTtlSeconds": settings.MFA_CHALLENGE_TTL_SECONDS,
+        "mfaEnrollmentTtlSeconds": settings.MFA_ENROLLMENT_TTL_SECONDS,
         "passwordMinLength": 12,
         "oauthEnabled": False,
         "featureFlagsAvailable": True,

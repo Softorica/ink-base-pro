@@ -39,6 +39,10 @@ const Login = () => {
                 router.push(`/auth/mfa?challengeId=${encodeURIComponent(payload.data.challengeId)}`);
                 return;
             }
+            if (payload.data.mfaEnrollmentRequired) {
+                router.push('/auth/super-admin/mfa');
+                return;
+            }
             const nextPath = searchParams.get('next');
             const me = (await authApi.me()).data;
             const destination = landingPath(me);

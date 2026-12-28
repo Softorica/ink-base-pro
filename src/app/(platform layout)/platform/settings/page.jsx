@@ -28,6 +28,7 @@ const SettingsPage = () => {
         ['Email verification TTL', `${data.emailVerificationTtlHours} hours`],
         ['Password reset TTL', `${data.passwordResetTtlHours} hours`],
         ['MFA challenge TTL', `${data.mfaChallengeTtlSeconds} seconds`],
+        ['MFA enrollment TTL', `${data.mfaEnrollmentTtlSeconds} seconds`],
         ['Password minimum length', data.passwordMinLength],
         ['Google / Microsoft OAuth', data.oauthEnabled ? 'Enabled' : 'Disabled'],
         ['Feature flags', data.featureFlagsAvailable ? `${data.featureFlagsEnabled ?? 0} enabled` : data.featureFlagsMessage],

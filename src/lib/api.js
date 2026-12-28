@@ -96,6 +96,7 @@ export const tenancyApi = {
 
 export const platformApi = {
     login: (body) => apiRequest('/platform/auth/login/', { method: 'POST', body }),
+    setupMfa: (body) => apiRequest('/platform/auth/mfa/setup/', { method: 'POST', body: body || {} }),
     dashboard: () => apiRequest('/platform/dashboard/'),
     listStudios: ({ q = '', status = '', page = 1 } = {}) => {
         const params = new URLSearchParams();

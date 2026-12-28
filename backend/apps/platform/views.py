@@ -5,9 +5,9 @@ from apps.common.exceptions import ApiError
 from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
-from apps.identity.serializers import LoginSerializer
+from apps.identity.serializers import LoginSerializer, MfaSetupConfirmSerializer
 from apps.platform import audit, billing, connect, flags, health, incidents, services, support
-from apps.platform.permissions import IsSuperAdmin
+from apps.platform.permissions import IsSuperAdmin, IsSuperAdminIdentity
 from apps.platform.serializers import (
     FeatureFlagUpdateSerializer,
     ImpersonationEndSerializer,
@@ -48,11 +48,32 @@ class PlatformLoginView(APIView):
         )
         if data.get("mfaRequired"):
             return success_response(request, data)
-        if not request.user.is_super_admin:
+        if not request.user.is_authenticated or not request.user.is_super_admin:
             identity_services.logout_user(request)
             raise ApiError("FORBIDDEN", "This account cannot access the platform console.", status.HTTP_403_FORBIDDEN)
         data["user"] = identity_services.serialize_user(request.user)
+        if not request.user.mfa_enabled:
+            data["mfaEnrollmentRequired"] = True
         return success_response(request, data)
+
+
+class PlatformMfaSetupView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdminIdentity]
+    throttle_classes = [AuthThrottle]
+
+    def post(self, request):
+        if request.data.get("code"):
+            serializer = MfaSetupConfirmSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            return success_response(
+                request,
+                identity_services.confirm_mfa_setup(
+                    user=request.user,
+                    code=serializer.validated_data["code"],
+                    request=request,
+                ),
+            )
+        return success_response(request, identity_services.start_mfa_setup(request.user, request=request))
 
 
 class PlatformDashboardView(APIView):

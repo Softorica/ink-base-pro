@@ -1,4 +1,5 @@
 export function landingPath(me) {
+    if (me?.platformRole === 'super_admin' && !me?.mfaEnabled) return '/auth/super-admin/mfa';
     if (me?.platformRole === 'super_admin') return '/platform';
     if (me?.identityKind === 'client') return '/portal';
     const memberships = me?.memberships || [];
