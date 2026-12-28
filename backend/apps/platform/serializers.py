@@ -2,7 +2,14 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.platform.models import StudioSubscription, SubscriptionPlan, SupportFlag, SupportTicket
+from apps.platform.models import (
+    PlatformIncident,
+    RecoveryChecklistItem,
+    StudioSubscription,
+    SubscriptionPlan,
+    SupportFlag,
+    SupportTicket,
+)
 from apps.tenancy.models import Organization
 
 
@@ -110,6 +117,34 @@ class ImpersonationStartSerializer(serializers.Serializer):
     userId = serializers.UUIDField()
     reason = serializers.CharField(max_length=255)
     confirmed = serializers.BooleanField()
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class IncidentCreateSerializer(serializers.Serializer):
+    organizationId = serializers.UUIDField(required=False, allow_null=True)
+    title = serializers.CharField(max_length=180)
+    details = serializers.CharField(required=False, allow_blank=True)
+    category = serializers.ChoiceField(choices=PlatformIncident.Category.choices)
+    severity = serializers.ChoiceField(choices=PlatformIncident.Severity.choices)
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class IncidentUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=PlatformIncident.Status.choices)
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
+class RecoveryUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=RecoveryChecklistItem.Status.choices)
+    reason = serializers.CharField(max_length=255)
 
     def validate_reason(self, value):
         return validate_reason(value)

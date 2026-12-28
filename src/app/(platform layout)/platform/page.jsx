@@ -185,12 +185,12 @@ const PlatformDashboard = () => {
                                 <Card className="card-border h-100">
                                     <Card.Header><h6 className="mb-0">Incidents, support, and payment health</h6></Card.Header>
                                     <Card.Body>
-                                        <PageState
-                                            variant="unavailable"
-                                            title="Operational health unavailable"
-                                            description={`${data.incidents?.message} Active support flags: ${data.supportFlags?.active ?? 0}. ${data.paymentHealth?.message}`}
-                                            screenId="ADM-01"
-                                        />
+                                        <p className="mb-2">Open incidents: <strong>{data.incidents?.open ?? 0}</strong></p>
+                                        <p className="mb-2">Active support flags: <strong>{data.supportFlags?.active ?? 0}</strong></p>
+                                        <HkAlert variant="warning" className="mb-0">{data.paymentHealth?.message}</HkAlert>
+                                        <div className="mt-3">
+                                            <Button as={Link} href="/platform/incidents" size="sm" variant="outline-light">Open incidents</Button>
+                                        </div>
                                     </Card.Body>
                                 </Card>
                             </Col>

@@ -192,3 +192,73 @@ class FeatureFlag(models.Model):
 
     class Meta:
         ordering = ["name"]
+
+
+class PlatformIncident(models.Model):
+    class Category(models.TextChoices):
+        FAILED_BACKUP = "failed_backup", "Failed backup"
+        ELEVATED_ERRORS = "elevated_errors", "Elevated errors"
+        CROSS_TENANT = "cross_tenant", "Cross-tenant incident"
+        OPERATIONAL = "operational", "Operational"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        INVESTIGATING = "investigating", "Investigating"
+        RESOLVED = "resolved", "Resolved"
+
+    class Severity(models.TextChoices):
+        INFO = "info", "Info"
+        WARNING = "warning", "Warning"
+        CRITICAL = "critical", "Critical"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="platform_incidents",
+        null=True,
+        blank=True,
+    )
+    title = models.CharField(max_length=180)
+    details = models.TextField(blank=True)
+    category = models.CharField(max_length=32, choices=Category.choices)
+    severity = models.CharField(max_length=20, choices=Severity.choices, default=Severity.WARNING)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    status_reason = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_platform_incidents",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class RecoveryChecklistItem(models.Model):
+    class Status(models.TextChoices):
+        NOT_RECORDED = "not_recorded", "Not recorded"
+        IN_PROGRESS = "in_progress", "In progress"
+        COMPLETED = "completed", "Completed"
+        BLOCKED = "blocked", "Blocked"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    key = models.SlugField(max_length=60, unique=True)
+    title = models.CharField(max_length=180)
+    description = models.CharField(max_length=255)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NOT_RECORDED)
+    reason = models.CharField(max_length=255, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="updated_recovery_items",
+        null=True,
+        blank=True,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["title"]

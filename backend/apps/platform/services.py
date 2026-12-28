@@ -8,7 +8,7 @@ from apps.audit.models import AuditEvent
 from apps.audit.services import record_event
 from apps.common.exceptions import ApiError
 from apps.identity.models import User
-from apps.platform import billing, flags, support
+from apps.platform import billing, flags, incidents, support
 from apps.platform.models import StudioSubscription
 from apps.tenancy.models import Branch, Organization, OrganizationMembership
 
@@ -17,7 +17,6 @@ SUBSCRIPTION_UNAVAILABLE = (
     "Subscription billing is not connected yet. No plan or subscription records exist in this environment."
 )
 PLAN_UNAVAILABLE = "Plan catalog and entitlements are not connected yet. No plan records exist in this environment."
-INCIDENT_UNAVAILABLE = "Incident monitoring is not connected yet. No incident records exist in this environment."
 PAYMENT_HEALTH_UNAVAILABLE = (
     "Payment health is unavailable until Stripe Billing and Connect records exist."
 )
@@ -143,8 +142,10 @@ def dashboard_summary():
             "total": len(overview["plans"]),
         },
         "incidents": {
-            "available": False,
-            "message": INCIDENT_UNAVAILABLE,
+            "available": True,
+            "message": incidents.INCIDENT_MESSAGE,
+            "open": incidents.incident_overview()["open"],
+            "criticalOpen": incidents.incident_overview()["criticalOpen"],
         },
         "supportFlags": {
             "available": True,

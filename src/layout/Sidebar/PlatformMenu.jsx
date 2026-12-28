@@ -40,6 +40,11 @@ export const PlatformMenu = [
                 path: '/platform/monitoring',
             },
             {
+                name: 'Incidents',
+                icon: <Icons.AlertTriangle />,
+                path: '/platform/incidents',
+            },
+            {
                 name: 'Reports',
                 icon: <Icons.ChartBar />,
                 path: '/platform/reports',

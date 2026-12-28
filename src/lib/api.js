@@ -142,6 +142,19 @@ export const platformApi = {
     endImpersonation: (body) => apiRequest('/platform/support/impersonation/end/', { method: 'POST', body }),
     flags: () => apiRequest('/platform/flags/'),
     health: () => apiRequest('/platform/health/'),
+    incidents: () => apiRequest('/platform/incidents/'),
+    listIncidents: ({ q = '', status = '', category = '', page = 1 } = {}) => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (status) params.set('status', status);
+        if (category) params.set('category', category);
+        if (page) params.set('page', String(page));
+        const query = params.toString();
+        return apiRequest(`/platform/incidents/records/${query ? `?${query}` : ''}`);
+    },
+    createIncident: (body) => apiRequest('/platform/incidents/records/', { method: 'POST', body }),
+    updateIncident: (id, body) => apiRequest(`/platform/incidents/records/${id}/status/`, { method: 'POST', body }),
+    updateRecovery: (id, body) => apiRequest(`/platform/incidents/recovery/${id}/`, { method: 'POST', body }),
     updateFlag: (id, body) => apiRequest(`/platform/flags/${id}/`, { method: 'POST', body }),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),

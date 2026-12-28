@@ -6,11 +6,13 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import billing, flags, health, services, support
+from apps.platform import billing, flags, health, incidents, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
     FeatureFlagUpdateSerializer,
     ImpersonationEndSerializer,
+    IncidentCreateSerializer,
+    IncidentUpdateSerializer,
     ImpersonationStartSerializer,
     PlanWriteSerializer,
     StudioStatusSerializer,
@@ -19,6 +21,7 @@ from apps.platform.serializers import (
     SupportFlagCreateSerializer,
     SupportTicketCreateSerializer,
     SupportTicketUpdateSerializer,
+    RecoveryUpdateSerializer,
     TrialPlanChangeSerializer,
     TrialStartSerializer,
 )
@@ -342,6 +345,74 @@ class PlatformFeatureFlagUpdateView(APIView):
         data = flags.update_flag(
             flag_id=flag_id,
             enabled=serializer.validated_data["enabled"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformIncidentOverviewView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, incidents.incident_overview())
+
+
+class PlatformIncidentListCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = incidents.list_incidents(
+            query=(request.query_params.get("q") or "").strip(),
+            status_filter=(request.query_params.get("status") or "").strip(),
+            category=(request.query_params.get("category") or "").strip(),
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response([incidents.serialize_incident(item) for item in page])
+
+    def post(self, request):
+        serializer = IncidentCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = incidents.create_incident(
+            organization_id=serializer.validated_data.get("organizationId"),
+            title=serializer.validated_data["title"],
+            details=serializer.validated_data.get("details") or "",
+            category=serializer.validated_data["category"],
+            severity=serializer.validated_data["severity"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data, status=201)
+
+
+class PlatformIncidentUpdateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, incident_id):
+        serializer = IncidentUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = incidents.update_incident(
+            incident_id=incident_id,
+            new_status=serializer.validated_data["status"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
+        return success_response(request, data)
+
+
+class PlatformRecoveryUpdateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, item_id):
+        serializer = RecoveryUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = incidents.update_recovery_item(
+            item_id=item_id,
+            new_status=serializer.validated_data["status"],
             reason=serializer.validated_data["reason"],
             actor=request.user,
             request=request,
