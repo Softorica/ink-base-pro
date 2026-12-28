@@ -6,7 +6,7 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import audit, billing, flags, health, incidents, services, support
+from apps.platform import audit, billing, connect, flags, health, incidents, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
     FeatureFlagUpdateSerializer,
@@ -456,6 +456,16 @@ class PlatformAuditExportView(APIView):
 
     def post(self, request):
         audit.deny_export()
+
+
+class PlatformConnectQueueView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, connect.connect_queue())
+
+    def post(self, request):
+        connect.deny_connect_action()
 
 
 class PlatformSettingsView(APIView):

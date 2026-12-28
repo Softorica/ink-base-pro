@@ -155,6 +155,7 @@ export const platformApi = {
     createIncident: (body) => apiRequest('/platform/incidents/records/', { method: 'POST', body }),
     updateIncident: (id, body) => apiRequest(`/platform/incidents/records/${id}/status/`, { method: 'POST', body }),
     updateRecovery: (id, body) => apiRequest(`/platform/incidents/recovery/${id}/`, { method: 'POST', body }),
+    connect: () => apiRequest('/platform/connect/'),
     audit: () => apiRequest('/platform/audit/'),
     listAuditEvents: ({ q = '', action = '', organizationId = '', page = 1 } = {}) => {
         const params = new URLSearchParams();

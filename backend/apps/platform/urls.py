@@ -5,6 +5,7 @@ from apps.platform.views import (
     PlatformAuditExportView,
     PlatformAuditOverviewView,
     PlatformBillingInvoiceListView,
+    PlatformConnectQueueView,
     PlatformDashboardView,
     PlatformFeatureFlagListView,
     PlatformFeatureFlagUpdateView,
@@ -90,6 +91,7 @@ urlpatterns = [
     path("platform/audit/", PlatformAuditOverviewView.as_view(), name="platform-audit"),
     path("platform/audit/events/", PlatformAuditEventListView.as_view(), name="platform-audit-events"),
     path("platform/audit/export/", PlatformAuditExportView.as_view(), name="platform-audit-export"),
+    path("platform/connect/", PlatformConnectQueueView.as_view(), name="platform-connect"),
     path("platform/settings/", PlatformSettingsView.as_view(), name="platform-settings"),
     path("platform/reports/", PlatformReportsView.as_view(), name="platform-reports"),
 ]
