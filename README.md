@@ -52,6 +52,8 @@ py -3.13 -m venv .venv
 .venv\Scripts\python manage.py runserver 127.0.0.1:8000
 ```
 
+`prepare_rls_role` creates the non-superuser `inkbase_app` role used to enforce PostgreSQL RLS, including audit-event isolation. Local Django still connects as the `inkbase` superuser, which bypasses RLS. Production must connect as a non-bypass role such as `inkbase_app`.
+
 OpenAPI docs: [http://127.0.0.1:8000/api/v1/docs/](http://127.0.0.1:8000/api/v1/docs/)
 
 Mailpit inbox: [http://127.0.0.1:8025](http://127.0.0.1:8025)

@@ -28,3 +28,4 @@ class TenantContextMiddleware:
             cursor.execute("SELECT set_config('app.organization_id', %s, false)", [organization_id])
             cursor.execute("SELECT set_config('app.user_id', %s, false)", [user_id])
             cursor.execute("SELECT set_config('app.platform_admin', %s, false)", [platform_admin])
+            cursor.execute("SELECT set_config('app.audit_returning_id', %s, false)", [""])

@@ -23,5 +23,5 @@ class AuditEvent(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["action", "created_at"]),
+            models.Index(fields=["action", "created_at"], name="audit_audit_action_0c0ad1_idx"),
         ]
