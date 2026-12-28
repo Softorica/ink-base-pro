@@ -162,6 +162,7 @@ def test_normal_user_cannot_use_platform_login_or_apis(csrf_client):
         "/api/v1/platform/support/tickets/",
         "/api/v1/platform/support/flags/",
         "/api/v1/platform/flags/",
+        "/api/v1/platform/health/",
         "/api/v1/platform/settings/",
         "/api/v1/platform/reports/",
     ):

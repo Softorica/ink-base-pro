@@ -6,7 +6,7 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import billing, flags, services, support
+from apps.platform import billing, flags, health, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
     FeatureFlagUpdateSerializer,
@@ -347,6 +347,13 @@ class PlatformFeatureFlagUpdateView(APIView):
             request=request,
         )
         return success_response(request, data)
+
+
+class PlatformHealthView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, health.provider_health())
 
 
 class PlatformSettingsView(APIView):

@@ -35,6 +35,11 @@ export const PlatformMenu = [
                 path: '/platform/flags',
             },
             {
+                name: 'Monitoring',
+                icon: <Icons.ActivityHeartbeat />,
+                path: '/platform/monitoring',
+            },
+            {
                 name: 'Reports',
                 icon: <Icons.ChartBar />,
                 path: '/platform/reports',

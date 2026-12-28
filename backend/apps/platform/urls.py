@@ -5,6 +5,7 @@ from apps.platform.views import (
     PlatformDashboardView,
     PlatformFeatureFlagListView,
     PlatformFeatureFlagUpdateView,
+    PlatformHealthView,
     PlatformImpersonationEndView,
     PlatformImpersonationStartView,
     PlatformLoginView,
@@ -66,6 +67,7 @@ urlpatterns = [
     path("platform/support/impersonation/end/", PlatformImpersonationEndView.as_view(), name="platform-impersonation-end"),
     path("platform/flags/", PlatformFeatureFlagListView.as_view(), name="platform-flags"),
     path("platform/flags/<uuid:flag_id>/", PlatformFeatureFlagUpdateView.as_view(), name="platform-flag-update"),
+    path("platform/health/", PlatformHealthView.as_view(), name="platform-health"),
     path("platform/settings/", PlatformSettingsView.as_view(), name="platform-settings"),
     path("platform/reports/", PlatformReportsView.as_view(), name="platform-reports"),
 ]

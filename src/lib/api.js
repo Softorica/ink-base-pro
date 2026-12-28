@@ -141,6 +141,7 @@ export const platformApi = {
     startImpersonation: (body) => apiRequest('/platform/support/impersonation/', { method: 'POST', body }),
     endImpersonation: (body) => apiRequest('/platform/support/impersonation/end/', { method: 'POST', body }),
     flags: () => apiRequest('/platform/flags/'),
+    health: () => apiRequest('/platform/health/'),
     updateFlag: (id, body) => apiRequest(`/platform/flags/${id}/`, { method: 'POST', body }),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),
