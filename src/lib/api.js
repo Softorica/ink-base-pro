@@ -155,6 +155,16 @@ export const platformApi = {
     createIncident: (body) => apiRequest('/platform/incidents/records/', { method: 'POST', body }),
     updateIncident: (id, body) => apiRequest(`/platform/incidents/records/${id}/status/`, { method: 'POST', body }),
     updateRecovery: (id, body) => apiRequest(`/platform/incidents/recovery/${id}/`, { method: 'POST', body }),
+    audit: () => apiRequest('/platform/audit/'),
+    listAuditEvents: ({ q = '', action = '', organizationId = '', page = 1 } = {}) => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (action) params.set('action', action);
+        if (organizationId) params.set('organizationId', organizationId);
+        if (page) params.set('page', String(page));
+        const query = params.toString();
+        return apiRequest(`/platform/audit/events/${query ? `?${query}` : ''}`);
+    },
     updateFlag: (id, body) => apiRequest(`/platform/flags/${id}/`, { method: 'POST', body }),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),

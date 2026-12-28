@@ -6,7 +6,7 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import billing, flags, health, incidents, services, support
+from apps.platform import audit, billing, flags, health, incidents, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
     FeatureFlagUpdateSerializer,
@@ -425,6 +425,37 @@ class PlatformHealthView(APIView):
 
     def get(self, request):
         return success_response(request, health.provider_health())
+
+
+class PlatformAuditOverviewView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, audit.audit_overview())
+
+
+class PlatformAuditEventListView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        queryset = audit.list_events(
+            query=(request.query_params.get("q") or "").strip(),
+            action=(request.query_params.get("action") or "").strip(),
+            organization_id=(request.query_params.get("organizationId") or "").strip(),
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response([services.serialize_activity(item) for item in page])
+
+
+class PlatformAuditExportView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        audit.deny_export()
+
+    def post(self, request):
+        audit.deny_export()
 
 
 class PlatformSettingsView(APIView):

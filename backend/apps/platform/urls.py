@@ -1,6 +1,9 @@
 from django.urls import path
 
 from apps.platform.views import (
+    PlatformAuditEventListView,
+    PlatformAuditExportView,
+    PlatformAuditOverviewView,
     PlatformBillingInvoiceListView,
     PlatformDashboardView,
     PlatformFeatureFlagListView,
@@ -84,6 +87,9 @@ urlpatterns = [
         PlatformRecoveryUpdateView.as_view(),
         name="platform-recovery-update",
     ),
+    path("platform/audit/", PlatformAuditOverviewView.as_view(), name="platform-audit"),
+    path("platform/audit/events/", PlatformAuditEventListView.as_view(), name="platform-audit-events"),
+    path("platform/audit/export/", PlatformAuditExportView.as_view(), name="platform-audit-export"),
     path("platform/settings/", PlatformSettingsView.as_view(), name="platform-settings"),
     path("platform/reports/", PlatformReportsView.as_view(), name="platform-reports"),
 ]

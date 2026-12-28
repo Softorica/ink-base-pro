@@ -45,6 +45,11 @@ export const PlatformMenu = [
                 path: '/platform/incidents',
             },
             {
+                name: 'Audit',
+                icon: <Icons.ClipboardList />,
+                path: '/platform/audit',
+            },
+            {
                 name: 'Reports',
                 icon: <Icons.ChartBar />,
                 path: '/platform/reports',
