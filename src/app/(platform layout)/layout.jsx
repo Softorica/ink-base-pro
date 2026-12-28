@@ -10,7 +10,7 @@ const PlatformLayout = ({ children }) => {
                 menu={PlatformMenu}
                 callout={{
                     title: 'Platform console',
-                    text: 'Local subscription records can be reviewed here. Stripe Billing, feature flags, and provider health stay unavailable until those backends exist.',
+                    text: 'Local subscription, support, and feature-flag records can be reviewed here. Stripe Billing and provider health stay unavailable until those backends exist.',
                     href: '/platform/settings',
                     action: 'View settings',
                 }}

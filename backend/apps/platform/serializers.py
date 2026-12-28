@@ -115,6 +115,14 @@ class ImpersonationStartSerializer(serializers.Serializer):
         return validate_reason(value)
 
 
+class FeatureFlagUpdateSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    reason = serializers.CharField(max_length=255)
+
+    def validate_reason(self, value):
+        return validate_reason(value)
+
+
 class ImpersonationEndSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
 

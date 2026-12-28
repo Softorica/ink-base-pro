@@ -30,7 +30,7 @@ const SettingsPage = () => {
         ['MFA challenge TTL', `${data.mfaChallengeTtlSeconds} seconds`],
         ['Password minimum length', data.passwordMinLength],
         ['Google / Microsoft OAuth', data.oauthEnabled ? 'Enabled' : 'Disabled'],
-        ['Feature flags', data.featureFlagsAvailable ? 'Available' : data.featureFlagsMessage],
+        ['Feature flags', data.featureFlagsAvailable ? `${data.featureFlagsEnabled ?? 0} enabled` : data.featureFlagsMessage],
     ] : [];
 
     return (

@@ -3,6 +3,8 @@ from django.urls import path
 from apps.platform.views import (
     PlatformBillingInvoiceListView,
     PlatformDashboardView,
+    PlatformFeatureFlagListView,
+    PlatformFeatureFlagUpdateView,
     PlatformImpersonationEndView,
     PlatformImpersonationStartView,
     PlatformLoginView,
@@ -62,6 +64,8 @@ urlpatterns = [
     path("platform/support/flags/<uuid:flag_id>/clear/", PlatformSupportFlagClearView.as_view(), name="platform-support-flag-clear"),
     path("platform/support/impersonation/", PlatformImpersonationStartView.as_view(), name="platform-impersonation-start"),
     path("platform/support/impersonation/end/", PlatformImpersonationEndView.as_view(), name="platform-impersonation-end"),
+    path("platform/flags/", PlatformFeatureFlagListView.as_view(), name="platform-flags"),
+    path("platform/flags/<uuid:flag_id>/", PlatformFeatureFlagUpdateView.as_view(), name="platform-flag-update"),
     path("platform/settings/", PlatformSettingsView.as_view(), name="platform-settings"),
     path("platform/reports/", PlatformReportsView.as_view(), name="platform-reports"),
 ]

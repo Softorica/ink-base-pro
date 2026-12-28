@@ -140,6 +140,8 @@ export const platformApi = {
     clearFlag: (id, body) => apiRequest(`/platform/support/flags/${id}/clear/`, { method: 'POST', body }),
     startImpersonation: (body) => apiRequest('/platform/support/impersonation/', { method: 'POST', body }),
     endImpersonation: (body) => apiRequest('/platform/support/impersonation/end/', { method: 'POST', body }),
+    flags: () => apiRequest('/platform/flags/'),
+    updateFlag: (id, body) => apiRequest(`/platform/flags/${id}/`, { method: 'POST', body }),
     settings: () => apiRequest('/platform/settings/'),
     reports: () => apiRequest('/platform/reports/'),
 };

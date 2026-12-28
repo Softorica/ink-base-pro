@@ -8,7 +8,7 @@ from apps.audit.models import AuditEvent
 from apps.audit.services import record_event
 from apps.common.exceptions import ApiError
 from apps.identity.models import User
-from apps.platform import billing, support
+from apps.platform import billing, flags, support
 from apps.platform.models import StudioSubscription
 from apps.tenancy.models import Branch, Organization, OrganizationMembership
 
@@ -224,8 +224,9 @@ def platform_settings():
         "mfaChallengeTtlSeconds": settings.MFA_CHALLENGE_TTL_SECONDS,
         "passwordMinLength": 12,
         "oauthEnabled": False,
-        "featureFlagsAvailable": False,
-        "featureFlagsMessage": "Feature flags are not stored in the current backend.",
+        "featureFlagsAvailable": True,
+        "featureFlagsMessage": flags.FLAGS_MESSAGE,
+        "featureFlagsEnabled": flags.list_flags()["enabledCount"],
     }
 
 

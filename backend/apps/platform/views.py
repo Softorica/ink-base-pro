@@ -6,9 +6,10 @@ from apps.common.pagination import StandardPagination
 from apps.common.responses import success_response
 from apps.identity import services as identity_services
 from apps.identity.serializers import LoginSerializer
-from apps.platform import billing, services, support
+from apps.platform import billing, flags, services, support
 from apps.platform.permissions import IsSuperAdmin
 from apps.platform.serializers import (
+    FeatureFlagUpdateSerializer,
     ImpersonationEndSerializer,
     ImpersonationStartSerializer,
     PlanWriteSerializer,
@@ -322,6 +323,29 @@ class PlatformImpersonationEndView(APIView):
         serializer = ImpersonationEndSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
         data = support.end_impersonation(request=request, reason=serializer.validated_data.get("reason") or "Support session ended.")
+        return success_response(request, data)
+
+
+class PlatformFeatureFlagListView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def get(self, request):
+        return success_response(request, flags.list_flags())
+
+
+class PlatformFeatureFlagUpdateView(APIView):
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def post(self, request, flag_id):
+        serializer = FeatureFlagUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = flags.update_flag(
+            flag_id=flag_id,
+            enabled=serializer.validated_data["enabled"],
+            reason=serializer.validated_data["reason"],
+            actor=request.user,
+            request=request,
+        )
         return success_response(request, data)
 
 

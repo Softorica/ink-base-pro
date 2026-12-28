@@ -30,6 +30,11 @@ export const PlatformMenu = [
                 path: '/platform/support',
             },
             {
+                name: 'Feature flags',
+                icon: <Icons.ToggleLeft />,
+                path: '/platform/flags',
+            },
+            {
                 name: 'Reports',
                 icon: <Icons.ChartBar />,
                 path: '/platform/reports',
